@@ -111,6 +111,34 @@ static class ClaudeHooksTests
         Check.True(ClaudeHooks.Read(path).Unreadable, "status says unreadable");
     }
 
+    [Case("hooks: removing takes out only the Sinaleiro's entries and the groups and events it leaves empty")]
+    static void Removes()
+    {
+        var removed = ClaudeHooks.Remove(AllInstalled());
+        Check.Equal(0, ClaudeHooks.Count(removed));
+        Check.Equal("opus", Parsed(removed)["model"]);
+        var stop = GroupsOf(removed, "Stop");
+        Check.Equal(1, stop.Length);
+        Check.Equal(1, ((object[])((IDictionary<string, object>)stop[0])["hooks"]).Length);
+        var alone = ClaudeHooks.Remove(ClaudeHooks.Install("{\"model\":\"opus\"}"));
+        Check.Equal(0, ((IDictionary<string, object>)Parsed(alone)["hooks"]).Count);
+        Check.Null(ClaudeHooks.Remove("{\"hooks\":{\"Stop\":[{\"hooks\":[" + Plugin + "]}]}}"));
+        Check.Null(ClaudeHooks.Remove("{\"model\":\"opus\"}"));
+    }
+
+    [Case("hooks: removing from the file keeps a backup, and a missing file is left missing")]
+    static void RemovesFromTheFile()
+    {
+        var folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-hooks-" + Guid.NewGuid().ToString("N"));
+        var path = System.IO.Path.Combine(folder, "settings.json");
+        Check.True(!ClaudeHooks.RemoveFile(path), "nothing to remove");
+        Check.True(!File.Exists(path), "not created");
+        ClaudeHooks.InstallFile(path);
+        Check.True(ClaudeHooks.RemoveFile(path), "removed");
+        Check.Equal(0, ClaudeHooks.Read(path).Installed);
+        Check.Equal(12, ClaudeHooks.Count(File.ReadAllText(path + ".bak")));
+    }
+
     [Case("hooks: the file is written with a backup, and a second install writes nothing")]
     static void WritesTheFile()
     {

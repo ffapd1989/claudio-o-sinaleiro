@@ -29,7 +29,8 @@ Windows 10 ou 11. Não precisa de administrador.
 4. **Iniciar com o Windows** já vem marcado. Daí em diante, o semáforo perto do relógio abre as
    configurações e o **Testar cartões**.
 
-A cópia baixada não se atualiza sozinha: baixe a versão nova quando houver.
+Quando sai uma versão nova, uma notificação avisa; clique nela e depois em **Atualizar agora**, na aba
+Sobre.
 
 ## Instalar pelo código, com atualização automática
 
@@ -43,14 +44,10 @@ Windows 10 ou 11, com Git e VS Code.
 
 ## Desinstalar
 
-- **Cópia baixada:** desmarque **Iniciar com o Windows**, feche pelo ícone e apague o
-  `Sinaleiro.exe` e a pasta `%APPDATA%\claudio-o-sinaleiro`.
-- **Instalada pelo código:** feche pelo ícone, apague as tarefas agendadas `Claudio-O-Sinaleiro` e
-  `Claudio-O-Sinaleiro (update)` e apague as pastas `%LOCALAPPDATA%\claudio-o-sinaleiro` e
-  `%APPDATA%\claudio-o-sinaleiro`.
-
-Nos dois casos, tire do `settings.json` do Claude Code as entradas de hook que apontam para
-`http://127.0.0.1:47822/notices`.
+Na janela de configurações, clique em **Desinstalar…** e confirme. Ele tira o Sinaleiro do Iniciar
+com o Windows, tira os hooks dele do `settings.json` do Claude Code (guardando um `.bak`), apaga as
+configurações e o próprio programa e fecha. A cópia instalada pelo código perde também as tarefas
+agendadas; o clone fica.
 
 ## Mais
 

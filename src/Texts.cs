@@ -50,6 +50,14 @@ public sealed class Texts
     public string Version;
     public string MadeBy;
     public string MadeIn;
+    public string UpdateAvailable;
+    public string UpdateNow;
+    public string UpdateBalloon;
+    public string UpdateDownloading;
+    public string UpdateReady;
+    public string UpdateFailed;
+    public string Uninstall;
+    public string UninstallConfirm;
 
     public const string Name = "Claudio, o Sinaleiro";
     public const string Author = "Felipe Drummond";
@@ -104,6 +112,14 @@ public sealed class Texts
         Version = "Versão {0}",
         MadeBy = "Feito por {0}",
         MadeIn = "feito em Porto Alegre",
+        UpdateAvailable = "Versão nova: {0}",
+        UpdateNow = "Atualizar agora",
+        UpdateBalloon = "A versão {0} do Sinaleiro está disponível. Clique para atualizar.",
+        UpdateDownloading = "Baixando…",
+        UpdateReady = "Pronto. A versão nova abre assim que nenhum cartão estiver esperando.",
+        UpdateFailed = "Não deu para atualizar: {0}",
+        Uninstall = "Desinstalar…",
+        UninstallConfirm = "Desinstalar o Claudio, o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha.",
     };
 
     static readonly Texts English = new Texts
@@ -153,6 +169,14 @@ public sealed class Texts
         Version = "Version {0}",
         MadeBy = "Made by {0}",
         MadeIn = "made in Porto Alegre",
+        UpdateAvailable = "New version: {0}",
+        UpdateNow = "Update now",
+        UpdateBalloon = "Version {0} of the Sinaleiro is available. Click to update.",
+        UpdateDownloading = "Downloading…",
+        UpdateReady = "Done. The new version opens as soon as no card is waiting.",
+        UpdateFailed = "Could not update: {0}",
+        Uninstall = "Uninstall…",
+        UninstallConfirm = "Uninstall Claudio, o Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes.",
     };
 
     static readonly Texts Spanish = new Texts
@@ -202,6 +226,14 @@ public sealed class Texts
         Version = "Versión {0}",
         MadeBy = "Hecho por {0}",
         MadeIn = "hecho en Porto Alegre",
+        UpdateAvailable = "Nueva versión: {0}",
+        UpdateNow = "Actualizar ahora",
+        UpdateBalloon = "La versión {0} del Sinaleiro está disponible. Haga clic para actualizar.",
+        UpdateDownloading = "Descargando…",
+        UpdateReady = "Listo. La nueva versión se abre en cuanto ninguna tarjeta esté esperando.",
+        UpdateFailed = "No se pudo actualizar: {0}",
+        Uninstall = "Desinstalar…",
+        UninstallConfirm = "¿Desinstalar Claudio, o Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra.",
     };
 
     public static Texts For(Locale locale)

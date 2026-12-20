@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -26,14 +25,19 @@ public sealed class SettingsWindow : Window
     readonly Action changed;
     readonly Func<DateTime?> lastEvent;
     readonly string standaloneExe;
+    readonly Updater updater;
+    readonly Action uninstall;
     readonly DispatcherTimer clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
     readonly Ellipse hooksDot = new Ellipse { Width = 10, Height = 10, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
     readonly TextBlock hooksCount = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = TextWidth, HorizontalAlignment = HorizontalAlignment.Left };
     readonly TextBlock hooksEvent = new TextBlock { Foreground = QuietInk, Margin = new Thickness(18, 2, 0, 0) };
     readonly TextBlock hooksResult = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = TextWidth, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
     int tab;
+    string updateState;
+    TextBlock updateText;
+    Button updateButton;
 
-    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Func<DateTime?> lastEvent, string standaloneExe)
+    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Func<DateTime?> lastEvent, string standaloneExe, Updater updater, Action uninstall)
     {
         this.settings = settings;
         this.path = path;
@@ -41,6 +45,8 @@ public sealed class SettingsWindow : Window
         this.changed = changed;
         this.lastEvent = lastEvent;
         this.standaloneExe = standaloneExe;
+        this.updater = updater;
+        this.uninstall = uninstall;
         Title = Texts.Name;
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.NoResize;
@@ -48,7 +54,11 @@ public sealed class SettingsWindow : Window
         FontFamily = TextFont;
         FontSize = 13;
         Build();
-        clock.Tick += (sender, args) => ShowHooks();
+        clock.Tick += (sender, args) =>
+        {
+            ShowHooks();
+            ShowUpdate();
+        };
         clock.Start();
         Closed += (sender, args) => clock.Stop();
     }
@@ -59,6 +69,7 @@ public sealed class SettingsWindow : Window
         ShowHooks();
         var settingsPanel = SettingsPanel(current);
         var aboutPanel = About(current);
+        ShowUpdate();
         Equalize(settingsPanel, aboutPanel);
         var tabs = new TabControl { Margin = new Thickness(10) };
         tabs.Items.Add(new TabItem { Header = current.TabSettings, Content = settingsPanel });
@@ -66,6 +77,12 @@ public sealed class SettingsWindow : Window
         tabs.SelectedIndex = tab;
         tabs.SelectionChanged += (sender, args) => { if (args.Source == tabs) tab = tabs.SelectedIndex; };
         Content = tabs;
+    }
+
+    public void ShowTab(int index)
+    {
+        tab = index;
+        Build();
     }
 
     FrameworkElement SettingsPanel(Texts current)
@@ -119,6 +136,9 @@ public sealed class SettingsWindow : Window
         panel.Children.Add(reinstall);
         hooksResult.Text = "";
         panel.Children.Add(hooksResult);
+        var remove = new Button { Content = current.Uninstall, Padding = new Thickness(12, 3, 12, 3), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 20, 0, 0) };
+        remove.Click += (sender, args) => Uninstall();
+        panel.Children.Add(remove);
         return panel;
     }
 
@@ -144,6 +164,40 @@ public sealed class SettingsWindow : Window
         ShowHooks();
     }
 
+    void Uninstall()
+    {
+        var current = texts();
+        if (MessageBox.Show(this, current.UninstallConfirm, Texts.Name, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try
+        {
+            ClaudeHooks.RemoveFile(ClaudeHooks.SettingsPath());
+        }
+        catch (FormatException)
+        {
+            MessageBox.Show(this, current.HooksUnreadable, Texts.Name);
+        }
+        catch (System.IO.IOException error)
+        {
+            MessageBox.Show(this, string.Format(current.HooksFailed, error.Message), Texts.Name);
+        }
+        catch (UnauthorizedAccessException error)
+        {
+            MessageBox.Show(this, string.Format(current.HooksFailed, error.Message), Texts.Name);
+        }
+        uninstall();
+    }
+
+    void ShowUpdate()
+    {
+        if (updateText == null) return;
+        var current = texts();
+        var visible = updater != null && updater.Available != null;
+        updateText.Visibility = updateButton.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (!visible) return;
+        updateText.Text = updateState ?? string.Format(current.UpdateAvailable, updater.Available);
+        updateButton.Visibility = updateState == null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     void ShowHooks()
     {
         var current = texts();
@@ -155,7 +209,7 @@ public sealed class SettingsWindow : Window
         hooksEvent.Text = last.HasValue ? string.Format(current.LastEvent, Age.Since(last.Value, DateTime.Now, current)) : current.NoEventYet;
     }
 
-    static FrameworkElement About(Texts current)
+    FrameworkElement About(Texts current)
     {
         var panel = NewPanel();
         panel.HorizontalAlignment = HorizontalAlignment.Center;
@@ -163,7 +217,21 @@ public sealed class SettingsWindow : Window
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
         panel.Children.Add(image);
         panel.Children.Add(Centered(new TextBlock { Text = Texts.Name, FontSize = 20, FontWeight = FontWeights.SemiBold }));
-        panel.Children.Add(Centered(new TextBlock { Text = string.Format(current.Version, BuildVersion()), Foreground = QuietInk, Margin = new Thickness(0, 2, 0, 0) }));
+        panel.Children.Add(Centered(new TextBlock { Text = string.Format(current.Version, Versions.Build()), Foreground = QuietInk, Margin = new Thickness(0, 2, 0, 0) }));
+        updateText = new TextBlock { FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxWidth = 420, Margin = new Thickness(0, 8, 0, 0) };
+        updateButton = new Button { Content = current.UpdateNow, Padding = new Thickness(12, 3, 12, 3), Margin = new Thickness(0, 6, 0, 0) };
+        updateButton.Click += (sender, args) =>
+        {
+            updateState = texts().UpdateDownloading;
+            ShowUpdate();
+            updater.Install(error =>
+            {
+                updateState = error == null ? texts().UpdateReady : string.Format(texts().UpdateFailed, error);
+                ShowUpdate();
+            });
+        };
+        panel.Children.Add(Centered(updateText));
+        panel.Children.Add(Centered(updateButton));
         panel.Children.Add(Centered(new TextBlock { Text = current.AboutPhrase, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxWidth = 420, Margin = new Thickness(0, 12, 0, 0) }));
         panel.Children.Add(Centered(new TextBlock(Link(Texts.Repository, Texts.Repository.Substring("https://".Length))) { Margin = new Thickness(0, 10, 0, 0) }));
         var author = new TextBlock { Margin = new Thickness(0, 14, 0, 14) };
@@ -202,12 +270,6 @@ public sealed class SettingsWindow : Window
             var decoder = new IconBitmapDecoder(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             return decoder.Frames.OrderByDescending(frame => frame.PixelWidth).First();
         }
-    }
-
-    static string BuildVersion()
-    {
-        var attribute = (AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(typeof(SettingsWindow).Assembly, typeof(AssemblyInformationalVersionAttribute));
-        return attribute != null ? attribute.InformationalVersion : "dev";
     }
 
     static void Equalize(params FrameworkElement[] panels)

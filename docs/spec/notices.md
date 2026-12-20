@@ -42,7 +42,7 @@ and a click that leads to the session.
   "Welcome"), so there is no way to know from outside.
 - Editing anything in Claude Code's settings besides the Sinaleiro's own hook entries, or editing
   them without the user asking (see "Hook entries").
-- A standalone copy updating itself. A new version comes from the Releases page.
+- A standalone copy updating without the user's click.
 
 ## Must not happen
 
@@ -251,9 +251,11 @@ The settings window carries the program's icon and has two tabs.
 - **Claude Code hooks**: how many of the 12 events of the table above have the Sinaleiro's entry in
   Claude Code's user settings, the path of that file, how long ago the last event arrived (or that
   none arrived since the program started), and the **Reinstall hooks** button (see "Hook entries").
-  The status refreshes every 2 seconds while the window is open.
+  The status refreshes every 2 seconds while the window is open;
+- **Uninstall…** (see "Uninstall").
 
-**About**: the icon, the name, the version and build date, one sentence on what the program does,
+**About**: the icon, the name, the version and build date, the offer of a new release when there is
+one (see "Updates of a standalone copy"), one sentence on what the program does,
 the repository link, "Made by Felipe Drummond · devensor.dev" and, below, the Porto Alegre skyline
 (the Guaíba bridge, the Gasômetro, the Santa Cruz building, the Cathedral and the Dores church)
 drawn in `#006699` lines, with no shading, and "made in Porto Alegre" under it.
@@ -297,7 +299,7 @@ administrator rights.
 
 **Standalone copy.** `Sinaleiro.exe` from the repository's Releases page, run from wherever it was
 saved. It is not signed, so Windows SmartScreen asks for confirmation the first time ("More info",
-then "Run anyway"). It does not update itself: a new version is a new download. The first time it
+then "Run anyway"). It offers new releases (see below). The first time it
 runs on a Windows account (no settings file yet), it turns Start with Windows on; while the hook
 entries are missing, its settings window opens by itself at start.
 
@@ -313,6 +315,39 @@ entries are missing, its settings window opens by itself at start.
 A copy counts as installed when the installation's version pointer
 (`%LOCALAPPDATA%\claudio-o-sinaleiro\current.txt`) exists. Its settings window does not offer Start
 with Windows: the installation already starts it at sign-in.
+
+### Updates of a standalone copy
+
+A standalone copy whose version is a release (`vX.Y.Z`) asks GitHub for the latest release at start
+and every 6 hours. When the latest is newer, a Windows notification says "Version X of the Sinaleiro
+is available"; clicking it opens the About tab, which shows "New version: X" and **Update now**.
+Nothing is downloaded before that click. Then the program:
+
+1. downloads the release's `Sinaleiro.exe` beside its own file and checks that its version is the
+   one offered;
+2. renames its own file to `Sinaleiro.exe.old` and puts the download in its place, or puts its own
+   file back if that fails;
+3. starts the new version and closes as soon as no card is waiting, as the installed copy does; the
+   new version deletes the `.old` file.
+
+A failure (no network, a folder without write permission) shows "Could not update" with the reason,
+and the old version keeps running. Builds that are not releases (installed copies, development
+builds) never ask GitHub.
+
+### Uninstall
+
+**Uninstall…** asks for confirmation and then:
+
+- takes the program out of Start with Windows;
+- removes the Sinaleiro's hook entries from Claude Code's user settings, keeping the previous file as
+  `settings.json.bak`, along with any group or event they leave empty;
+- deletes `%APPDATA%\claudio-o-sinaleiro`;
+- on an installed copy, deletes the two scheduled tasks and `%LOCALAPPDATA%\claudio-o-sinaleiro`; on a
+  standalone copy, deletes its own file and, when no installed copy shares the machine,
+  `%LOCALAPPDATA%\claudio-o-sinaleiro`;
+- closes. Files in use are deleted a few seconds after it closes.
+
+The clone an installed copy was built from stays.
 
 **Releases.** `release.ps1 vX.Y.Z`, run from a clean clone whose `main` matches GitHub's, builds the
 program with that version, runs the tests and, only if they pass, creates the release `vX.Y.Z` on
@@ -361,6 +396,14 @@ for an installed copy.
 | Version | Versão {versão} | Version {version} | Versión {versión} |
 | Made by | Feito por Felipe Drummond | Made by Felipe Drummond | Hecho por Felipe Drummond |
 | Skyline caption | feito em Porto Alegre | made in Porto Alegre | hecho en Porto Alegre |
+| New version | Versão nova: {versão} | New version: {version} | Nueva versión: {versión} |
+| Update button | Atualizar agora | Update now | Actualizar ahora |
+| Update notification | A versão {versão} do Sinaleiro está disponível. Clique para atualizar. | Version {version} of the Sinaleiro is available. Click to update. | La versión {versión} del Sinaleiro está disponible. Haga clic para actualizar. |
+| Downloading | Baixando… | Downloading… | Descargando… |
+| Update ready | Pronto. A versão nova abre assim que nenhum cartão estiver esperando. | Done. The new version opens as soon as no card is waiting. | Listo. La nueva versión se abre en cuanto ninguna tarjeta esté esperando. |
+| Update failed | Não deu para atualizar: {erro} | Could not update: {error} | No se pudo actualizar: {error} |
+| Uninstall button | Desinstalar… | Uninstall… | Desinstalar… |
+| Uninstall confirmation | Desinstalar o Claudio, o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha. | Uninstall Claudio, o Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes. | ¿Desinstalar Claudio, o Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra. |
 
 ## To verify during construction
 

@@ -11,6 +11,7 @@ public sealed class TrayIcon : IDisposable
     readonly ToolStripItem settingsItem;
     readonly ToolStripItem testItem;
     readonly ToolStripItem quitItem;
+    Action balloonClicked;
 
     public TrayIcon(HookServer server, Func<Texts> texts, Action openSettings, Action test, Action quit)
     {
@@ -24,6 +25,7 @@ public sealed class TrayIcon : IDisposable
         using (var stream = OpenIcon())
             icon = new NotifyIcon { Icon = new Icon(stream, SystemInformation.SmallIconSize), ContextMenuStrip = menu, Visible = true };
         icon.MouseClick += (sender, args) => { if (args.Button == MouseButtons.Left) openSettings(); };
+        icon.BalloonTipClicked += (sender, args) => { if (balloonClicked != null) balloonClicked(); };
         server.StateChanged += () => System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(Refresh));
         Refresh();
     }
@@ -31,6 +33,12 @@ public sealed class TrayIcon : IDisposable
     public static Stream OpenIcon()
     {
         return typeof(TrayIcon).Assembly.GetManifestResourceStream("Sinaleiro.ico");
+    }
+
+    public void Announce(string text, Action clicked)
+    {
+        balloonClicked = clicked;
+        icon.ShowBalloonTip(10000, Texts.Name, text, ToolTipIcon.Info);
     }
 
     public void Refresh()

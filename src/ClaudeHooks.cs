@@ -98,9 +98,51 @@ public static class ClaudeHooks
         return changed ? Format(root) : null;
     }
 
+    public static string Remove(string json)
+    {
+        var root = Parse(json);
+        var hooks = HooksOf(root, false);
+        if (hooks == null) return null;
+        var changed = false;
+        foreach (var name in hooks.Keys.ToList())
+        {
+            var groups = hooks[name] as object[];
+            if (groups == null || groups.Length == 0) continue;
+            var kept = new List<object>();
+            foreach (var group in groups)
+            {
+                var map = group as IDictionary<string, object>;
+                var entries = map == null ? null : Field(map, "hooks") as object[];
+                if (entries == null || !entries.Any(Ours))
+                {
+                    kept.Add(group);
+                    continue;
+                }
+                changed = true;
+                var rest = entries.Where(entry => !Ours(entry)).ToArray();
+                if (rest.Length == 0) continue;
+                map["hooks"] = rest;
+                kept.Add(group);
+            }
+            if (kept.Count == 0) hooks.Remove(name);
+            else hooks[name] = kept.ToArray();
+        }
+        return changed ? Format(root) : null;
+    }
+
     public static bool InstallFile(string path)
     {
-        var updated = Install(File.Exists(path) ? File.ReadAllText(path) : "");
+        return Rewrite(path, Install);
+    }
+
+    public static bool RemoveFile(string path)
+    {
+        return File.Exists(path) && Rewrite(path, Remove);
+    }
+
+    static bool Rewrite(string path, Func<string, string> change)
+    {
+        var updated = change(File.Exists(path) ? File.ReadAllText(path) : "");
         if (updated == null) return false;
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
         var temporary = path + ".sinaleiro.tmp";

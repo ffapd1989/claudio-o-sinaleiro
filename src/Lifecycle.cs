@@ -57,6 +57,12 @@ public sealed class Log
 
 public static class Versions
 {
+    public static string Build()
+    {
+        var attribute = (System.Reflection.AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(typeof(Versions).Assembly, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
+        return attribute != null ? attribute.InformationalVersion : "dev";
+    }
+
     public static string Current(string folder)
     {
         try

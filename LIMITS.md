@@ -6,7 +6,9 @@ What the Sinaleiro does not do, or does only partly, and why.
 - **The downloaded executable is not signed.** SmartScreen asks for confirmation the first time, and
   some corporate antivirus or application control policies block unsigned programs. Installing from
   source avoids the warning, because the program is built on the machine.
-- **A downloaded copy does not update itself.** Only the copy installed from source follows `main`.
+- **A downloaded copy updates only when you click.** It says a new release is out, and Update now
+  installs it. Copies of v1.0.0 have no updater: download a newer release once by hand. A copy kept in
+  a folder without write permission (such as Program Files) can only say a new release is out.
 - **Only sessions in VS Code are opened by a click.** A terminal session's card only goes away when
   clicked: there is no reliable way to bring a given terminal tab to the front.
 - **The VS Code window is found by its title.** It must show the folder name (`${rootName}`, VS Code's

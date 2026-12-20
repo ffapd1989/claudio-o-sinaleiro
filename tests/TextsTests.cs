@@ -32,7 +32,7 @@ static class TextsTests
                 var value = (string)field.GetValue(texts);
                 Check.True(!string.IsNullOrEmpty(value), locale + " " + field.Name);
             }
-            foreach (var withNumber in new[] { texts.AgeMinutes, texts.AgeHours, texts.FileEdit, texts.MoreQuestions, texts.HooksCount, texts.LastEvent, texts.HooksFailed, texts.Version, texts.MadeBy })
+            foreach (var withNumber in new[] { texts.AgeMinutes, texts.AgeHours, texts.FileEdit, texts.MoreQuestions, texts.HooksCount, texts.LastEvent, texts.HooksFailed, texts.Version, texts.MadeBy, texts.UpdateAvailable, texts.UpdateBalloon, texts.UpdateFailed })
                 Check.True(withNumber.Contains("{0}"), locale + " placeholder in " + withNumber);
             Check.Equal(6, texts.SoundNames.Length);
         }

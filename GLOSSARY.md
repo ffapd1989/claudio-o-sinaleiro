@@ -71,8 +71,8 @@ event of the spec's table, 12 in all.
 _Avoid_: integration, webhook
 
 **Standalone copy** (pt: cópia avulsa):
-A `Sinaleiro.exe` downloaded from a release and run from wherever it was saved. It does not update
-itself and offers Start with Windows.
+A `Sinaleiro.exe` downloaded from a release and run from wherever it was saved. It offers Start with
+Windows and installs new releases on a click.
 _Avoid_: portable version
 
 **Installed copy** (pt: cópia instalada):

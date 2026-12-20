@@ -29,7 +29,7 @@ Windows 10 or 11. No administrator rights needed.
 4. **Start with Windows** comes checked. From then on, the traffic light next to the clock opens the
    settings and **Test cards**.
 
-A downloaded copy does not update itself: download the new release when there is one.
+When a new release is out, a notification says so; click it, then **Update now** in the About tab.
 
 ## Install from source, with automatic updates
 
@@ -44,14 +44,10 @@ Windows 10 or 11, with Git and VS Code.
 
 ## Uninstall
 
-- **Downloaded copy:** uncheck **Start with Windows**, quit from the icon, then delete
-  `Sinaleiro.exe` and `%APPDATA%\claudio-o-sinaleiro`.
-- **Installed from source:** quit from the icon, remove the scheduled tasks `Claudio-O-Sinaleiro`
-  and `Claudio-O-Sinaleiro (update)`, then delete `%LOCALAPPDATA%\claudio-o-sinaleiro` and
-  `%APPDATA%\claudio-o-sinaleiro`.
-
-In both cases, remove from Claude Code's `settings.json` the hook entries that point to
-`http://127.0.0.1:47822/notices`.
+In the settings window, click **Uninstall…** and confirm. It takes the Sinaleiro out of Start with
+Windows, removes its hooks from Claude Code's `settings.json` (keeping a `.bak`), deletes its settings
+and the program itself, and closes. A copy installed from source also loses its scheduled tasks; the
+clone stays.
 
 ## More
 

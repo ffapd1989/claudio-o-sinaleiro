@@ -63,6 +63,10 @@ static class Program
             Autostart.Set(standaloneExe, true);
             settings.Save(settingsPath);
         }
+        Updater.CleanUp(OwnPath);
+        var release = standaloneExe == null ? null : Updater.ReleaseOf(Versions.Build());
+        var updater = release == null ? null : new Updater(OwnPath, release, action => app.Dispatcher.BeginInvoke(action));
+        var restartPending = false;
         long lastEvent = 0;
         var state = new NoticeState(texts);
         var titles = new SessionTitles(SessionTitles.MachineRoots());
@@ -97,7 +101,12 @@ static class Program
                 {
                     var ticks = Interlocked.Read(ref lastEvent);
                     return ticks == 0 ? (DateTime?)null : new DateTime(ticks);
-                }, standaloneExe);
+                }, standaloneExe, updater, () =>
+                {
+                    Uninstall.Run(OwnPath, Log.AppFolder, System.IO.Path.GetDirectoryName(settingsPath));
+                    log.Write("uninstalled");
+                    app.Shutdown();
+                });
                 settingsWindow.Closed += (sender, eventArgs) => settingsWindow = null;
                 settingsWindow.Show();
             }
@@ -107,9 +116,32 @@ static class Program
         server.Start();
         var hooks = ClaudeHooks.Read(ClaudeHooks.SettingsPath());
         if (hooks.Unreadable || hooks.Installed < ClaudeHooks.Events.Length) openSettings();
+        Action restartIfIdle = () =>
+        {
+            if (!restartPending || stack.Held > 0) return;
+            log.Write("restarting into " + updater.Available);
+            Process.Start(OwnPath, "--succeeds " + Process.GetCurrentProcess().Id);
+            app.Shutdown();
+        };
+        if (updater != null)
+        {
+            updater.Found += () => tray.Announce(string.Format(texts().UpdateBalloon, updater.Available), () =>
+            {
+                openSettings();
+                settingsWindow.ShowTab(1);
+            });
+            updater.Installed += () =>
+            {
+                restartPending = true;
+                restartIfIdle();
+            };
+            updater.Check();
+            Every(TimeSpan.FromHours(6), updater.Check);
+        }
         Every(TimeSpan.FromSeconds(2), () => stack.Quiet = QuietMode.IsOn());
         Every(TimeSpan.FromSeconds(60), () =>
         {
+            restartIfIdle();
             var current = Versions.Current(Log.AppFolder);
             if (!Versions.ShouldSwitch(current, OwnPath, stack.Held, File.Exists)) return;
             log.Write("switching to " + current);
@@ -132,7 +164,7 @@ static class Program
             var card = new CardWindow(new Notice { Kind = kind, Key = "smoke", Id = "smoke", Title = "smoke", Project = "smoke", Detail = new Detail { Text = "smoke", Code = "smoke", Gray = "smoke" }, Arrival = DateTime.Now }, texts);
             card.Close();
         }
-        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, () => null, OwnPath).Close();
+        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, () => null, OwnPath, null, () => { }).Close();
         File.WriteAllText(resultPath, "ok");
         app.Shutdown();
         return 0;

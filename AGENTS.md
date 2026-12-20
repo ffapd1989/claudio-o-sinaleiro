@@ -8,6 +8,7 @@ A Windows program that shows Claude Code notices as cards in the corner of the s
 | Why C# and WPF built by the Windows `csc.exe` | `docs/adr/0001-csharp-built-by-the-windows-compiler.md` |
 | Why the program may write its hook entries | `docs/adr/0002-hook-entries-written-on-request.md` |
 | Why a standalone executable is released | `docs/adr/0003-standalone-executable-in-releases.md` |
+| Why a standalone copy updates only on a click | `docs/adr/0004-standalone-copy-updates-on-a-click.md` |
 | Terms (notice, card, stack, expiry…) | `GLOSSARY.md` |
 | Throwaway prototype whose look was approved | `prototype/CardPrototype.cs` |
 | The cards as they look today | `docs/screenshot.png` |
@@ -40,8 +41,10 @@ This repository is public. In every change:
   rules.
 - The default sounds are the tones synthesized by `synthSound` in the same plugin file (Knock =
   knock, Chime = chime, Ping = ping, Alarm = alarm, Bubble = bubble).
-- The program writes to Claude Code's settings only when the user clicks Reinstall hooks, and then
-  only its own hook entries, with a backup (spec, "Hook entries"; ADR 0002).
+- The program writes to Claude Code's settings only when the user clicks Reinstall hooks or
+  Uninstall, and then only its own hook entries, with a backup (spec, "Hook entries"; ADR 0002).
+- The release asset is always named `Sinaleiro.exe`: the updater and links outside the repository
+  depend on that name.
 - The plugin listens on port 47821 with hooks of its own. The two programs do not depend on each
   other.
 

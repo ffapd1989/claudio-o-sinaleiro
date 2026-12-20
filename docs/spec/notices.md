@@ -1,0 +1,367 @@
+# Notices on screen
+
+## What it is
+
+Claudio, o Sinaleiro (the Sinaleiro, for short) is a Windows program that shows Claude Code notices as
+cards in the bottom-right corner of the screen. Each card says the kind of notice, which session called and what it wants.
+Clicking the card takes the user to that session's tab in VS Code.
+
+The program starts with Windows and stays in the background, with an icon in the notification area,
+next to the clock. It needs no Stream Deck and no VS Code extension besides Claude Code itself.
+
+## Why
+
+Existing notifiers for Claude Code show the standard Windows notification: system look, little
+detail, and the notification ends up buried in the notification center. The Sinaleiro shows a card
+of its own design, with the colors and sounds of the Claude Usage Stream Deck plugin
+(<https://github.com/ffapd1989/claude-usage-streamdeck-plugin>), more about what the session asks,
+and a click that leads to the session.
+
+## Goals
+
+- Show permission, question and done notices from every Claude Code session on the machine.
+- Say, on the card, which session called and what it asks, without opening VS Code.
+- Lead to the session's tab with one click.
+- Let the user choose, per kind, the expiry (including "never"), the sound and whether the kind
+  shows at all.
+- Run from a single downloaded executable, with the hook entries installed from its own settings
+  window, or install with one command from a clone and keep itself up to date.
+- Speak the user's language: Portuguese, Spanish or English, chosen in the settings or taken from
+  Windows.
+
+## Out of scope
+
+- Approving or denying a permission from the card. Claude Code would accept the answer, but it would
+  be a shortcut to let commands through without looking at the session.
+- macOS and Linux.
+- Sessions on other machines or in the cloud.
+- Leading to a session that runs in a terminal: clicking those cards only removes them.
+- A pause of the Sinaleiro's own. Windows' own quiet mode applies, as "Windows quiet mode" says.
+- Hiding the card when the session's tab is already in front. The VS Code window title does not say
+  which session tab is open (measured: with the Claude Code tab in front, the title says
+  "Welcome"), so there is no way to know from outside.
+- Editing anything in Claude Code's settings besides the Sinaleiro's own hook entries, or editing
+  them without the user asking (see "Hook entries").
+- A standalone copy updating itself. A new version comes from the Releases page.
+
+## Must not happen
+
+- Slowing Claude Code down or showing an error in its VS Code panel, with the Sinaleiro running or
+  not.
+- Taking focus away from what the user is typing when a card appears.
+- A card staying on screen after Claude Code said the session moved on (answered in VS Code,
+  interrupted with Esc, ended).
+- Writing to disk or to a log the command, question, answer or title the card shows.
+- Opening a session in the wrong VS Code window, where it would run twice.
+
+## How a notice arrives
+
+Claude Code sends each session event through an `http` hook to `http://127.0.0.1:47822/notices`.
+Port 47821 belongs to the Stream Deck plugin, which keeps receiving the same events through its own
+hooks. Each entry:
+
+```json
+{
+  "type": "http",
+  "url": "http://127.0.0.1:47822/notices",
+  "timeout": 2,
+  "headers": { "X-Claude-Entrypoint": "$CLAUDE_CODE_ENTRYPOINT" },
+  "allowedEnvVars": ["CLAUDE_CODE_ENTRYPOINT"]
+}
+```
+
+The entry goes under each event of the table below, with the matcher `AskUserQuestion` on
+`PreToolUse` and no matcher on the others. The settings window can write them (see "Hook entries").
+
+With the Sinaleiro closed, Claude Code records a non-blocking hook error in the session history for
+each event and prints it in headless runs. Tool results stay unchanged, and the VS Code panel does
+not show it (measured on Claude Code 2.1.353); a terminal session may.
+
+The Sinaleiro:
+
+- listens only on `127.0.0.1`, accepts only `POST` on that path with
+  `content-type: application/json`, and answers `200` with `{}` before any work. The empty answer
+  approves and denies nothing;
+- drops events from headless runs (the header starts with `sdk-`). An event without the header
+  counts as a watched session. A `claude -p` started from inside a VS Code session inherits
+  `CLAUDE_CODE_ENTRYPOINT=claude-vscode` from it, so it is not recognized as headless and its
+  notices show;
+- reads the session title from the session's history file (`transcript_path`): the last
+  `custom-title` line, else the last `ai-title`, else the project folder. It reads only the
+  session's own file (`<session_id>.jsonl`) inside the `projects` folder of a Claude Code profile. A
+  session that gets a title later is read again at its next event;
+- with the port taken by another program, stays deaf, says so on the icon and tries again every 60
+  seconds.
+
+### Events
+
+The rules are the Stream Deck plugin's, measured on Claude Code 2.1.348.
+
+| Event | Filter | Effect |
+| --- | --- | --- |
+| `PermissionRequest` | any | pending permission for the agent; for `AskUserQuestion`, which also asks for permission right after its `PreToolUse`, the pending question stays a question |
+| `PreToolUse` | `AskUserQuestion` | pending question for the agent |
+| `Elicitation` | any | pending question (an MCP server asks for data) |
+| `PostToolUse`, `PostToolUseFailure` | any | removes the agent's pending permission with the same tool and the same input, and the pending `AskUserQuestion` question |
+| `ElicitationResult` | any | removes the agent's pending question |
+| `UserPromptSubmit` | any | removes the main conversation's pending notice and the session's done notice |
+| `Stop` | any | removes the main conversation's pending notice and shows a done notice |
+| `SubagentStop` | any | removes that subagent's pending notice |
+| `Interrupt`, `StopFailure` | any | removes everything from the session (Esc; API error) |
+| `SessionEnd` | any | removes everything from the session |
+
+`Notification` is left out: it repeats the permission about 6 seconds later and the done notice a
+minute later.
+
+Each agent (the main conversation or a subagent, by `agent_id`) has at most one pending notice. A new
+notice from the same agent replaces its card in place, with the kind's sound. Each session has at
+most one done notice: a new one replaces the previous.
+
+## The card
+
+A dark card with the border and the left stripe in the kind's color, as in the approved prototype
+(`prototype/CardPrototype.cs`) and in `docs/screenshot.png`.
+
+| Kind | Color | Icon |
+| --- | --- | --- |
+| Permission | `#facc15` | triangle with `!` |
+| Question | `#f97316` | circle with `?` |
+| Done | `#22c55e` | circle with a check mark |
+
+Content, top to bottom:
+
+1. The kind's word, in its color; the project folder, in gray; and, on the right, how long ago the
+   notice arrived ("now", "3 min ago"), refreshed every minute.
+2. The session title, emphasized, on one line, cut with an ellipsis.
+3. The detail, in up to three lines:
+
+| Notice | Detail |
+| --- | --- |
+| Permission for `Bash` or `PowerShell` | the explanation Claude gave the command (`description`), if any, and the command in code font, in up to two lines |
+| Permission for `Edit`, `Write` or `NotebookEdit` | "Edit" and the file name, with the folder in gray |
+| Permission for `WebFetch` | the address |
+| Permission for `WebSearch` | what it will search |
+| Permission for an MCP server tool (`mcp__server__tool`) | "server · tool" |
+| Permission for another tool | the tool name |
+| Question (`AskUserQuestion`) | the first question's text and, on the line below, the options separated by " · ". With more than one question, " · +N questions" at the end |
+| MCP server question (`Elicitation`) | the server's message |
+| Done | the start of the last answer (`last_assistant_message`), without formatting symbols |
+
+Every detail field is cut at 500 characters before layout. The card has little empty space above and
+below and grows only as much as the text needs. Its width is fixed.
+
+Permission and question cards pulse the border glow while on screen. Done cards do not pulse.
+
+## The stack
+
+- Cards sit in the bottom-right corner of the primary monitor's work area, above the taskbar. When
+  the screen changes (a monitor plugged or unplugged, a remote desktop session starting or ending),
+  the cards move to the new corner.
+- The newest enters at the bottom, sliding in from the right, and pushes the others up.
+- Up to four cards fit. With more notices, pending ones go first: the newest pending ones, then the
+  newest done ones, up to four. The chosen ones stay in arrival order, and a "+N" label above them
+  counts the hidden ones. When a card leaves, the next in line enters.
+- When a card leaves, the ones above move down to fill its place.
+- A new pending notice from the same agent changes its card's content without moving it, if the
+  card is on screen. If it is hidden, the new notice counts as just arrived.
+- A new done notice from the same session removes the previous one and enters at the bottom, as just
+  arrived.
+- Cards live only in the program's memory. If it closes or crashes, the cards on screen are lost,
+  and later notices appear when it comes back (see "Crash").
+- A card appears without taking focus from the window in use and does not show on the taskbar or in
+  Alt+Tab.
+
+## The click
+
+- Clicking the card of a VS Code session (header `claude-vscode`):
+  1. brings to the front the VS Code window that has the project folder open: the session's folder
+     (`cwd`) or the closest one above it. The window is recognized by the root folder name in its
+     title, which VS Code puts there by default (`${rootName}` in `window.title`); folders, not
+     `.code-workspace` files. Two windows with folders of the same name count as none;
+  2. opens the link `vscode://anthropic.claude-code/open?session=<session_id>`, which the Claude
+     Code extension handles by bringing the session's tab to the front;
+  3. removes the card.
+
+  Measured: Windows lets the program bring the window to the front right after a click on a card
+  that never takes focus, and the link, opened right after, goes to that window, whether the
+  session's tab is already open there or not.
+- With no VS Code window for that folder, the click only removes the card, so the session never
+  opens in the wrong window.
+- On a terminal session's card, the click only removes the card.
+- An "×" appears in the card's corner on hover and removes the card without opening anything.
+- Removing the card answers nothing to the session: the notice stays in VS Code.
+
+## Expiry
+
+Each kind has its own: never, 5 s, 10 s, 15 s, 30 s, 1 min, 2 min or 5 min. It starts counting
+when the card enters the screen. With the mouse over the card, the count stops and resumes when the
+mouse leaves.
+
+"Never" holds even for a session that died without saying so (terminal killed, VS Code frozen):
+its card stays until clicked. The Stream Deck plugin drops a pending notice after two hours; the
+Sinaleiro does not.
+
+| Kind | Default |
+| --- | --- |
+| Permission | never |
+| Question | never |
+| Done | 15 s |
+
+## Sound
+
+One sound per kind, played when the card enters: Knock (permission), Chime (question) and Ping
+(done), the same tones as the Stream Deck plugin, or Alarm, Bubble or none. The sounds are built
+into the program. A kind turned off in the settings shows no card and plays no sound.
+
+## Windows quiet mode
+
+While Windows tells programs that the user is busy (an app in full screen, a full-screen game or
+presentation mode), the Sinaleiro shows no card and plays no sound. Do not disturb turned on by hand
+is left out: Windows offers no documented way to read it. Cards on screen leave it. Notices keep arriving and leaving by the usual
+rules.
+
+When the quiet ends, the pending notices and the last done notice of each session that still hold
+enter by the stack rules, with one sound only: the most urgent card's (permission, then question,
+then done). Each card's expiry counts from then, and the age shown on it is the notice's arrival.
+
+## Crash
+
+If the Sinaleiro crashes, it reopens itself within a few seconds, without the cards that were on
+screen. On the third crash within 10 minutes, it gives up until the next sign-in and says so in a
+Windows notification. "Quit" in the menu and ending it in Task Manager do not count as crashes.
+
+## Settings
+
+The notification area icon has a menu:
+
+- **Settings…** opens the settings window. A left click on the icon opens it too.
+- **Test cards** shows a sample card of each kind, with its sound.
+- **Quit** closes the program until the next sign-in.
+
+The icon's tooltip says whether the Sinaleiro is listening or the port is taken.
+
+The settings window carries the program's icon and has two tabs.
+
+**Settings**, where each change applies at once:
+
+- one row per kind: show (yes or no), sound (list and a play button) and expiry (list);
+- **Language**: Automatic (Windows), Português, English or Español (see "Language");
+- **Start with Windows**, only on a standalone copy (see "Installation and updates"). Checked, the
+  program starts at sign-in from where it is. Unchecking it takes the program out of the sign-in;
+- **Claude Code hooks**: how many of the 12 events of the table above have the Sinaleiro's entry in
+  Claude Code's user settings, the path of that file, how long ago the last event arrived (or that
+  none arrived since the program started), and the **Reinstall hooks** button (see "Hook entries").
+  The status refreshes every 2 seconds while the window is open.
+
+**About**: the icon, the name, the version and build date, one sentence on what the program does,
+the repository link, "Made by Felipe Drummond · devensor.dev" and, below, the Porto Alegre skyline
+(the Guaíba bridge, the Gasômetro, the Santa Cruz building, the Cathedral and the Dores church)
+drawn in `#006699` lines, with no shading, and "made in Porto Alegre" under it.
+
+When the program starts and the hook entries are missing, or the file cannot be read, the settings
+window opens by itself.
+
+Settings live in `%APPDATA%\claudio-o-sinaleiro\settings.json`, one per Windows user. A second
+Sinaleiro started in the same Windows session closes itself.
+
+### Hook entries
+
+The file is Claude Code's user settings: `settings.json` in `%CLAUDE_CONFIG_DIR%`, or in
+`%USERPROFILE%\.claude` without that variable. An event counts as installed when one of its groups
+fires for it (no matcher or `*`; on `PreToolUse`, also a matcher that lists `AskUserQuestion`) and
+holds an `http` entry to the Sinaleiro's address with the entrypoint header and its allowed variable.
+
+**Reinstall hooks** reads the file and, for each event:
+
+- an entry to the Sinaleiro's address that is wrong is replaced in place by the right one;
+- an event with no entry gets a group of its own at the end of its list;
+- everything else stays as it was: other hooks, other keys, the order of the groups.
+
+It writes only when something changed. Before writing, it keeps the previous file as
+`settings.json.bak`; the new file is indented with two spaces, in UTF-8 without a byte order mark. A
+file that is not a JSON object, or whose `hooks` is not an object, is never rewritten: the window
+says so. Sessions already open may need to be reopened to send the events.
+
+## Language
+
+The interface speaks Portuguese, English or Spanish. On Automatic, the default, it follows the
+Windows display language: Portuguese for `pt-*`, Spanish for `es-*` and English for everything else.
+The Language list in the settings fixes one of the three. The menu, the tooltip and the window change
+at once; cards already on screen keep the language they arrived in. All interface text comes from one
+table per language (see "Texts"); the program's name is the same in all three.
+
+## Installation and updates
+
+There are two ways to have the Sinaleiro, both for the current Windows user and without
+administrator rights.
+
+**Standalone copy.** `Sinaleiro.exe` from the repository's Releases page, run from wherever it was
+saved. It is not signed, so Windows SmartScreen asks for confirmation the first time ("More info",
+then "Run anyway"). It does not update itself: a new version is a new download. The first time it
+runs on a Windows account (no settings file yet), it turns Start with Windows on; while the hook
+entries are missing, its settings window opens by itself at start.
+
+**Installed copy.** One command, run from a clone of the repository:
+
+- builds the program from the repository's `main` on GitHub and runs its tests. A build or a test
+  that fails leaves the previous version running;
+- makes the Sinaleiro start at sign-in;
+- every 10 minutes, fetches `main` again and, when it changed, builds and tests the new version.
+  Work that has not been pushed never goes live. The new version takes over when the Sinaleiro holds
+  no notice, neither on screen nor held by Windows quiet mode, so a waiting request is never lost.
+
+A copy counts as installed when the installation's version pointer
+(`%LOCALAPPDATA%\claudio-o-sinaleiro\current.txt`) exists. Its settings window does not offer Start
+with Windows: the installation already starts it at sign-in.
+
+**Releases.** `release.ps1 vX.Y.Z`, run from a clean clone whose `main` matches GitHub's, builds the
+program with that version, runs the tests and, only if they pass, creates the release `vX.Y.Z` on
+GitHub with `Sinaleiro.exe` attached. The version shown in About is the release tag, or the commit
+for an installed copy.
+
+## Texts
+
+| Text | pt | en | es |
+| --- | --- | --- | --- |
+| Program name | Claudio, o Sinaleiro | Claudio, o Sinaleiro | Claudio, o Sinaleiro |
+| Permission word | PERMISSÃO | PERMISSION | PERMISO |
+| Question word | PERGUNTA | QUESTION | PREGUNTA |
+| Done word | CONCLUÍDO | DONE | LISTO |
+| Age under a minute | agora | now | ahora |
+| Age in minutes | há {n} min | {n} min ago | hace {n} min |
+| Age in hours | há {n} h | {n} h ago | hace {n} h |
+| File edit | Editar {arquivo} | Edit {file} | Editar {archivo} |
+| More questions | +1 pergunta / +{n} perguntas | +1 question / +{n} questions | +1 pregunta / +{n} preguntas |
+| Menu | Ajustes… · Testar cartões · Sair | Settings… · Test cards · Quit | Ajustes… · Probar tarjetas · Salir |
+| Tooltip, listening | Claudio, o Sinaleiro: ligado | Claudio, o Sinaleiro: on | Claudio, o Sinaleiro: encendido |
+| Tooltip, port taken | Claudio, o Sinaleiro: porta 47822 ocupada por outro programa | Claudio, o Sinaleiro: port 47822 is in use by another program | Claudio, o Sinaleiro: puerto 47822 en uso por otro programa |
+| Settings rows | Permissão · Pergunta · Concluído | Permission · Question · Done | Permiso · Pregunta · Listo |
+| Settings columns | Mostrar · Som · Expira em | Show · Sound · Expires after | Mostrar · Sonido · Caduca tras |
+| Play button | Ouvir | Play | Escuchar |
+| Sounds | Batida · Sino · Ping · Alarme · Bolha · Nenhum | Knock · Chime · Ping · Alarm · Bubble · None | Golpe · Campana · Ping · Alarma · Burbuja · Ninguno |
+| Expiry "never" | Nunca | Never | Nunca |
+| Crash notice | O Sinaleiro caiu três vezes em 10 minutos e fica fechado até o próximo login. | The Sinaleiro crashed three times in 10 minutes and stays closed until the next sign-in. | El Sinaleiro falló tres veces en 10 minutos y queda cerrado hasta el próximo inicio de sesión. |
+| Update failed notice | A versão nova do Sinaleiro não passou nos testes; a anterior continua. | The new version of the Sinaleiro failed its tests; the previous one keeps running. | La nueva versión del Sinaleiro no pasó las pruebas; sigue la anterior. |
+| Test card question | Qual opção fica? | Which option stays? | ¿Qué opción queda? |
+| Test card answer | Tudo pronto: os cartões funcionam. | All set: the cards work. | Todo listo: las tarjetas funcionan. |
+| Tabs | Configurações · Sobre | Settings · About | Configuración · Acerca de |
+| Language label | Idioma | Language | Idioma |
+| Language list | Automático (Windows) · Português · English · Español | Automatic (Windows) · Português · English · Español | Automático (Windows) · Português · English · Español |
+| Start with Windows | Iniciar com o Windows | Start with Windows | Iniciar con Windows |
+| Hooks heading | Hooks do Claude Code | Claude Code hooks | Hooks de Claude Code |
+| Hooks count | {n} de 12 eventos no settings.json | {n} of 12 events in settings.json | {n} de 12 eventos en settings.json |
+| Settings file unreadable | O settings.json não é um JSON válido, e o Sinaleiro não mexe nele. | settings.json is not valid JSON, and the Sinaleiro leaves it alone. | settings.json no es un JSON válido, y el Sinaleiro no lo toca. |
+| Last event | Último evento recebido: {idade} | Last event received: {age} | Último evento recibido: {edad} |
+| No event yet | Nenhum evento recebido desde que o Sinaleiro abriu | No event received since the Sinaleiro started | Ningún evento recibido desde que se abrió el Sinaleiro |
+| Reinstall button | Reinstalar hooks | Reinstall hooks | Reinstalar hooks |
+| Hooks written | Hooks gravados. Sessões já abertas podem precisar ser reabertas. | Hooks written. Sessions already open may need to be reopened. | Hooks guardados. Puede que haya que reabrir las sesiones ya abiertas. |
+| Hooks already right | Os hooks já estavam certos, e nada mudou. | The hooks were already right, and nothing changed. | Los hooks ya estaban bien, y no cambió nada. |
+| Hooks not written | Não deu para gravar o settings.json: {erro} | Could not write settings.json: {error} | No se pudo guardar settings.json: {error} |
+| About sentence | Mostra, em cartões no canto da tela, quando uma sessão do Claude Code pede permissão, faz uma pergunta ou termina o que fazia. | Shows, as cards in the corner of the screen, when a Claude Code session asks for permission, asks a question or finishes what it was doing. | Muestra, en tarjetas en la esquina de la pantalla, cuando una sesión de Claude Code pide permiso, hace una pregunta o termina lo que estaba haciendo. |
+| Version | Versão {versão} | Version {version} | Versión {versión} |
+| Made by | Feito por Felipe Drummond | Made by Felipe Drummond | Hecho por Felipe Drummond |
+| Skyline caption | feito em Porto Alegre | made in Porto Alegre | hecho en Porto Alegre |
+
+## To verify during construction
+
+- That cards appear and the sound plays inside a remote desktop session.

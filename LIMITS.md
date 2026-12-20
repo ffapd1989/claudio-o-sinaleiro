@@ -1,0 +1,29 @@
+# Limits
+
+What the Sinaleiro does not do, or does only partly, and why.
+
+- **Windows only.** It is a WPF program on .NET Framework 4.8, which ships with Windows 10 and 11.
+- **The downloaded executable is not signed.** SmartScreen asks for confirmation the first time, and
+  some corporate antivirus or application control policies block unsigned programs. Installing from
+  source avoids the warning, because the program is built on the machine.
+- **A downloaded copy does not update itself.** Only the copy installed from source follows `main`.
+- **Only sessions in VS Code are opened by a click.** A terminal session's card only goes away when
+  clicked: there is no reliable way to bring a given terminal tab to the front.
+- **The VS Code window is found by its title.** It must show the folder name (`${rootName}`, VS Code's
+  default). Two windows with folders of the same name count as none, so nothing opens in the wrong
+  window. `.code-workspace` files are not recognized.
+- **The card shows even if the session's tab is already in front.** VS Code does not say from outside
+  which tab is open.
+- **Do not disturb turned on by hand is not detected.** Windows offers no documented way to read it.
+  Full screen, games and presentation mode are detected.
+- **Hook entries need a Claude Code that has `http` hooks**, and sessions open before the entries were
+  written may need to be reopened.
+- **One settings file.** The status and the Reinstall hooks button use Claude Code's user settings
+  (`%CLAUDE_CONFIG_DIR%` or `%USERPROFILE%\.claude`). Entries in project or managed settings work, but
+  are not counted.
+- **With the Sinaleiro closed**, each event leaves a non-blocking hook error in the session history,
+  and a terminal session may print it.
+- **Port 47822 is fixed.** If another program holds it, the Sinaleiro says so on its icon and tries
+  again every minute.
+- **Cards live in memory.** If the program closes or crashes, the cards on screen are lost; the
+  sessions still wait in VS Code.

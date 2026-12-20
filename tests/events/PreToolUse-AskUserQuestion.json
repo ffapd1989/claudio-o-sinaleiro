@@ -1,0 +1,27 @@
+{
+  "session_id": "00000000-0000-0000-0000-000000000001",
+  "transcript_path": "C:\\Users\\user\\.claude\\projects\\C--work-demo\\00000000-0000-0000-0000-000000000001.jsonl",
+  "cwd": "C:\\work\\demo",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "Which database?",
+        "header": "Database",
+        "multiSelect": false,
+        "options": [
+          {
+            "label": "A",
+            "description": "First"
+          },
+          {
+            "label": "B",
+            "description": "Second"
+          }
+        ]
+      }
+    ]
+  }
+}

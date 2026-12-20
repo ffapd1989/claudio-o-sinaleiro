@@ -1,0 +1,72 @@
+*Idioma: [English](README.md) · **Português** · [Español](README.es.md)*
+
+# Claudio, o Sinaleiro
+
+[![Licença: MIT](https://img.shields.io/badge/licença-MIT-blue.svg)](LICENSE)
+![Windows 10 e 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+[![Versão mais recente](https://img.shields.io/github/v/release/ffapd1989/claudio-o-sinaleiro)](https://github.com/ffapd1989/claudio-o-sinaleiro/releases/latest)
+
+Programa do Windows que avisa, em cartões no canto da tela, quando uma sessão do Claude Code pede
+permissão, faz uma pergunta ou termina o turno. Cada cartão diz qual sessão chamou e o que ela quer,
+e clicar nele leva à aba da sessão no VS Code. Em português, inglês e espanhol.
+
+Funciona com o Claude Code. Não é feito pela Anthropic nem tem ligação com ela.
+
+![Cartões na tela](docs/screenshot.png)
+
+## Baixar e rodar
+
+Windows 10 ou 11. Não precisa de administrador.
+
+1. Baixe o `Sinaleiro.exe` da [versão mais recente](https://github.com/ffapd1989/claudio-o-sinaleiro/releases/latest)
+   e guarde-o onde ele vai ficar, como uma pasta em Documentos.
+2. Abra-o. O arquivo não é assinado, então o SmartScreen do Windows pergunta antes: clique em
+   **Mais informações** e depois em **Executar assim mesmo**.
+3. A janela de configurações abre. Clique em **Reinstalar hooks**: o Sinaleiro põe as entradas dele
+   nas configurações de usuário do Claude Code (`%USERPROFILE%\.claude\settings.json`), guarda o
+   arquivo anterior como `settings.json.bak` e não mexe em mais nada. Reabra as sessões do Claude Code
+   que já estavam abertas.
+4. **Iniciar com o Windows** já vem marcado. Daí em diante, o semáforo perto do relógio abre as
+   configurações e o **Testar cartões**.
+
+A cópia baixada não se atualiza sozinha: baixe a versão nova quando houver.
+
+## Instalar pelo código, com atualização automática
+
+Windows 10 ou 11, com Git e VS Code.
+
+1. Clone este repositório.
+2. Na pasta do clone, rode `powershell -ExecutionPolicy Bypass -File install.ps1`. Ele monta o
+   programa com o compilador que vem no Windows, roda os testes, abre o programa e o faz abrir no
+   login. A cada 10 minutos, busca o `main` e troca para a versão nova quando nenhum cartão espera.
+3. Se a janela de configurações abrir dizendo que faltam hooks, clique em **Reinstalar hooks**.
+
+## Desinstalar
+
+- **Cópia baixada:** desmarque **Iniciar com o Windows**, feche pelo ícone e apague o
+  `Sinaleiro.exe` e a pasta `%APPDATA%\claudio-o-sinaleiro`.
+- **Instalada pelo código:** feche pelo ícone, apague as tarefas agendadas `Claudio-O-Sinaleiro` e
+  `Claudio-O-Sinaleiro (update)` e apague as pastas `%LOCALAPPDATA%\claudio-o-sinaleiro` e
+  `%APPDATA%\claudio-o-sinaleiro`.
+
+Nos dois casos, tire do `settings.json` do Claude Code as entradas de hook que apontam para
+`http://127.0.0.1:47822/notices`.
+
+## Mais
+
+- O que o programa faz, em detalhe (em inglês): [docs/spec/notices.md](docs/spec/notices.md)
+- O que não funciona, e por quê (em inglês): [LIMITS.md](LIMITS.md)
+- O que ele lê e grava na sua máquina: [PRIVACY.pt-BR.md](PRIVACY.pt-BR.md)
+- Contribuir: [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) · Segurança:
+  [SECURITY.pt-BR.md](SECURITY.pt-BR.md) · Conduta: [CODE_OF_CONDUCT.pt-BR.md](CODE_OF_CONDUCT.pt-BR.md)
+
+## Agradecimentos
+
+As regras de quando um aviso entra e sai, e os cinco sons, vêm dos alertas do Claude Code do
+[plugin Claude Usage para Stream Deck](https://github.com/ffapd1989/claude-usage-streamdeck-plugin),
+um fork de [saeedkolivand/claude-usage-streamdeck-plugin](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin)
+(licença MIT).
+
+## Licença
+
+[MIT](LICENSE) © 2026 Felipe Drummond · [devensor.dev](https://devensor.dev)

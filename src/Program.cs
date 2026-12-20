@@ -1,0 +1,192 @@
+using System;
+using System.Diagnostics;
+using System.Threading;
+using System.Windows;
+using System.Windows.Threading;
+using File = System.IO.File;
+
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
+
+static class Program
+{
+    static readonly string[] TitledEvents = { "PermissionRequest", "PreToolUse", "Elicitation", "Stop" };
+    static readonly string OwnPath = Process.GetCurrentProcess().MainModule.FileName;
+    static Log log;
+    static int crashing;
+
+    [STAThread]
+    static int Main(string[] args)
+    {
+        var texts = Texts.For(UserSettings.Load(UserSettings.DefaultPath()).Language);
+        var notify = Argument(args, "--notify");
+        if (notify != null)
+        {
+            ShowNotice(notify == "crash" ? texts.CrashNotice : texts.UpdateFailedNotice);
+            return 0;
+        }
+        var smoke = Argument(args, "--smoke");
+        if (smoke != null) return Smoke(smoke, texts);
+        var predecessor = Argument(args, "--succeeds");
+        int predecessorId;
+        if (predecessor != null && int.TryParse(predecessor, out predecessorId)) WaitForExit(predecessorId);
+
+        bool first;
+        using (var single = new Mutex(true, @"Local\claudio-o-sinaleiro", out first))
+        {
+            if (!first) return 0;
+            log = new Log(Log.AppFolder);
+            log.Write("start " + OwnPath);
+            AppDomain.CurrentDomain.UnhandledException += (sender, eventArgs) => Crash(eventArgs.ExceptionObject as Exception);
+            Run();
+            log.Write("end");
+            single.ReleaseMutex();
+        }
+        return 0;
+    }
+
+    static void Run()
+    {
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.DispatcherUnhandledException += (sender, eventArgs) =>
+        {
+            eventArgs.Handled = true;
+            Crash(eventArgs.Exception);
+        };
+        var testCrash = Environment.GetEnvironmentVariable("SINALEIRO_TEST_CRASH") == "1";
+        var settingsPath = UserSettings.DefaultPath();
+        var firstRun = !File.Exists(settingsPath);
+        var settings = UserSettings.Load(settingsPath);
+        Func<Texts> texts = () => Texts.For(settings.Language);
+        var standaloneExe = Versions.Current(Log.AppFolder) == null ? OwnPath : null;
+        if (firstRun && standaloneExe != null)
+        {
+            Autostart.Set(standaloneExe, true);
+            settings.Save(settingsPath);
+        }
+        long lastEvent = 0;
+        var state = new NoticeState(texts);
+        var titles = new SessionTitles(SessionTitles.MachineRoots());
+        var stack = new CardStack(state, () => settings, texts, SessionLink.Open);
+        var server = new HookServer(HookServer.DefaultPort, (json, entrypoint) =>
+        {
+            Interlocked.Exchange(ref lastEvent, DateTime.Now.Ticks);
+            var hookEvent = HookEvent.Parse(json, entrypoint);
+            if (hookEvent == null || hookEvent.Headless) return;
+            log.Write(hookEvent.Name + " " + hookEvent.Session);
+            var title = Array.IndexOf(TitledEvents, hookEvent.Name) >= 0 ? titles.Of(hookEvent.Transcript, hookEvent.Cwd, hookEvent.Session) : null;
+            app.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (testCrash) throw new InvalidOperationException("test crash");
+                state.Apply(hookEvent, DateTime.Now, title, stack.OnScreen);
+                stack.Sync();
+            }));
+        });
+        server.StateChanged += () => log.Write(server.Listening ? "listening" : "port taken");
+        server.Failed += error => log.Write(error);
+        SettingsWindow settingsWindow = null;
+        TrayIcon tray = null;
+        Action openSettings = () =>
+        {
+            if (settingsWindow == null)
+            {
+                settingsWindow = new SettingsWindow(settings, settingsPath, texts, () =>
+                {
+                    stack.Sync();
+                    tray.Refresh();
+                }, () =>
+                {
+                    var ticks = Interlocked.Read(ref lastEvent);
+                    return ticks == 0 ? (DateTime?)null : new DateTime(ticks);
+                }, standaloneExe);
+                settingsWindow.Closed += (sender, eventArgs) => settingsWindow = null;
+                settingsWindow.Show();
+            }
+            settingsWindow.Activate();
+        };
+        tray = new TrayIcon(server, texts, openSettings, stack.Test, app.Shutdown);
+        server.Start();
+        var hooks = ClaudeHooks.Read(ClaudeHooks.SettingsPath());
+        if (hooks.Unreadable || hooks.Installed < ClaudeHooks.Events.Length) openSettings();
+        Every(TimeSpan.FromSeconds(2), () => stack.Quiet = QuietMode.IsOn());
+        Every(TimeSpan.FromSeconds(60), () =>
+        {
+            var current = Versions.Current(Log.AppFolder);
+            if (!Versions.ShouldSwitch(current, OwnPath, stack.Held, File.Exists)) return;
+            log.Write("switching to " + current);
+            Process.Start(current, "--succeeds " + Process.GetCurrentProcess().Id);
+            app.Shutdown();
+        });
+        app.Run();
+        tray.Dispose();
+        server.Dispose();
+    }
+
+    static int Smoke(string resultPath, Texts texts)
+    {
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var settings = UserSettings.Defaults();
+        var state = new NoticeState(() => texts);
+        new CardStack(state, () => settings, () => texts, notice => { });
+        foreach (NoticeKind kind in Enum.GetValues(typeof(NoticeKind)))
+        {
+            var card = new CardWindow(new Notice { Kind = kind, Key = "smoke", Id = "smoke", Title = "smoke", Project = "smoke", Detail = new Detail { Text = "smoke", Code = "smoke", Gray = "smoke" }, Arrival = DateTime.Now }, texts);
+            card.Close();
+        }
+        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, () => null, OwnPath).Close();
+        File.WriteAllText(resultPath, "ok");
+        app.Shutdown();
+        return 0;
+    }
+
+    static void Crash(Exception error)
+    {
+        if (Interlocked.Exchange(ref crashing, 1) == 1) return;
+        var crashesPath = System.IO.Path.Combine(Log.AppFolder, "crashes.txt");
+        var now = DateTime.Now;
+        if (log != null) log.Write(error);
+        var reopen = Crashes.Reopen(Crashes.Load(crashesPath), now);
+        Crashes.Add(crashesPath, now);
+        if (log != null) log.Write(reopen ? "reopening after a crash" : "giving up after three crashes");
+        Process.Start(OwnPath, reopen ? "--succeeds " + Process.GetCurrentProcess().Id : "--notify crash");
+        Environment.Exit(1);
+    }
+
+    static void Every(TimeSpan interval, Action action)
+    {
+        var timer = new DispatcherTimer { Interval = interval };
+        timer.Tick += (sender, eventArgs) => action();
+        timer.Start();
+    }
+
+    static string Argument(string[] args, string name)
+    {
+        var at = Array.IndexOf(args, name);
+        return at >= 0 && at + 1 < args.Length ? args[at + 1] : null;
+    }
+
+    static void WaitForExit(int processId)
+    {
+        try
+        {
+            Process.GetProcessById(processId).WaitForExit(10000);
+        }
+        catch (ArgumentException)
+        {
+        }
+    }
+
+    static void ShowNotice(string text)
+    {
+        using (var icon = new System.Windows.Forms.NotifyIcon { Icon = System.Drawing.SystemIcons.Warning, Visible = true })
+        {
+            icon.ShowBalloonTip(10000, Texts.Name, text, System.Windows.Forms.ToolTipIcon.Warning);
+            var until = DateTime.Now.AddSeconds(10);
+            while (DateTime.Now < until)
+            {
+                System.Windows.Forms.Application.DoEvents();
+                Thread.Sleep(100);
+            }
+            icon.Visible = false;
+        }
+    }
+}

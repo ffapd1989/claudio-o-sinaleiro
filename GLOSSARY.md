@@ -1,0 +1,82 @@
+# Claudio, o Sinaleiro
+
+A Windows program that shows, as cards in the corner of the screen, when a Claude Code session needs
+the user or finished what it was doing.
+
+## Notices
+
+**Notice** (pt: aviso):
+A moment when a Claude Code session calls the user. It has one of three kinds: permission, question
+or done.
+_Avoid_: notification, alert, event
+
+**Permission** (pt: permissão):
+A notice that the session wants to use a tool and waits for the user to approve or deny it.
+_Avoid_: authorization request
+
+**Question** (pt: pergunta):
+A notice that the session asked the user something and waits for the answer.
+
+**Done** (pt: concluído):
+A notice that the session finished its turn and handed control back to the user.
+_Avoid_: finished, complete, ready
+
+**Pending notice**:
+A permission or a question: the session is stopped until the user acts.
+
+**Passing notice**:
+A done notice: the session waits for nothing, the notice only informs.
+
+## Sessions
+
+**Session**:
+One Claude Code conversation, with its own id. It may run in a VS Code tab or in a terminal.
+
+**Session title**:
+The name the session shows on its VS Code tab and in the session list. While it has no title, the
+project folder's name stands in.
+_Avoid_: tab name, subject
+
+**Agent**:
+Who asks inside a session: the main conversation or one of the subagents it started. Each agent has
+at most one pending notice.
+
+**Headless run**:
+A session nobody watches, such as `claude -p` or an Agent SDK script. It raises no notice.
+
+## Screen
+
+**Card** (pt: cartão):
+The small box that shows one notice in the corner of the screen.
+_Avoid_: toast, popup, balloon
+
+**Stack** (pt: pilha):
+The cards on screen at the same time, one above the other.
+_Avoid_: queue, list
+
+**Windows quiet mode**:
+The state in which Windows tells programs the user is busy (full screen, presentation). The Sinaleiro holds its cards and sounds while it lasts.
+_Avoid_: do not disturb, which in the Sinaleiro would be a pause of its own, out of scope
+
+**Expiry** (pt: expiração):
+The time until the card leaves the screen by itself. "Never" means it leaves only with a click or
+when the session moves on.
+_Avoid_: deadline, timeout, duration
+
+## Setup
+
+**Hook entries** (pt: hooks):
+The entries in Claude Code's user settings that send each session event to the Sinaleiro. One per
+event of the spec's table, 12 in all.
+_Avoid_: integration, webhook
+
+**Standalone copy** (pt: cópia avulsa):
+A `Sinaleiro.exe` downloaded from a release and run from wherever it was saved. It does not update
+itself and offers Start with Windows.
+_Avoid_: portable version
+
+**Installed copy** (pt: cópia instalada):
+The program built and kept up to date by `install.ps1` from a clone of the repository.
+
+**Release**:
+A tagged version on GitHub (`vX.Y.Z`) with `Sinaleiro.exe` attached.

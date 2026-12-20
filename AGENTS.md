@@ -1,0 +1,70 @@
+# Claudio, o Sinaleiro
+
+A Windows program that shows Claude Code notices as cards in the corner of the screen.
+
+| What | Where |
+| --- | --- |
+| Product behavior (source of truth) | `docs/spec/notices.md` |
+| Why C# and WPF built by the Windows `csc.exe` | `docs/adr/0001-csharp-built-by-the-windows-compiler.md` |
+| Why the program may write its hook entries | `docs/adr/0002-hook-entries-written-on-request.md` |
+| Why a standalone executable is released | `docs/adr/0003-standalone-executable-in-releases.md` |
+| Terms (notice, card, stack, expiry…) | `GLOSSARY.md` |
+| Throwaway prototype whose look was approved | `prototype/CardPrototype.cs` |
+| The cards as they look today | `docs/screenshot.png` |
+| What does not work, and why | `LIMITS.md` |
+
+## Public project
+
+This repository is public. In every change:
+
+- Code, identifiers, file names, commit messages and documentation in English.
+- Interface in Portuguese, English and Spanish, with every text in one table per language
+  (`docs/spec/notices.md`, "Texts"), never inline in the logic.
+- `README.md` in English as the base, with `README.pt-BR.md` and `README.es.md` beside it, each
+  opening with the language selector line. `CONTRIBUTING`, `PRIVACY`, `SECURITY` and
+  `CODE_OF_CONDUCT` come in English and Portuguese (`.pt-BR.md`).
+- The program's name is "Claudio, o Sinaleiro" (`Texts.Name`) in every language; the repository,
+  folders, scheduled tasks and other identifiers keep `claudio-o-sinaleiro`.
+- Nothing from the author's machines, network, accounts or routine in versioned files, examples
+  included: no host names, personal paths, internal project names or organization names. What is
+  specific to the author's setup lives outside this repository.
+
+## Project rules
+
+- The card's look (colors, border, stripe, icons, sliding entrance, pulse) follows the prototype.
+  The prototype's code is a reference for appearance, not the base of the program, and its sample
+  texts are placeholders.
+- The rules for when a notice enters and leaves come from the Claude Usage Stream Deck plugin:
+  `src/claude-alerts.ts` and `test/claude-alerts.test.ts` in
+  <https://github.com/ffapd1989/claude-usage-streamdeck-plugin>. Their test cases are ported with the
+  rules.
+- The default sounds are the tones synthesized by `synthSound` in the same plugin file (Knock =
+  knock, Chime = chime, Ping = ping, Alarm = alarm, Bubble = bubble).
+- The program writes to Claude Code's settings only when the user clicks Reinstall hooks, and then
+  only its own hook entries, with a backup (spec, "Hook entries"; ADR 0002).
+- The plugin listens on port 47821 with hooks of its own. The two programs do not depend on each
+  other.
+
+## Build and verify
+
+- `powershell -File build.ps1 -Test` builds `out\Sinaleiro.exe` and `out\Tests.exe` with the
+  Windows `csc.exe` and runs the tests; the compiler flags and references are in `build.ps1`. Only
+  C# 5 compiles, and `/codepage:65001` keeps accented characters in the source intact. Scripts run
+  on Windows PowerShell 5.1.
+- In C# with WPF, `Path` is ambiguous between `System.IO` and `System.Windows.Shapes`: import only
+  what you use from `System.IO`.
+- Tests: an executable of their own built by the same `csc.exe`, with no third-party framework.
+  Every rule in the spec's event table has a case.
+- To simulate notices, run `out\Sinaleiro.exe` and then `powershell -File walkthrough.ps1`, which
+  posts a sequence of fake events covering every kind of card; `walkthrough.ps1 -Clear` ends the
+  fake sessions. A `claude -p` session is dropped as headless, unless it inherits the VS Code
+  entrypoint (see the spec).
+- A visible change is checked with a screenshot, on a display scaled above 100%.
+- On a machine where `install.ps1` ran, every push to `main` reaches the installed program within 10
+  minutes, after its tests pass there. While developing, quit the installed copy from its tray icon
+  before running `out\Sinaleiro.exe`: both use port 47822. A copy outside the installation hands over
+  to the installed one after a minute with no card waiting.
+- To see the settings window as a new user does (hooks missing), start `out\Sinaleiro.exe` with
+  `CLAUDE_CONFIG_DIR` pointing to an empty folder: the window opens by itself.
+- A release: `powershell -File release.ps1 vX.Y.Z` from a clean clone whose `main` is pushed. It
+  builds, tests and creates the GitHub release with `Sinaleiro.exe`. Only the maintainer runs it.

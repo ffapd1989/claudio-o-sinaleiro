@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+public sealed class Selection
+{
+    public IList<Notice> Visible;
+    public int Hidden;
+}
+
+public static class StackRules
+{
+    public const int Max = 4;
+
+    public static Selection Select(IEnumerable<Notice> notices, Func<NoticeKind, bool> show)
+    {
+        var shown = notices.Where(notice => show(notice.Kind)).ToList();
+        var pending = shown.Where(notice => notice.Kind != NoticeKind.Done).OrderByDescending(notice => notice.Order);
+        var done = shown.Where(notice => notice.Kind == NoticeKind.Done).OrderByDescending(notice => notice.Order);
+        var visible = pending.Concat(done).Take(Max).OrderBy(notice => notice.Order).ToList();
+        return new Selection { Visible = visible, Hidden = shown.Count - visible.Count };
+    }
+
+    public static NoticeKind? MostUrgent(IEnumerable<Notice> notices)
+    {
+        var kinds = notices.Select(notice => notice.Kind).ToList();
+        if (kinds.Count == 0) return null;
+        return kinds.Min();
+    }
+}
+
+public static class Age
+{
+    public static string Since(DateTime arrival, DateTime now, Texts texts)
+    {
+        var elapsed = now - arrival;
+        if (elapsed.TotalMinutes < 1) return texts.AgeNow;
+        if (elapsed.TotalMinutes < 60) return string.Format(texts.AgeMinutes, (int)elapsed.TotalMinutes);
+        return string.Format(texts.AgeHours, (int)elapsed.TotalHours);
+    }
+}
+
+public sealed class Expiry
+{
+    readonly TimeSpan? limit;
+    TimeSpan used;
+    DateTime? runningSince;
+
+    public Expiry(TimeSpan? limit)
+    {
+        this.limit = limit;
+    }
+
+    public void Start(DateTime now)
+    {
+        used = TimeSpan.Zero;
+        runningSince = now;
+    }
+
+    public void Pause(DateTime now)
+    {
+        if (runningSince == null) return;
+        used += now - runningSince.Value;
+        runningSince = null;
+    }
+
+    public void Resume(DateTime now)
+    {
+        if (runningSince == null) runningSince = now;
+    }
+
+    public bool Expired(DateTime now)
+    {
+        if (limit == null) return false;
+        var total = used + (runningSince == null ? TimeSpan.Zero : now - runningSince.Value);
+        return total >= limit.Value;
+    }
+}
+
+public static class Crashes
+{
+    public const int Limit = 3;
+    public static readonly TimeSpan Window = TimeSpan.FromMinutes(10);
+
+    public static bool Reopen(IList<DateTime> earlierCrashes, DateTime now)
+    {
+        return earlierCrashes.Count(crash => now - crash < Window) + 1 < Limit;
+    }
+
+    public static IList<DateTime> Load(string path)
+    {
+        var found = new List<DateTime>();
+        try
+        {
+            if (!System.IO.File.Exists(path)) return found;
+            foreach (var line in System.IO.File.ReadAllLines(path))
+            {
+                DateTime moment;
+                if (DateTime.TryParseExact(line.Trim(), "o", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out moment)) found.Add(moment);
+            }
+        }
+        catch (System.IO.IOException)
+        {
+        }
+        return found;
+    }
+
+    public static void Add(string path, DateTime now)
+    {
+        System.IO.File.AppendAllText(path, now.ToString("o", CultureInfo.InvariantCulture) + Environment.NewLine);
+    }
+}

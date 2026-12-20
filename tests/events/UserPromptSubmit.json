@@ -1,0 +1,8 @@
+{
+  "session_id": "00000000-0000-0000-0000-000000000001",
+  "transcript_path": "C:\\Users\\user\\.claude\\projects\\C--work-demo\\00000000-0000-0000-0000-000000000001.jsonl",
+  "cwd": "C:\\work\\demo",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "prompt": "Read README.md and answer ok."
+}

@@ -60,10 +60,10 @@ tareas programadas; el clon se queda.
 
 ## Agradecimientos
 
-Las reglas de cuándo un aviso entra y sale, y los cinco sonidos, vienen de las alertas de Claude Code
-del [plugin Claude Usage para Stream Deck](https://github.com/ffapd1989/claude-usage-streamdeck-plugin),
-un fork de [saeedkolivand/claude-usage-streamdeck-plugin](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin)
-(licencia MIT).
+Las reglas de cuándo un aviso entra y sale, y los cinco sonidos, se inspiran en las alertas de
+Claude Code con las que el autor de este programa contribuyó al
+[plugin Claude Usage para Stream Deck](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin), de Saeed Kolivand
+([pull request #22](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin/pull/22), licencia MIT).
 
 ## Licencia
 

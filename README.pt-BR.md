@@ -59,10 +59,10 @@ agendadas; o clone fica.
 
 ## Agradecimentos
 
-As regras de quando um aviso entra e sai, e os cinco sons, vêm dos alertas do Claude Code do
-[plugin Claude Usage para Stream Deck](https://github.com/ffapd1989/claude-usage-streamdeck-plugin),
-um fork de [saeedkolivand/claude-usage-streamdeck-plugin](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin)
-(licença MIT).
+As regras de quando um aviso entra e sai, e os cinco sons, se inspiram nos alertas do Claude Code
+com que o autor deste programa contribuiu para o
+[plugin Claude Usage para Stream Deck](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin), de Saeed Kolivand
+([pull request #22](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin/pull/22), licença MIT).
 
 ## Licença
 

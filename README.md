@@ -59,10 +59,10 @@ clone stays.
 
 ## Acknowledgements
 
-The rules for when a notice comes and goes, and its five sounds, come from the Claude Code alerts of
-the [Claude Usage Stream Deck plugin](https://github.com/ffapd1989/claude-usage-streamdeck-plugin),
-a fork of [saeedkolivand/claude-usage-streamdeck-plugin](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin)
-(MIT License).
+The rules for when a notice comes and goes, and its five sounds, are inspired by the Claude Code
+alerts that the author of this program contributed to the
+[Claude Usage Stream Deck plugin](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin) by Saeed Kolivand
+([pull request #22](https://github.com/saeedkolivand/claude-usage-streamdeck-plugin/pull/22), MIT License).
 
 ## License
 

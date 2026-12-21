@@ -14,8 +14,8 @@ next to the clock. It needs no Stream Deck and no VS Code extension besides Clau
 Existing notifiers for Claude Code show the standard Windows notification: system look, little
 detail, and the notification ends up buried in the notification center. The Sinaleiro shows a card
 of its own design, with the colors and sounds of the Claude Usage Stream Deck plugin
-(<https://github.com/ffapd1989/claude-usage-streamdeck-plugin>), more about what the session asks,
-and a click that leads to the session.
+(<https://github.com/saeedkolivand/claude-usage-streamdeck-plugin>), more about what the session
+asks, and a click that leads to the session.
 
 ## Goals
 

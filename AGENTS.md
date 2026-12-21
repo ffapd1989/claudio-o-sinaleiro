@@ -37,8 +37,8 @@ This repository is public. In every change:
   texts are placeholders.
 - The rules for when a notice enters and leaves come from the Claude Usage Stream Deck plugin:
   `src/claude-alerts.ts` and `test/claude-alerts.test.ts` in
-  <https://github.com/ffapd1989/claude-usage-streamdeck-plugin>. Their test cases are ported with the
-  rules.
+  <https://github.com/saeedkolivand/claude-usage-streamdeck-plugin>. Their test cases are ported with
+  the rules.
 - The default sounds are the tones synthesized by `synthSound` in the same plugin file (Knock =
   knock, Chime = chime, Ping = ping, Alarm = alarm, Bubble = bubble).
 - The program writes to Claude Code's settings only when the user clicks Reinstall hooks or

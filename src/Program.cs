@@ -77,7 +77,12 @@ static class Program
             var hookEvent = HookEvent.Parse(json, entrypoint);
             if (hookEvent == null || hookEvent.Headless) return;
             log.Write(hookEvent.Name + " " + hookEvent.Session);
-            var title = Array.IndexOf(TitledEvents, hookEvent.Name) >= 0 ? titles.Of(hookEvent.Transcript, hookEvent.Cwd, hookEvent.Session) : null;
+            string title = null;
+            if (Array.IndexOf(TitledEvents, hookEvent.Name) >= 0)
+            {
+                hookEvent.Cwd = titles.FolderOf(hookEvent.Transcript, hookEvent.Cwd, hookEvent.Session);
+                title = titles.Of(hookEvent.Transcript, hookEvent.Cwd, hookEvent.Session);
+            }
             app.Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (testCrash) throw new InvalidOperationException("test crash");

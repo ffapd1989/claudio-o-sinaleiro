@@ -48,6 +48,37 @@ static class SessionTitlesTests
         Check.Equal("Newer", new SessionTitles(new[] { root }).Of(file, System.IO.Path.Combine(root, "proj"), "t1"));
     }
 
+    static string At(string cwd)
+    {
+        return "{\"type\":\"user\",\"cwd\":\"" + cwd.Replace(@"\", @"\\") + "\"}";
+    }
+
+    [Case("a session that moved to another folder still belongs to the one it started in")]
+    static void StartingFolder()
+    {
+        var root = NewFolder("projects");
+        var file = Transcript(System.IO.Path.Combine(root, "c--work-demo-app"), "f1", User, At(@"C:\work\demo-app"), At(@"C:\Temp\scratch"));
+        Check.Equal(@"C:\work\demo-app", new SessionTitles(new[] { root }).FolderOf(file, @"C:\Temp\scratch", "f1"));
+    }
+
+    [Case("a project folder renamed midway counts by its new name")]
+    static void RenamedFolder()
+    {
+        var root = NewFolder("projects");
+        var file = Transcript(System.IO.Path.Combine(root, "C--work-Kit---Tools"), "f2", At(@"C:\work\old"), At(@"C:\work\Kit - Tools"));
+        Check.Equal(@"C:\work\Kit - Tools", new SessionTitles(new[] { root }).FolderOf(file, @"C:\work\old", "f2"));
+    }
+
+    [Case("with no starting folder in the history, the event's folder counts")]
+    static void NoStartingFolder()
+    {
+        var root = NewFolder("projects");
+        var file = Transcript(System.IO.Path.Combine(root, "C--work-demo"), "f3", User);
+        var titles = new SessionTitles(new[] { root });
+        Check.Equal(@"C:\work\demo\src", titles.FolderOf(file, @"C:\work\demo\src", "f3"));
+        Check.Equal(@"C:\work\demo", titles.FolderOf(null, @"C:\work\demo", "f3"));
+    }
+
     [Case("no title falls back to the folder")]
     static void FolderFallback()
     {

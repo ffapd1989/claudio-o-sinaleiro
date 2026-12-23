@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using Microsoft.Win32.SafeHandles;
 using Directory = System.IO.Directory;
@@ -25,6 +26,8 @@ public sealed class SessionTitles
     sealed class Seen
     {
         public long Length;
+        public string ProjectSlug;
+        public string StartingFolder;
         public string Custom;
         public string Ai;
     }
@@ -55,6 +58,16 @@ public sealed class SessionTitles
         return folder.Length > 0 ? folder : Fallback;
     }
 
+    public string FolderOf(string transcript, string cwd, string session)
+    {
+        lock (guard)
+        {
+            ReadTitle(transcript, session);
+            Seen state;
+            return transcript != null && seen.TryGetValue(transcript, out state) && state.StartingFolder != null ? state.StartingFolder : cwd;
+        }
+    }
+
     public static string FolderName(string cwd)
     {
         if (string.IsNullOrEmpty(cwd)) return "";
@@ -68,7 +81,7 @@ public sealed class SessionTitles
         Seen state;
         if (!seen.TryGetValue(transcript, out state))
         {
-            state = new Seen();
+            state = new Seen { ProjectSlug = FolderName(System.IO.Path.GetDirectoryName(transcript)) };
             seen[transcript] = state;
         }
         try
@@ -109,7 +122,8 @@ public sealed class SessionTitles
 
     static void Note(Seen state, string line)
     {
-        if (line.IndexOf("-title\"", StringComparison.Ordinal) < 0) return;
+        var seeksFolder = state.StartingFolder == null && line.IndexOf("\"cwd\"", StringComparison.Ordinal) >= 0;
+        if (!seeksFolder && line.IndexOf("-title\"", StringComparison.Ordinal) < 0) return;
         IDictionary<string, object> row;
         try
         {
@@ -125,9 +139,15 @@ public sealed class SessionTitles
         }
         if (row == null) return;
         object type, value;
+        if (seeksFolder && row.TryGetValue("cwd", out value) && string.Equals(Slug(value as string), state.ProjectSlug, StringComparison.OrdinalIgnoreCase)) state.StartingFolder = (string)value;
         row.TryGetValue("type", out type);
         if ("custom-title".Equals(type) && row.TryGetValue("customTitle", out value) && value is string) state.Custom = (string)value;
         else if ("ai-title".Equals(type) && row.TryGetValue("aiTitle", out value) && value is string) state.Ai = (string)value;
+    }
+
+    static string Slug(string folder)
+    {
+        return folder == null ? null : Regex.Replace(folder, "[^A-Za-z0-9]", "-");
     }
 
     bool IsOwnTranscript(string transcript, string session)

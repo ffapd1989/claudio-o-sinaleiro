@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 
 public sealed class OpenWindow
 {
@@ -27,7 +28,7 @@ public static class SessionLink
     const int Restore = 9;
     const byte AltKey = 0x12;
     const uint KeyUp = 2;
-    static readonly string[] Separators = { " - ", " — " };
+    const string TitleSeparator = "\\s[-—]\\s";
 
     public static IntPtr FindProjectWindow(IList<OpenWindow> windows, string cwd)
     {
@@ -79,6 +80,6 @@ public static class SessionLink
     static bool HasSegment(string title, string name)
     {
         if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(name)) return false;
-        return title.Split(Separators, StringSplitOptions.None).Any(segment => string.Equals(segment.Trim(), name, StringComparison.OrdinalIgnoreCase));
+        return Regex.IsMatch(title, "(^|" + TitleSeparator + ")\\s*" + Regex.Escape(name) + "\\s*($|" + TitleSeparator + ")", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 }

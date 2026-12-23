@@ -90,6 +90,11 @@ The Sinaleiro:
   `custom-title` line, else the last `ai-title`, else the project folder. It reads only the
   session's own file (`<session_id>.jsonl`) inside the `projects` folder of a Claude Code profile. A
   session that gets a title later is read again at its next event;
+- takes as the project folder the one the session started in, also from the history file: the first
+  `cwd` in it that matches the name of the folder the file is in, where Claude Code writes the path
+  with `-` in place of every character that is not a letter or a digit. The event's own `cwd` follows
+  the session's `cd` commands, often out of the project, and counts only while the history does not
+  say;
 - with the port taken by another program, stays deaf, says so on the icon and tries again every 60
   seconds.
 
@@ -174,10 +179,11 @@ Permission and question cards pulse the border glow while on screen. Done cards 
 ## The click
 
 - Clicking the card of a VS Code session (header `claude-vscode`):
-  1. brings to the front the VS Code window that has the project folder open: the session's folder
-     (`cwd`) or the closest one above it. The window is recognized by the root folder name in its
-     title, which VS Code puts there by default (`${rootName}` in `window.title`); folders, not
-     `.code-workspace` files. Two windows with folders of the same name count as none;
+  1. brings to the front the VS Code window that has the project folder open: the folder the session
+     started in (see "How a notice arrives") or the closest one above it. The window is recognized by
+     the root folder name in its title, which VS Code puts there by default (`${rootName}` in
+     `window.title`); folders, not `.code-workspace` files. Two windows with folders of the same name
+     count as none;
   2. opens the link `vscode://anthropic.claude-code/open?session=<session_id>`, which the Claude
      Code extension handles by bringing the session's tab to the front;
   3. removes the card.

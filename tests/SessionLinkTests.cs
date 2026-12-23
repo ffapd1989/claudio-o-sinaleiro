@@ -42,6 +42,13 @@ static class SessionLinkTests
         Check.Equal(IntPtr.Zero, SessionLink.FindProjectWindow(windows, @"C:\work\demo"));
     }
 
+    [Case("a folder name with ' - ' inside it is found whole")]
+    static void NameWithSeparator()
+    {
+        var windows = new[] { W(1, "a.ts - Kit - Site"), W(2, "🚦 KIT — Welcome - Kit - Tools - ●") };
+        Check.Equal((IntPtr)2, SessionLink.FindProjectWindow(windows, @"C:\work\Kit - Tools"));
+    }
+
     [Case("no window at all gives IntPtr.Zero")]
     static void NoWindow()
     {

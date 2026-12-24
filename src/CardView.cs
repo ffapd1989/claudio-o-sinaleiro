@@ -77,6 +77,7 @@ public sealed class CardView : Border
         CornerRadius = new CornerRadius(Radius);
         BorderThickness = new Thickness(look.Highlight == Highlight.Frame ? 3 : 1.2);
         if (look.Highlight == Highlight.Frame) stripe.Visibility = Visibility.Hidden;
+        RenderOptions.SetClearTypeHint(body, ClearTypeHint.Enabled);
         Child = body;
 
         if (onScreen)

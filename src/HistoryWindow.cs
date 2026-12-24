@@ -64,6 +64,7 @@ public sealed class HistoryWindow : Window
         scroll.Resources.Add(typeof(System.Windows.Controls.Primitives.ScrollBar), XamlReader.Parse(ThinScrollBar));
 
         var layers = new DockPanel();
+        RenderOptions.SetClearTypeHint(layers, ClearTypeHint.Enabled);
         DockPanel.SetDock(top, Dock.Top);
         layers.Children.Add(top);
         layers.Children.Add(scroll);

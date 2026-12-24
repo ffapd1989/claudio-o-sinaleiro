@@ -52,8 +52,6 @@ public sealed class Look
 
 public sealed class Palette
 {
-    const byte SurfaceAlpha = 0xF5;
-
     static readonly Color DarkSurface = Color.FromRgb(0x0F, 0x12, 0x16);
     static readonly Color LightSurface = Color.FromRgb(0xFC, 0xFC, 0xFD);
 
@@ -82,12 +80,12 @@ public sealed class Palette
         var accent = Accent(kind);
         var ink = Ink(kind);
         if (look.Highlight == Highlight.Fill)
-            return new Palette { Surface = Faded(accent, SurfaceAlpha), Border = accent, Word = ink, Title = ink, Detail = Faded(ink, 0xE0), Code = ink, Quiet = Faded(ink, 0xB8), IconFill = ink, IconInk = accent };
+            return new Palette { Surface = accent, Border = accent, Word = ink, Title = ink, Detail = Faded(ink, 0xE0), Code = ink, Quiet = Faded(ink, 0xB8), IconFill = ink, IconInk = accent };
         var surface = SurfaceOf(light);
         if (look.Highlight == Highlight.Tint) surface = Mixed(surface, accent, 0.2);
         return new Palette
         {
-            Surface = Faded(surface, SurfaceAlpha),
+            Surface = surface,
             Border = look.Highlight == Highlight.Frame ? accent : Faded(accent, 0x99),
             Word = light ? AccentOnLight(kind) : accent,
             Title = light ? Color.FromRgb(0x11, 0x18, 0x27) : Color.FromRgb(0xE5, 0xE7, 0xEB),

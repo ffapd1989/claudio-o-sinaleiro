@@ -179,7 +179,8 @@ of the same urgency go before the samples.
 | Width | 384 to 800 px | 384 px |
 | Minimum height | the text's, or 90 to 300 px; a card grows past it when the text needs | the text's |
 
-Sizes are in Windows' scaled pixels. The settings window itself keeps the Windows look.
+The card is opaque, and its text uses ClearType when Windows has it on. Sizes are in Windows' scaled
+pixels. The settings window itself keeps the Windows look.
 
 ## The stack
 

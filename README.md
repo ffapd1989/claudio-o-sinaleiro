@@ -34,8 +34,8 @@ When a new release is out, a notification says so; click it, then **Update now**
 ## Make it yours
 
 - **Appearance** tab in the settings: dark or light theme, four highlights, glow on or off, icon size,
-  font, lines of text, width and minimum height. Sample cards on screen follow each change.
-- **Remind me again**: hover a card, click the clock and choose 3, 5, 10 or 15 minutes.
+  font, text size, lines of text, width and minimum height. Sample cards on screen follow each change.
+- **Remind me again**: hover a card, click the clock in its bottom corner and choose 3, 5, 10 or 15 minutes.
 - **History**: the last 50 notices, still clickable, kept only in memory.
 
 ## Install from source, with automatic updates

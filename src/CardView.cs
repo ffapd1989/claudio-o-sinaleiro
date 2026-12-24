@@ -23,15 +23,16 @@ public sealed class CardView : Border
     readonly bool onScreen;
     readonly Border stripe = new Border { CornerRadius = new CornerRadius(Radius, 0, 0, Radius) };
     readonly Grid icon = new Grid { Width = 40, Height = 40 };
-    readonly TextBlock header = new TextBlock { FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis };
-    readonly TextBlock age = new TextBlock { FontSize = 11.5, Margin = new Thickness(10, 0, 0, 0) };
-    readonly TextBlock close = new TextBlock { Text = "×", FontSize = 16, Padding = new Thickness(6, 0, 0, 4), Margin = new Thickness(0, -5, 0, -4), Background = Brushes.Transparent, Visibility = Visibility.Collapsed, Cursor = Cursors.Arrow };
-    readonly TextBlock clock = new TextBlock { Text = ClockSymbol, FontFamily = SymbolFont, FontSize = 13, Padding = new Thickness(10, 1, 5, 1), Background = Brushes.Transparent, Visibility = Visibility.Collapsed, Cursor = Cursors.Arrow };
-    readonly StackPanel snoozeChoices = new StackPanel { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Cursor = Cursors.Arrow };
-    readonly TextBlock title = new TextBlock { FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 3, 0, 2), TextTrimming = TextTrimming.CharacterEllipsis };
-    readonly TextBlock text = Lines(13, 18);
-    readonly TextBlock code = Lines(12, 17);
-    readonly TextBlock gray = Lines(13, 18);
+    readonly TextBlock header = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis };
+    readonly TextBlock age = new TextBlock { Margin = new Thickness(10, 0, 0, 0) };
+    readonly TextBlock close = new TextBlock { Text = "×", Background = Brushes.Transparent, Visibility = Visibility.Collapsed, Cursor = Cursors.Arrow };
+    readonly TextBlock clock = new TextBlock { Text = ClockSymbol, FontFamily = SymbolFont, Padding = new Thickness(6), Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Center };
+    readonly StackPanel snoozeChoices = new StackPanel { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(4, 0, 0, 0) };
+    readonly Border snooze = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 6, 5), Visibility = Visibility.Collapsed, Cursor = Cursors.Arrow };
+    readonly TextBlock title = new TextBlock { FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+    readonly TextBlock text;
+    readonly TextBlock code;
+    readonly TextBlock gray;
 
     public CardView(Notice notice, Texts texts, Look look, bool light, bool onScreen)
     {
@@ -39,21 +40,26 @@ public sealed class CardView : Border
         this.look = look;
         this.light = light;
         this.onScreen = onScreen;
+        header.FontSize = age.FontSize = look.Scaled(11.5);
+        close.FontSize = title.FontSize = look.Scaled(16);
+        clock.FontSize = look.Scaled(14);
+        close.Padding = new Thickness(6, 0, 0, look.Scaled(4));
+        close.Margin = new Thickness(0, look.Scaled(-5), 0, look.Scaled(-4));
+        title.Margin = new Thickness(0, look.Scaled(3), 0, look.Scaled(2));
+        text = Lines(look.Scaled(13), look.Scaled(18));
+        code = Lines(look.Scaled(12), look.Scaled(17));
+        gray = Lines(look.Scaled(13), look.Scaled(18));
         Width = look.Width;
         MinHeight = look.MinimumHeight;
         TextElement.SetFontFamily(this, look.TextFont);
         code.FontFamily = CodeFont;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
 
-        var top = new DockPanel { LastChildFill = true, Background = Brushes.Transparent, MinHeight = 16 };
+        var top = new DockPanel { LastChildFill = true, MinHeight = look.Scaled(16) };
         DockPanel.SetDock(close, Dock.Right);
-        DockPanel.SetDock(clock, Dock.Right);
         DockPanel.SetDock(age, Dock.Right);
-        DockPanel.SetDock(snoozeChoices, Dock.Left);
         top.Children.Add(close);
-        top.Children.Add(clock);
         top.Children.Add(age);
-        top.Children.Add(snoozeChoices);
         top.Children.Add(header);
 
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 13, 16, 13) };
@@ -77,8 +83,11 @@ public sealed class CardView : Border
         CornerRadius = new CornerRadius(Radius);
         BorderThickness = new Thickness(look.Highlight == Highlight.Frame ? 3 : 1.2);
         if (look.Highlight == Highlight.Frame) stripe.Visibility = Visibility.Hidden;
-        RenderOptions.SetClearTypeHint(body, ClearTypeHint.Enabled);
-        Child = body;
+        var layers = new Grid();
+        layers.Children.Add(body);
+        layers.Children.Add(snooze);
+        RenderOptions.SetClearTypeHint(layers, ClearTypeHint.Enabled);
+        Child = layers;
 
         if (onScreen)
         {
@@ -90,9 +99,9 @@ public sealed class CardView : Border
             clock.MouseLeftButtonUp += (sender, args) =>
             {
                 args.Handled = true;
-                ShowSnoozeChoices(true);
+                ShowSnoozeChoices(snoozeChoices.Visibility != Visibility.Visible);
             };
-            top.MouseLeftButtonUp += (sender, args) => { if (snoozeChoices.Visibility == Visibility.Visible) args.Handled = true; };
+            snooze.MouseLeftButtonUp += (sender, args) => args.Handled = true;
             close.MouseLeftButtonUp += (sender, args) =>
             {
                 args.Handled = true;
@@ -142,6 +151,7 @@ public sealed class CardView : Border
         var quiet = new SolidColorBrush(palette.Quiet);
         gray.Foreground = age.Foreground = close.Foreground = clock.Foreground = quiet;
         TextElement.SetForeground(snoozeChoices, new SolidColorBrush(palette.Title));
+        snooze.Background = Background;
         icon.Children.Clear();
         DrawIcon(icon, notice.Kind, new SolidColorBrush(palette.IconFill), new SolidColorBrush(palette.IconInk));
         CallAttention(notice.Kind);
@@ -177,12 +187,11 @@ public sealed class CardView : Border
 
     void AddSnoozeChoices()
     {
-        snoozeChoices.Children.Add(new TextBlock { Text = ClockSymbol, FontFamily = SymbolFont, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) });
         foreach (var minutes in SnoozeMinutes)
         {
             var chosen = minutes;
             var idle = new SolidColorBrush(Color.FromArgb(0x30, 0x80, 0x88, 0x94));
-            var choice = new Border { Child = new TextBlock { Text = minutes.ToString(), FontSize = 11.5, FontWeight = FontWeights.SemiBold }, Background = idle, CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 0, 8, 0), Margin = new Thickness(3, -2, 0, -2), Cursor = Cursors.Hand };
+            var choice = new Border { Child = new TextBlock { Text = minutes.ToString(), FontSize = look.Scaled(11.5), FontWeight = FontWeights.SemiBold }, Background = idle, CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 1, 8, 2), Margin = new Thickness(3, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand };
             choice.MouseEnter += (sender, args) => choice.Background = new SolidColorBrush(Color.FromArgb(0x70, 0x80, 0x88, 0x94));
             choice.MouseLeave += (sender, args) => choice.Background = idle;
             choice.MouseLeftButtonUp += (sender, args) =>
@@ -192,12 +201,16 @@ public sealed class CardView : Border
             };
             snoozeChoices.Children.Add(choice);
         }
-        snoozeChoices.Children.Add(new TextBlock { Text = "min", FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) });
+        snoozeChoices.Children.Add(new TextBlock { Text = "min", FontSize = look.Scaled(11.5), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) });
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(snoozeChoices);
+        row.Children.Add(clock);
+        snooze.Child = row;
     }
 
     public void Hover(bool inside)
     {
-        close.Visibility = clock.Visibility = inside ? Visibility.Visible : Visibility.Collapsed;
+        close.Visibility = snooze.Visibility = inside ? Visibility.Visible : Visibility.Collapsed;
         age.Visibility = inside ? Visibility.Collapsed : Visibility.Visible;
         if (!inside) ShowSnoozeChoices(false);
     }
@@ -205,8 +218,7 @@ public sealed class CardView : Border
     public void ShowSnoozeChoices(bool shown)
     {
         snoozeChoices.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        header.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
-        if (shown) clock.Visibility = Visibility.Collapsed;
+        snooze.BorderBrush = shown ? age.Foreground : Brushes.Transparent;
     }
 
     string Word(NoticeKind kind)

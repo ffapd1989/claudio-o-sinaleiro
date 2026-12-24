@@ -126,6 +126,7 @@ public sealed class UserSettings
         target.Icon = Choice(look, "icon", target.Icon);
         if (look.TryGetValue("glow", out value) && value is bool) target.Glow = (bool)value;
         if (look.TryGetValue("font", out value) && value is string && Look.Fonts.Contains((string)value)) target.Font = (string)value;
+        target.TextPercent = Number(look, "textPercent", Look.NormalText, Look.LargestText, target.TextPercent);
         target.Lines = Number(look, "lines", 1, Look.MostLines, target.Lines);
         target.Width = Number(look, "width", Look.NarrowestWidth, Look.WidestWidth, target.Width);
         target.MinimumHeight = Number(look, "minimumHeight", Look.AutomaticHeight, Look.TallestMinimum, target.MinimumHeight);
@@ -152,6 +153,7 @@ public sealed class UserSettings
             { "glow", look.Glow },
             { "icon", look.Icon.ToString() },
             { "font", look.Font },
+            { "textPercent", look.TextPercent },
             { "lines", look.Lines },
             { "width", look.Width },
             { "minimumHeight", look.MinimumHeight },

@@ -35,9 +35,9 @@ Sobre.
 ## Do seu jeito
 
 - Aba **Aparência** dos ajustes: tema escuro ou claro, quatro destaques, brilho ligado ou desligado,
-  tamanho do ícone, fonte, linhas de texto, largura e altura mínima. Cartões de exemplo na tela
+  tamanho do ícone, fonte, tamanho da letra, linhas de texto, largura e altura mínima. Cartões de exemplo na tela
   acompanham cada mudança.
-- **Lembrar de novo**: passe o mouse no cartão, clique no relógio e escolha 3, 5, 10 ou 15 minutos.
+- **Lembrar de novo**: passe o mouse no cartão, clique no relógio do canto de baixo e escolha 3, 5, 10 ou 15 minutos.
 - **Histórico**: os últimos 50 avisos, ainda clicáveis, guardados só na memória.
 
 ## Instalar pelo código, com atualização automática

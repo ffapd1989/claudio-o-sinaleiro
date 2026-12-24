@@ -10,6 +10,9 @@ public enum IconSize { Large, Medium, Small }
 public sealed class Look
 {
     public const int MostLines = 10;
+    public const int NormalText = 100;
+    public const int LargestText = 200;
+    public const int TextStep = 10;
     public const int NarrowestWidth = 384;
     public const int WidestWidth = 800;
     public const int WidthStep = 16;
@@ -24,11 +27,17 @@ public sealed class Look
     public bool Glow = true;
     public IconSize Icon = IconSize.Large;
     public string Font = Fonts[0];
+    public int TextPercent = NormalText;
     public int Lines = 3;
     public int Width = NarrowestWidth;
     public int MinimumHeight = AutomaticHeight;
 
     public FontFamily TextFont { get { return new FontFamily(Font == Fonts[0] ? "Segoe UI Variable Text, Segoe UI" : Font); } }
+
+    public double Scaled(double size)
+    {
+        return size * TextPercent / NormalText;
+    }
 
     public double IconPixels { get { return Icon == IconSize.Large ? 40 : Icon == IconSize.Medium ? 28 : 18; } }
 

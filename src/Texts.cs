@@ -70,6 +70,7 @@ public sealed class Texts
     public string Icon;
     public string[] IconNames;
     public string Font;
+    public string TextSize;
     public string Lines;
     public string Width;
     public string MinimumHeight;
@@ -150,6 +151,7 @@ public sealed class Texts
         Icon = "Ícone",
         IconNames = new[] { "Grande", "Médio", "Pequeno" },
         Font = "Fonte",
+        TextSize = "Tamanho da letra",
         Lines = "Linhas de texto",
         Width = "Largura",
         MinimumHeight = "Altura mínima",
@@ -225,6 +227,7 @@ public sealed class Texts
         Icon = "Icon",
         IconNames = new[] { "Large", "Medium", "Small" },
         Font = "Font",
+        TextSize = "Text size",
         Lines = "Lines of text",
         Width = "Width",
         MinimumHeight = "Minimum height",
@@ -300,6 +303,7 @@ public sealed class Texts
         Icon = "Icono",
         IconNames = new[] { "Grande", "Mediano", "Pequeño" },
         Font = "Fuente",
+        TextSize = "Tamaño de la letra",
         Lines = "Líneas de texto",
         Width = "Ancho",
         MinimumHeight = "Altura mínima",

@@ -178,6 +178,7 @@ public sealed class SettingsWindow : Window
         AddLookRow(grid, "", glow);
         AddLookRow(grid, current.Icon, Choices(current.IconNames, (int)look.Icon, index => look.Icon = (IconSize)index));
         AddLookRow(grid, current.Font, Choices(Look.Fonts, Array.IndexOf(Look.Fonts, look.Font), index => look.Font = Look.Fonts[index]));
+        AddLookRow(grid, current.TextSize, SliderFor(Look.NormalText, Look.LargestText, Look.TextStep, look.TextPercent, value => look.TextPercent = value, value => value + "%"));
         AddLookRow(grid, current.Lines, Choices(Enumerable.Range(1, Look.MostLines).Select(lines => lines.ToString()).ToList(), look.Lines - 1, index => look.Lines = index + 1));
         AddLookRow(grid, current.Width, SliderFor(Look.NarrowestWidth, Look.WidestWidth, Look.WidthStep, look.Width, value => look.Width = value, value => value + " px"));
         AddLookRow(grid, current.MinimumHeight, SliderFor(Look.AutomaticHeight, Look.TallestMinimum, Look.HeightStep, look.MinimumHeight, value => look.MinimumHeight = value, value => value == Look.AutomaticHeight ? current.HeightAutomatic : value + " px"));

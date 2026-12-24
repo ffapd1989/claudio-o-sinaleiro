@@ -93,7 +93,7 @@ static class UserSettingsTests
     {
         var path = NewPath();
         var settings = UserSettings.Defaults();
-        settings.Look = new Look { Theme = Theme.Light, Highlight = Highlight.Tint, Glow = false, Icon = IconSize.Small, Font = "Arial", Lines = 8, Width = 640, MinimumHeight = 160 };
+        settings.Look = new Look { Theme = Theme.Light, Highlight = Highlight.Tint, Glow = false, Icon = IconSize.Small, Font = "Arial", TextPercent = 150, Lines = 8, Width = 640, MinimumHeight = 160 };
         settings.Save(path);
         var look = UserSettings.Load(path).Look;
         Check.Equal(Theme.Light, look.Theme);
@@ -101,6 +101,7 @@ static class UserSettingsTests
         Check.True(!look.Glow, "no glow");
         Check.Equal(IconSize.Small, look.Icon);
         Check.Equal("Arial", look.Font);
+        Check.Equal(150, look.TextPercent);
         Check.Equal(8, look.Lines);
         Check.Equal(640, look.Width);
         Check.Equal(160, look.MinimumHeight);
@@ -111,7 +112,7 @@ static class UserSettingsTests
     {
         var path = NewPath();
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
-        File.WriteAllText(path, "{\"look\":{\"theme\":\"1\",\"highlight\":\"Sparkles\",\"icon\":2,\"font\":\"Wingdings\",\"lines\":0,\"width\":5000,\"minimumHeight\":200}}");
+        File.WriteAllText(path, "{\"look\":{\"theme\":\"1\",\"highlight\":\"Sparkles\",\"icon\":2,\"font\":\"Wingdings\",\"textPercent\":40,\"lines\":0,\"width\":5000,\"minimumHeight\":200}}");
         var look = UserSettings.Load(path).Look;
         Check.Equal(Theme.Dark, look.Theme);
         Check.Equal(Highlight.Border, look.Highlight);
@@ -119,7 +120,18 @@ static class UserSettingsTests
         Check.Equal(3, look.Lines);
         Check.Equal(384, look.Width);
         Check.Equal("Segoe UI", look.Font);
+        Check.Equal(100, look.TextPercent);
         Check.Equal(200, look.MinimumHeight);
+    }
+
+    [Case("a larger text keeps the proportion between title, text and command")]
+    static void LargerText()
+    {
+        Check.Equal(16.0, new Look().Scaled(16));
+        var larger = new Look { TextPercent = 150 };
+        Check.Equal(24.0, larger.Scaled(16));
+        Check.Equal(19.5, larger.Scaled(13));
+        Check.Equal(18.0, larger.Scaled(12));
     }
 
     [Case("the automatic theme follows Windows, and a fixed one does not")]

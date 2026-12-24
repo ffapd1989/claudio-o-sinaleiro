@@ -175,6 +175,7 @@ of the same urgency go before the samples.
 | Glow around the card | on or off, with any highlight | on |
 | Icon | Large, Medium, Small; a smaller icon gives its width to the text | Large |
 | Font | Segoe UI, Arial, Bahnschrift, Calibri, Cambria, Consolas, Georgia, Tahoma, Trebuchet MS, Verdana: ten that ship with Windows. Commands stay in code font | Segoe UI |
+| Text size | 100% to 200%; header, title, detail, command, clock and "×" grow together, in the same proportion, and the icon keeps its own setting | 100% |
 | Lines of text | 1 to 10 lines of detail, at most | 3 |
 | Width | 384 to 800 px | 384 px |
 | Minimum height | the text's, or 90 to 300 px; a card grows past it when the text needs | the text's |
@@ -221,13 +222,13 @@ pixels. The settings window itself keeps the Windows look.
   opens in the wrong window.
 - On a terminal session's card, the click only removes the card.
 - An "×" appears in the card's corner on hover and removes the card without opening anything.
-- A clock appears beside it (see "Remind me again").
+- A clock appears in the bottom-right corner, away from the "×" (see "Remind me again").
 - Removing the card answers nothing to the session: the notice stays in VS Code.
 
 ## Remind me again
 
-Hovering a card shows a clock beside the "×". Clicking it swaps the card's top line for four choices:
-3, 5, 10 or 15 minutes. Choosing one takes the card off the screen; when the time is up, the card
+Hovering a card shows a clock in its bottom-right corner. Clicking it opens four choices to its left,
+over the text: 3, 5, 10 or 15 minutes; clicking it again closes them. Choosing one takes the card off the screen; when the time is up, the card
 comes back at the bottom of the stack, with its kind's sound and a new expiry. Its age still counts
 from the notice's arrival.
 
@@ -315,7 +316,7 @@ The settings window carries the program's icon and has three tabs.
   The status refreshes every 2 seconds while the window is open;
 - **Uninstall…** (see "Uninstall").
 
-**Appearance**: theme, highlight, glow, icon, font, lines, width and minimum height of the cards, also
+**Appearance**: theme, highlight, glow, icon, font, text size, lines, width and minimum height of the cards, also
 applied at once (see "Appearance" under "The card").
 
 **About**: the icon, the name, the version and build date, the offer of a new release when there is
@@ -446,7 +447,7 @@ for an installed copy.
 | Test card question | Qual opção fica? | Which option stays? | ¿Qué opción queda? |
 | Test card answer | Tudo pronto: os cartões funcionam. | All set: the cards work. | Todo listo: las tarjetas funcionan. |
 | Tabs | Configurações · Aparência · Sobre | Settings · Appearance · About | Configuración · Apariencia · Acerca de |
-| Appearance rows | Tema · Destaque · Brilho em volta do cartão · Ícone · Fonte · Linhas de texto · Largura · Altura mínima | Theme · Highlight · Glow around the card · Icon · Font · Lines of text · Width · Minimum height | Tema · Resalte · Brillo alrededor de la tarjeta · Icono · Fuente · Líneas de texto · Ancho · Altura mínima |
+| Appearance rows | Tema · Destaque · Brilho em volta do cartão · Ícone · Fonte · Tamanho da letra · Linhas de texto · Largura · Altura mínima | Theme · Highlight · Glow around the card · Icon · Font · Text size · Lines of text · Width · Minimum height | Tema · Resalte · Brillo alrededor de la tarjeta · Icono · Fuente · Tamaño de la letra · Líneas de texto · Ancho · Altura mínima |
 | Themes | Automático (Windows) · Escuro · Claro | Automatic (Windows) · Dark · Light | Automático (Windows) · Oscuro · Claro |
 | Highlights | Borda fina · Cor cheia · Moldura que pisca · Fundo tingido | Thin border · Full color · Blinking frame · Tinted background | Borde fino · Color pleno · Marco parpadeante · Fondo teñido |
 | Icon sizes | Grande · Médio · Pequeno | Large · Medium · Small | Grande · Mediano · Pequeño |

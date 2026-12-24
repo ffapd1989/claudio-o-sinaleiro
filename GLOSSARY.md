@@ -55,7 +55,7 @@ The cards on screen at the same time, one above the other.
 _Avoid_: queue, list
 
 **Look** (pt: aparência):
-How every card is drawn: theme, highlight, glow, icon size, font, lines, width and minimum height.
+How every card is drawn: theme, highlight, glow, icon size, font, text size, lines, width and minimum height.
 _Avoid_: skin, style
 
 **Highlight** (pt: destaque):

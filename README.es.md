@@ -35,9 +35,9 @@ ahora**, en la pestaña Acerca de.
 ## A su manera
 
 - Pestaña **Apariencia** de los ajustes: tema oscuro o claro, cuatro resaltes, brillo encendido o
-  apagado, tamaño del icono, fuente, líneas de texto, ancho y altura mínima. Las tarjetas de ejemplo
+  apagado, tamaño del icono, fuente, tamaño de la letra, líneas de texto, ancho y altura mínima. Las tarjetas de ejemplo
   en pantalla siguen cada cambio.
-- **Recordar de nuevo**: pase el ratón por la tarjeta, haga clic en el reloj y elija 3, 5, 10 o 15
+- **Recordar de nuevo**: pase el ratón por la tarjeta, haga clic en el reloj de la esquina de abajo y elija 3, 5, 10 o 15
   minutos.
 - **Historial**: los últimos 50 avisos, todavía con clic, guardados solo en memoria.
 

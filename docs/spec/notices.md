@@ -275,8 +275,9 @@ One sound per kind, played when the card enters: Knock (permission), Chime (ques
 into the program. A kind turned off in the settings shows no card and plays no sound.
 
 One volume holds for the three kinds, from 0% (silent) to 100% (the loudest the program can play), in
-steps of 5; it starts at 60%. It applies on top of the volume Windows gives the program, which the
-Sinaleiro never changes.
+steps of 5; it starts at 75%, about as loud as the plugin. The scale follows the ear, close to
+Windows' own: half the slider is 12 dB below the loudest, and 10% is 40 dB below. It applies on top of
+the volume Windows gives the program, which the Sinaleiro never changes.
 
 ## Windows quiet mode
 

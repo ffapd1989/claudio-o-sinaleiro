@@ -26,7 +26,7 @@ public sealed class UserSettings
     public KindSettings Permission;
     public KindSettings Question;
     public KindSettings Done;
-    public int Volume = 60;
+    public int Volume = 75;
     public Locale? Language;
     public Look Look = new Look();
 

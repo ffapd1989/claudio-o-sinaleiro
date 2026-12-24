@@ -74,11 +74,11 @@ static class UserSettingsTests
         Check.True(!File.Exists(path + ".tmp"), "no temporary file left");
     }
 
-    [Case("the volume starts at 60%, survives save and load, and falls back when out of range")]
+    [Case("the volume starts at 75%, survives save and load, and falls back when out of range")]
     static void Volume()
     {
         var path = NewPath();
-        Check.Equal(60, UserSettings.Load(path).Volume);
+        Check.Equal(75, UserSettings.Load(path).Volume);
         var settings = UserSettings.Defaults();
         foreach (var volume in new[] { 0, 35, 100 })
         {
@@ -89,7 +89,7 @@ static class UserSettingsTests
         foreach (var wrong in new[] { "-5", "101", "\"loud\"", "null" })
         {
             File.WriteAllText(path, "{\"volume\":" + wrong + "}");
-            Check.Equal(60, UserSettings.Load(path).Volume);
+            Check.Equal(75, UserSettings.Load(path).Volume);
         }
     }
 

@@ -24,13 +24,14 @@ static class SoundsTests
         Check.Null(Sounds.Wav(Sound.None, 60));
     }
 
-    [Case("the volume sets how loud the loudest sample is, from silence to the most a WAV holds")]
+    [Case("the volume follows the ear, not the wave: 10% is 40 dB below the loudest, and 0% is silent")]
     static void VolumeScales()
     {
         foreach (var sound in new[] { Sound.Knock, Sound.Chime, Sound.Ping, Sound.Alarm, Sound.Bubble })
         {
             Check.Equal(0, Loudest(Sounds.Wav(sound, 0)));
-            Check.Equal(19660, Loudest(Sounds.Wav(sound, 60)));
+            Check.Equal(328, Loudest(Sounds.Wav(sound, 10)));
+            Check.Equal(8192, Loudest(Sounds.Wav(sound, 50)));
             Check.Equal(32767, Loudest(Sounds.Wav(sound, 100)));
         }
     }

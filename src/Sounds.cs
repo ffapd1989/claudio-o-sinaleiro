@@ -68,6 +68,7 @@ public static class Sounds
         }
         var peak = mix.Max(sample => Math.Abs(sample));
         if (peak == 0) peak = 1;
+        var loudness = Math.Pow(volume / 100.0, 2);
         var wav = new byte[44 + length * 2];
         WriteText(wav, 0, "RIFF");
         WriteNumber(wav, 4, (uint)(36 + length * 2));
@@ -83,7 +84,7 @@ public static class Sounds
         WriteText(wav, 36, "data");
         WriteNumber(wav, 40, (uint)(length * 2));
         for (var index = 0; index < length; index++)
-            WriteShort(wav, 44 + index * 2, (short)Math.Floor(mix[index] / peak * volume / 100 * 32767 + 0.5));
+            WriteShort(wav, 44 + index * 2, (short)Math.Floor(mix[index] / peak * loudness * 32767 + 0.5));
         return wav;
     }
 

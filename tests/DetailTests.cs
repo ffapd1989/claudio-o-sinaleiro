@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 static class DetailTests
 {
@@ -104,13 +105,23 @@ static class DetailTests
         Check.Equal("one two quoted", Detail.Plain("- one\n1. two\n> quoted"));
     }
 
-    [Case("a last answer of 20,000 open brackets is cleaned in well under a second")]
-    static void BracketFlood()
+    [Case("a last answer flooded with brackets, unfinished links or underscores is cleaned at once")]
+    static void SymbolFlood()
     {
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        var detail = OfEvent("{\"hook_event_name\":\"Stop\",\"session_id\":\"a\",\"last_assistant_message\":\"" + new string('[', 20000) + "\"}");
-        Check.True(clock.ElapsedMilliseconds < 500, clock.ElapsedMilliseconds + " ms");
-        Check.True(detail.Text.Length <= 1500, "cut");
+        Detail.Plain("[warm](up) _regex_");
+        foreach (var flood in new[] { new string('[', 20000), string.Concat(Enumerable.Repeat("[a](", 5000)), "a" + new string('_', 5990) + "b" })
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var detail = OfEvent("{\"hook_event_name\":\"Stop\",\"session_id\":\"a\",\"last_assistant_message\":\"" + flood + "\"}");
+            Check.True(clock.ElapsedMilliseconds < 250, flood.Substring(0, 4) + ": " + clock.ElapsedMilliseconds + " ms");
+            Check.True(detail.Text.Length <= 1500, "cut");
+        }
+    }
+
+    [Case("a link inside brackets keeps its text")]
+    static void LinkInsideBrackets()
+    {
+        Check.Equal("[see the docs]", Detail.Plain("[see [the docs](http://x)]"));
     }
 
     [Case("a 100,000-character command is cut at 1,500 characters")]

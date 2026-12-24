@@ -78,9 +78,9 @@ public sealed class Detail
     {
         if (string.IsNullOrEmpty(markdown)) return markdown;
         if (markdown.Length > MaxLength * 4) markdown = markdown.Substring(0, MaxLength * 4);
-        var text = Regex.Replace(markdown, @"!?\[([^\]]*)\]\([^)]*\)", "$1");
+        var text = Regex.Replace(markdown, @"!?\[([^\[\]]*)\]\((?>[^)]*)\)", "$1");
         text = Regex.Replace(text, @"^[ \t]*(#{1,6}[ \t]*|>[ \t]?|[-*+][ \t]+|\d+\.[ \t]+)", "", RegexOptions.Multiline);
-        text = Regex.Replace(text, @"(?<!\w)_+|_+(?!\w)", "");
+        text = Regex.Replace(text, @"(?<!\w)_+|(?<!_)(?>_+)(?!\w)", "");
         text = text.Replace("*", "").Replace("`", "");
         return Regex.Replace(text, @"\s+", " ").Trim();
     }

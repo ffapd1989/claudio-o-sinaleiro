@@ -30,29 +30,22 @@ public static class Sounds
         { Sound.Bubble, new[] { new Tone { At = 0, Duration = 0.12, From = 420, To = 1250, Decay = 4, Gain = 0.6 }, new Tone { At = 0.15, Duration = 0.12, From = 520, To = 1500, Decay = 4, Gain = 0.6 } } },
     };
 
-    static readonly Dictionary<Sound, byte[]> Built = new Dictionary<Sound, byte[]>();
     static SoundPlayer playing;
 
-    public static byte[] Wav(Sound sound)
+    public static byte[] Wav(Sound sound, int volume)
     {
-        if (sound == Sound.None || !Tones.ContainsKey(sound)) return null;
-        lock (Built)
-        {
-            byte[] wav;
-            if (!Built.TryGetValue(sound, out wav)) Built[sound] = wav = Synthesize(Tones[sound]);
-            return wav;
-        }
+        return Tones.ContainsKey(sound) ? Synthesize(Tones[sound], volume) : null;
     }
 
-    public static void Play(Sound sound)
+    public static void Play(Sound sound, int volume)
     {
-        var wav = Wav(sound);
+        var wav = Wav(sound, volume);
         if (wav == null) return;
         playing = new SoundPlayer(new MemoryStream(wav));
         playing.Play();
     }
 
-    static byte[] Synthesize(Tone[] tones)
+    static byte[] Synthesize(Tone[] tones, int volume)
     {
         var length = (int)Math.Ceiling((tones.Max(tone => tone.At + tone.Duration) + 0.05) * Rate);
         var mix = new double[length];
@@ -90,7 +83,7 @@ public static class Sounds
         WriteText(wav, 36, "data");
         WriteNumber(wav, 40, (uint)(length * 2));
         for (var index = 0; index < length; index++)
-            WriteShort(wav, 44 + index * 2, (short)Math.Floor(mix[index] / peak * 0.6 * 32767 + 0.5));
+            WriteShort(wav, 44 + index * 2, (short)Math.Floor(mix[index] / peak * volume / 100 * 32767 + 0.5));
         return wav;
     }
 

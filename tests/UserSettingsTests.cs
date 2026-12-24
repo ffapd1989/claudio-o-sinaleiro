@@ -74,6 +74,25 @@ static class UserSettingsTests
         Check.True(!File.Exists(path + ".tmp"), "no temporary file left");
     }
 
+    [Case("the volume starts at 60%, survives save and load, and falls back when out of range")]
+    static void Volume()
+    {
+        var path = NewPath();
+        Check.Equal(60, UserSettings.Load(path).Volume);
+        var settings = UserSettings.Defaults();
+        foreach (var volume in new[] { 0, 35, 100 })
+        {
+            settings.Volume = volume;
+            settings.Save(path);
+            Check.Equal(volume, UserSettings.Load(path).Volume);
+        }
+        foreach (var wrong in new[] { "-5", "101", "\"loud\"", "null" })
+        {
+            File.WriteAllText(path, "{\"volume\":" + wrong + "}");
+            Check.Equal(60, UserSettings.Load(path).Volume);
+        }
+    }
+
     [Case("the look starts as the original card: dark, border, glow, large icon, 3 lines, 384 wide")]
     static void DefaultLook()
     {

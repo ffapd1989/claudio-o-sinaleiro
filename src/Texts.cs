@@ -32,6 +32,7 @@ public sealed class Texts
     public string SampleQuestion;
     public string SampleAnswer;
     public string[] SoundNames;
+    public string Volume;
     public string TabSettings;
     public string TabAbout;
     public string Language;
@@ -113,6 +114,7 @@ public sealed class Texts
         SampleQuestion = "Qual opção fica?",
         SampleAnswer = "Tudo pronto: os cartões funcionam.",
         SoundNames = new[] { "Nenhum", "Batida", "Sino", "Ping", "Alarme", "Bolha" },
+        Volume = "Volume",
         TabSettings = "Configurações",
         TabAbout = "Sobre",
         Language = "Idioma",
@@ -189,6 +191,7 @@ public sealed class Texts
         SampleQuestion = "Which option stays?",
         SampleAnswer = "All set: the cards work.",
         SoundNames = new[] { "None", "Knock", "Chime", "Ping", "Alarm", "Bubble" },
+        Volume = "Volume",
         TabSettings = "Settings",
         TabAbout = "About",
         Language = "Language",
@@ -265,6 +268,7 @@ public sealed class Texts
         SampleQuestion = "¿Qué opción queda?",
         SampleAnswer = "Todo listo: las tarjetas funcionan.",
         SoundNames = new[] { "Ninguno", "Golpe", "Campana", "Ping", "Alarma", "Burbuja" },
+        Volume = "Volumen",
         TabSettings = "Configuración",
         TabAbout = "Acerca de",
         Language = "Idioma",

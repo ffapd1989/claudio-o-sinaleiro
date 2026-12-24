@@ -105,7 +105,7 @@ public sealed class CardStack
         PlaceMore();
         foreach (var key in fresh) cards[key].Enter();
         var urgent = StackRules.MostUrgent(entered);
-        if (urgent != null) Sounds.Play(current.Of(urgent.Value).Sound);
+        if (urgent != null) Sounds.Play(current.Of(urgent.Value).Sound, current.Volume);
     }
 
     public void Test()

@@ -20,9 +20,13 @@ public sealed class UserSettings
         TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5),
     };
 
+    public const int LoudestVolume = 100;
+    public const int VolumeStep = 5;
+
     public KindSettings Permission;
     public KindSettings Question;
     public KindSettings Done;
+    public int Volume = 60;
     public Locale? Language;
     public Look Look = new Look();
 
@@ -75,6 +79,7 @@ public sealed class UserSettings
         Read(fields, "permission", settings.Permission);
         Read(fields, "question", settings.Question);
         Read(fields, "done", settings.Done);
+        settings.Volume = Number(fields, "volume", 0, LoudestVolume, settings.Volume);
         ReadLook(fields, settings.Look);
         object language;
         Locale locale;
@@ -90,6 +95,7 @@ public sealed class UserSettings
             { "permission", Write(Permission) },
             { "question", Write(Question) },
             { "done", Write(Done) },
+            { "volume", Volume },
             { "look", Write(Look) },
             { "language", Language.HasValue ? Language.Value.ToString().ToLowerInvariant() : null },
         });

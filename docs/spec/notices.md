@@ -274,6 +274,10 @@ One sound per kind, played when the card enters: Knock (permission), Chime (ques
 (done), the same tones as the Stream Deck plugin, or Alarm, Bubble or none. The sounds are built
 into the program. A kind turned off in the settings shows no card and plays no sound.
 
+One volume holds for the three kinds, from 0% (silent) to 100% (the loudest the program can play), in
+steps of 5; it starts at 60%. It applies on top of the volume Windows gives the program, which the
+Sinaleiro never changes.
+
 ## Windows quiet mode
 
 While Windows tells programs that the user is busy (an app in full screen, a full-screen game or
@@ -307,6 +311,8 @@ The settings window carries the program's icon and has three tabs.
 **Settings**, where each change applies at once:
 
 - one row per kind: show (yes or no), sound (list and a play button) and expiry (list);
+- **Volume** of the sounds (see "Sound"). When the slider rests, the first kind's sound plays at the
+  new volume: the permission's or, if it is None, the question's, then the done's;
 - **Language**: Automatic (Windows), Português, English or Español (see "Language");
 - **Start with Windows**, only on a standalone copy (see "Installation and updates"). Checked, the
   program starts at sign-in from where it is. Unchecking it takes the program out of the sign-in;
@@ -441,6 +447,7 @@ for an installed copy.
 | Settings columns | Mostrar · Som · Expira em | Show · Sound · Expires after | Mostrar · Sonido · Caduca tras |
 | Play button | Ouvir | Play | Escuchar |
 | Sounds | Batida · Sino · Ping · Alarme · Bolha · Nenhum | Knock · Chime · Ping · Alarm · Bubble · None | Golpe · Campana · Ping · Alarma · Burbuja · Ninguno |
+| Volume label | Volume | Volume | Volumen |
 | Expiry "never" | Nunca | Never | Nunca |
 | Crash notice | O Sinaleiro caiu três vezes em 10 minutos e fica fechado até o próximo login. | The Sinaleiro crashed three times in 10 minutes and stays closed until the next sign-in. | El Sinaleiro falló tres veces en 10 minutos y queda cerrado hasta el próximo inicio de sesión. |
 | Update failed notice | A versão nova do Sinaleiro não passou nos testes; a anterior continua. | The new version of the Sinaleiro failed its tests; the previous one keeps running. | La nueva versión del Sinaleiro no pasó las pruebas; sigue la anterior. |

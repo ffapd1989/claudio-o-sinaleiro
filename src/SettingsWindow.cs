@@ -40,6 +40,7 @@ public sealed class SettingsWindow : Window
     readonly TextBlock hooksEvent = new TextBlock { Foreground = QuietInk, Margin = new Thickness(18, 2, 0, 0) };
     readonly TextBlock hooksResult = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = TextWidth, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
     int tab;
+    bool volumeMoved;
     string updateState;
     TextBlock updateText;
     Button updateButton;
@@ -68,7 +69,12 @@ public sealed class SettingsWindow : Window
             ShowUpdate();
         };
         clock.Start();
-        saveWhenSliderRests.Tick += (sender, args) => SaveSlider();
+        saveWhenSliderRests.Tick += (sender, args) =>
+        {
+            SaveSlider();
+            if (volumeMoved) PlayFirstSound();
+            volumeMoved = false;
+        };
         Closed += (sender, args) =>
         {
             clock.Stop();
@@ -121,18 +127,21 @@ public sealed class SettingsWindow : Window
         AddRow(grid, 3, NoticeKind.Done, current.RowDone, DoneColor, current);
         panel.Children.Add(grid);
 
+        var general = new Grid { Margin = new Thickness(0, 15, 0, 0) };
+        general.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        general.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        AddNamedRow(general, current.Volume, SliderFor(0, UserSettings.LoudestVolume, UserSettings.VolumeStep, settings.Volume, value => { settings.Volume = value; volumeMoved = true; }, value => value + "%"));
+
         var languages = new[] { current.LanguageAutomatic }.Concat(Texts.LanguageNames).ToList();
-        var language = new ComboBox { ItemsSource = languages, SelectedIndex = settings.Language.HasValue ? (int)settings.Language.Value + 1 : 0, Width = 180, Margin = new Thickness(10, 0, 0, 0) };
+        var language = new ComboBox { ItemsSource = languages, SelectedIndex = settings.Language.HasValue ? (int)settings.Language.Value + 1 : 0, Width = 180 };
         language.SelectionChanged += (sender, args) =>
         {
             settings.Language = language.SelectedIndex == 0 ? (Locale?)null : (Locale)(language.SelectedIndex - 1);
             Save();
             Dispatcher.BeginInvoke(new Action(Build));
         };
-        var languageRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 20, 0, 0) };
-        languageRow.Children.Add(new TextBlock { Text = current.Language, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-        languageRow.Children.Add(language);
-        panel.Children.Add(languageRow);
+        AddNamedRow(general, current.Language, language);
+        panel.Children.Add(general);
 
         if (standaloneExe != null)
         {
@@ -171,23 +180,23 @@ public sealed class SettingsWindow : Window
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        AddLookRow(grid, current.Theme, Choices(current.ThemeNames, (int)look.Theme, index => look.Theme = (Theme)index));
-        AddLookRow(grid, current.Highlight, Choices(current.HighlightNames, (int)look.Highlight, index => look.Highlight = (Highlight)index));
+        AddNamedRow(grid, current.Theme, Choices(current.ThemeNames, (int)look.Theme, index => look.Theme = (Theme)index));
+        AddNamedRow(grid, current.Highlight, Choices(current.HighlightNames, (int)look.Highlight, index => look.Highlight = (Highlight)index));
         var glow = new CheckBox { Content = current.Glow, IsChecked = look.Glow };
         glow.Click += (sender, args) => { look.Glow = glow.IsChecked == true; Save(); };
-        AddLookRow(grid, "", glow);
-        AddLookRow(grid, current.Icon, Choices(current.IconNames, (int)look.Icon, index => look.Icon = (IconSize)index));
-        AddLookRow(grid, current.Font, Choices(Look.Fonts, Array.IndexOf(Look.Fonts, look.Font), index => look.Font = Look.Fonts[index]));
-        AddLookRow(grid, current.TextSize, SliderFor(Look.NormalText, Look.LargestText, Look.TextStep, look.TextPercent, value => look.TextPercent = value, value => value + "%"));
-        AddLookRow(grid, current.Lines, Choices(Enumerable.Range(1, Look.MostLines).Select(lines => lines.ToString()).ToList(), look.Lines - 1, index => look.Lines = index + 1));
-        AddLookRow(grid, current.Width, SliderFor(Look.NarrowestWidth, Look.WidestWidth, Look.WidthStep, look.Width, value => look.Width = value, value => value + " px"));
-        AddLookRow(grid, current.MinimumHeight, SliderFor(Look.AutomaticHeight, Look.TallestMinimum, Look.HeightStep, look.MinimumHeight, value => look.MinimumHeight = value, value => value == Look.AutomaticHeight ? current.HeightAutomatic : value + " px"));
+        AddNamedRow(grid, "", glow);
+        AddNamedRow(grid, current.Icon, Choices(current.IconNames, (int)look.Icon, index => look.Icon = (IconSize)index));
+        AddNamedRow(grid, current.Font, Choices(Look.Fonts, Array.IndexOf(Look.Fonts, look.Font), index => look.Font = Look.Fonts[index]));
+        AddNamedRow(grid, current.TextSize, SliderFor(Look.NormalText, Look.LargestText, Look.TextStep, look.TextPercent, value => look.TextPercent = value, value => value + "%"));
+        AddNamedRow(grid, current.Lines, Choices(Enumerable.Range(1, Look.MostLines).Select(lines => lines.ToString()).ToList(), look.Lines - 1, index => look.Lines = index + 1));
+        AddNamedRow(grid, current.Width, SliderFor(Look.NarrowestWidth, Look.WidestWidth, Look.WidthStep, look.Width, value => look.Width = value, value => value + " px"));
+        AddNamedRow(grid, current.MinimumHeight, SliderFor(Look.AutomaticHeight, Look.TallestMinimum, Look.HeightStep, look.MinimumHeight, value => look.MinimumHeight = value, value => value == Look.AutomaticHeight ? current.HeightAutomatic : value + " px"));
         panel.Children.Add(grid);
         panel.Children.Add(new TextBlock { Text = current.LookNote, Foreground = QuietInk, TextWrapping = TextWrapping.Wrap, MaxWidth = TextWidth, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 20, 0, 0) });
         return panel;
     }
 
-    static void AddLookRow(Grid grid, string name, FrameworkElement control)
+    static void AddNamedRow(Grid grid, string name, FrameworkElement control)
     {
         var row = grid.RowDefinitions.Count;
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -236,6 +245,12 @@ public sealed class SettingsWindow : Window
     {
         saveWhenSliderRests.Stop();
         settings.Save(path);
+    }
+
+    void PlayFirstSound()
+    {
+        var kinds = new[] { settings.Permission, settings.Question, settings.Done };
+        Sounds.Play(kinds.Select(kind => kind.Sound).FirstOrDefault(sound => sound != Sound.None), settings.Volume);
     }
 
     void Reinstall()
@@ -406,13 +421,13 @@ public sealed class SettingsWindow : Window
         sound.SelectionChanged += (sender, args) =>
         {
             kindSettings.Sound = sounds[sound.SelectedIndex];
-            Sounds.Play(kindSettings.Sound);
+            Sounds.Play(kindSettings.Sound, settings.Volume);
             Save();
         };
         Place(grid, sound, row, 2);
 
         var play = new Button { Content = current.Play, Padding = new Thickness(10, 2, 10, 2) };
-        play.Click += (sender, args) => Sounds.Play(kindSettings.Sound);
+        play.Click += (sender, args) => Sounds.Play(kindSettings.Sound, settings.Volume);
         Place(grid, play, row, 3);
 
         var options = UserSettings.ExpiryOptions.ToList();

@@ -58,6 +58,24 @@ public sealed class Texts
     public string UpdateFailed;
     public string Uninstall;
     public string UninstallConfirm;
+    public string Snooze;
+    public string MenuHistory;
+    public string HistoryEmpty;
+    public string TabLook;
+    public string Theme;
+    public string[] ThemeNames;
+    public string Highlight;
+    public string[] HighlightNames;
+    public string Glow;
+    public string Icon;
+    public string[] IconNames;
+    public string Font;
+    public string Lines;
+    public string Width;
+    public string MinimumHeight;
+    public string HeightAutomatic;
+    public string LookNote;
+    public string SampleLong;
 
     public const string Name = "Claudio, o Sinaleiro";
     public const string Author = "Felipe Drummond";
@@ -120,6 +138,24 @@ public sealed class Texts
         UpdateFailed = "Não deu para atualizar: {0}",
         Uninstall = "Desinstalar…",
         UninstallConfirm = "Desinstalar o Claudio, o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha.",
+        Snooze = "Lembrar de novo em…",
+        MenuHistory = "Histórico",
+        HistoryEmpty = "Nenhum aviso desde que o Sinaleiro abriu.",
+        TabLook = "Aparência",
+        Theme = "Tema",
+        ThemeNames = new[] { "Automático (Windows)", "Escuro", "Claro" },
+        Highlight = "Destaque",
+        HighlightNames = new[] { "Borda fina", "Cor cheia", "Moldura que pisca", "Fundo tingido" },
+        Glow = "Brilho em volta do cartão",
+        Icon = "Ícone",
+        IconNames = new[] { "Grande", "Médio", "Pequeno" },
+        Font = "Fonte",
+        Lines = "Linhas de texto",
+        Width = "Largura",
+        MinimumHeight = "Altura mínima",
+        HeightAutomatic = "a do texto",
+        LookNote = "Os cartões de exemplo no canto da tela mudam junto com os ajustes.",
+        SampleLong = "Este cartão tem texto de sobra para mostrar o efeito de cada ajuste. O número de linhas diz até onde o texto vai antes das reticências. A largura põe mais palavras em cada linha. O ícone menor devolve espaço ao texto. A altura mínima vale para os cartões de pouco texto, como os dois de cima, e o cartão passa dela quando o texto pede. Tema, destaque, brilho e fonte mudam na hora. Quando você sair desta aba, os exemplos somem da tela.",
     };
 
     static readonly Texts English = new Texts
@@ -177,6 +213,24 @@ public sealed class Texts
         UpdateFailed = "Could not update: {0}",
         Uninstall = "Uninstall…",
         UninstallConfirm = "Uninstall Claudio, o Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes.",
+        Snooze = "Remind me again in…",
+        MenuHistory = "History",
+        HistoryEmpty = "No notice since the Sinaleiro started.",
+        TabLook = "Appearance",
+        Theme = "Theme",
+        ThemeNames = new[] { "Automatic (Windows)", "Dark", "Light" },
+        Highlight = "Highlight",
+        HighlightNames = new[] { "Thin border", "Full color", "Blinking frame", "Tinted background" },
+        Glow = "Glow around the card",
+        Icon = "Icon",
+        IconNames = new[] { "Large", "Medium", "Small" },
+        Font = "Font",
+        Lines = "Lines of text",
+        Width = "Width",
+        MinimumHeight = "Minimum height",
+        HeightAutomatic = "fits the text",
+        LookNote = "The sample cards in the corner of the screen follow these settings.",
+        SampleLong = "This card has text to spare, to show what each setting does. The number of lines says how far the text goes before the ellipsis. The width puts more words on each line. A smaller icon gives its space back to the text. The minimum height is for cards with little text, such as the two above, and a card grows past it when the text needs. Theme, highlight, glow and font change at once. When you leave this tab, the samples go away.",
     };
 
     static readonly Texts Spanish = new Texts
@@ -234,6 +288,24 @@ public sealed class Texts
         UpdateFailed = "No se pudo actualizar: {0}",
         Uninstall = "Desinstalar…",
         UninstallConfirm = "¿Desinstalar Claudio, o Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra.",
+        Snooze = "Recordar de nuevo en…",
+        MenuHistory = "Historial",
+        HistoryEmpty = "Ningún aviso desde que se abrió el Sinaleiro.",
+        TabLook = "Apariencia",
+        Theme = "Tema",
+        ThemeNames = new[] { "Automático (Windows)", "Oscuro", "Claro" },
+        Highlight = "Resalte",
+        HighlightNames = new[] { "Borde fino", "Color pleno", "Marco parpadeante", "Fondo teñido" },
+        Glow = "Brillo alrededor de la tarjeta",
+        Icon = "Icono",
+        IconNames = new[] { "Grande", "Mediano", "Pequeño" },
+        Font = "Fuente",
+        Lines = "Líneas de texto",
+        Width = "Ancho",
+        MinimumHeight = "Altura mínima",
+        HeightAutomatic = "la del texto",
+        LookNote = "Las tarjetas de ejemplo en la esquina de la pantalla cambian con los ajustes.",
+        SampleLong = "Esta tarjeta tiene texto de sobra para mostrar el efecto de cada ajuste. El número de líneas dice hasta dónde llega el texto antes de los puntos suspensivos. El ancho pone más palabras en cada línea. El icono más pequeño devuelve espacio al texto. La altura mínima vale para las tarjetas de poco texto, como las dos de arriba, y la tarjeta la supera cuando el texto lo pide. Tema, resalte, brillo y fuente cambian al instante. Al salir de esta pestaña, los ejemplos desaparecen.",
     };
 
     public static Texts For(Locale locale)

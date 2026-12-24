@@ -24,6 +24,7 @@ public sealed class UserSettings
     public KindSettings Question;
     public KindSettings Done;
     public Locale? Language;
+    public Look Look = new Look();
 
     public KindSettings Of(NoticeKind kind)
     {
@@ -74,6 +75,7 @@ public sealed class UserSettings
         Read(fields, "permission", settings.Permission);
         Read(fields, "question", settings.Question);
         Read(fields, "done", settings.Done);
+        ReadLook(fields, settings.Look);
         object language;
         Locale locale;
         if (fields.TryGetValue("language", out language) && language is string && Enum.TryParse((string)language, true, out locale) && Enum.IsDefined(typeof(Locale), locale)) settings.Language = locale;
@@ -88,6 +90,7 @@ public sealed class UserSettings
             { "permission", Write(Permission) },
             { "question", Write(Question) },
             { "done", Write(Done) },
+            { "look", Write(Look) },
             { "language", Language.HasValue ? Language.Value.ToString().ToLowerInvariant() : null },
         });
         var temporary = path + ".tmp";
@@ -111,6 +114,48 @@ public sealed class UserSettings
             var seconds = TimeSpan.FromSeconds((int)value);
             if (ExpiryOptions.Contains(seconds)) target.Expiry = seconds;
         }
+    }
+
+    static void ReadLook(IDictionary<string, object> fields, Look target)
+    {
+        object value;
+        var look = fields.TryGetValue("look", out value) ? value as IDictionary<string, object> : null;
+        if (look == null) return;
+        target.Theme = Choice(look, "theme", target.Theme);
+        target.Highlight = Choice(look, "highlight", target.Highlight);
+        target.Icon = Choice(look, "icon", target.Icon);
+        if (look.TryGetValue("glow", out value) && value is bool) target.Glow = (bool)value;
+        if (look.TryGetValue("font", out value) && value is string && Look.Fonts.Contains((string)value)) target.Font = (string)value;
+        target.Lines = Number(look, "lines", 1, Look.MostLines, target.Lines);
+        target.Width = Number(look, "width", Look.NarrowestWidth, Look.WidestWidth, target.Width);
+        target.MinimumHeight = Number(look, "minimumHeight", Look.AutomaticHeight, Look.TallestMinimum, target.MinimumHeight);
+    }
+
+    static T Choice<T>(IDictionary<string, object> fields, string name, T fallback)
+    {
+        object value;
+        return fields.TryGetValue(name, out value) && value is string && Enum.IsDefined(typeof(T), value) ? (T)Enum.Parse(typeof(T), (string)value) : fallback;
+    }
+
+    static int Number(IDictionary<string, object> fields, string name, int least, int most, int fallback)
+    {
+        object value;
+        return fields.TryGetValue(name, out value) && value is int && (int)value >= least && (int)value <= most ? (int)value : fallback;
+    }
+
+    static Dictionary<string, object> Write(Look look)
+    {
+        return new Dictionary<string, object>
+        {
+            { "theme", look.Theme.ToString() },
+            { "highlight", look.Highlight.ToString() },
+            { "glow", look.Glow },
+            { "icon", look.Icon.ToString() },
+            { "font", look.Font },
+            { "lines", look.Lines },
+            { "width", look.Width },
+            { "minimumHeight", look.MinimumHeight },
+        };
     }
 
     static Dictionary<string, object> Write(KindSettings kind)

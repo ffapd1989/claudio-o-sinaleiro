@@ -14,6 +14,9 @@ public sealed class CardStack
 {
     const double Gutter = 18;
     const double Spacing = 10;
+    const double MoreLabelRoom = 30;
+    const string PreviewPrefix = "preview|";
+    const long OrderBelowEveryNotice = -3;
 
     readonly NoticeState state;
     readonly Func<UserSettings> settings;
@@ -35,8 +38,13 @@ public sealed class CardStack
         clock.Tick += (sender, args) => Tick();
         clock.Start();
         SystemParameters.StaticPropertyChanged += (sender, args) => { if (args.PropertyName == "WorkArea") Layout(new HashSet<string>()); };
+        SystemEvents.UserPreferenceChanged += (sender, args) => { if (args.Category == UserPreferenceCategory.General && settings().Look.Theme == Theme.Automatic) Application.Current.Dispatcher.BeginInvoke(new Action(Restyle)); };
         SystemEvents.DisplaySettingsChanged += (sender, args) => Application.Current.Dispatcher.BeginInvoke(new Action(() => Layout(new HashSet<string>())));
     }
+
+    public event Action Moved;
+
+    public double WidthInUse { get { return cards.Count == 0 ? 0 : settings().Look.Width + Spacing; } }
 
     public int Held { get { return state.All.Count; } }
 
@@ -67,7 +75,7 @@ public sealed class CardStack
         if (quiet) return;
         var current = settings();
         state.RemoveWhere(notice => !current.Of(notice.Kind).Show);
-        var selection = StackRules.Select(state.All.Concat(samples), kind => current.Of(kind).Show);
+        var selection = StackRules.Select(state.All.Concat(samples), kind => current.Of(kind).Show, notice => HeightOf(notice, current.Look) + Spacing, SystemParameters.WorkArea.Height - Gutter * 2 - MoreLabelRoom);
         var visible = new HashSet<string>(selection.Visible.Select(notice => notice.Key));
         foreach (var key in cards.Keys.Where(key => !visible.Contains(key)).ToList()) Drop(key);
         var entered = new List<Notice>();
@@ -86,13 +94,14 @@ public sealed class CardStack
                 cards[notice.Key] = card;
                 fresh.Add(notice.Key);
             }
-            entered.Add(notice);
-            var expiry = new Expiry(current.Of(notice.Kind).Expiry);
+            var preview = notice.Key.StartsWith(PreviewPrefix, StringComparison.Ordinal);
+            if (!preview) entered.Add(notice);
+            var expiry = new Expiry(preview ? null : current.Of(notice.Kind).Expiry);
             expiry.Start(DateTime.Now);
             expiries[notice.Key] = expiry;
         }
         Layout(fresh);
-        more.Show(selection.Hidden);
+        more.Show(selection.Hidden, current.Look.IsLight());
         PlaceMore();
         foreach (var key in fresh) cards[key].Enter();
         var urgent = StackRules.MostUrgent(entered);
@@ -103,18 +112,39 @@ public sealed class CardStack
     {
         var now = DateTime.Now;
         var order = now.Ticks;
-        var permission = Sample(NoticeKind.Permission, order, now, new Detail { Code = "git status" });
-        var question = Sample(NoticeKind.Question, order + 1, now, new Detail { Text = texts().SampleQuestion, Gray = "A · B" });
-        var done = Sample(NoticeKind.Done, order + 2, now, new Detail { Text = texts().SampleAnswer });
+        var three = Samples("test|", order, texts().SampleAnswer);
         var step = 0;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
         timer.Tick += (sender, args) =>
         {
-            AddSample(samples, new[] { permission, question, done }[step]);
+            AddSample(samples, three[step]);
             Sync();
             if (++step == 3) timer.Stop();
         };
         timer.Start();
+    }
+
+    public void Preview(bool shown)
+    {
+        samples.RemoveAll(sample => sample.Key.StartsWith(PreviewPrefix, StringComparison.Ordinal));
+        if (shown) samples.AddRange(Samples(PreviewPrefix, OrderBelowEveryNotice, texts().SampleLong));
+        Sync();
+    }
+
+    public void Restyle()
+    {
+        var look = settings().Look;
+        foreach (var card in cards.Values)
+        {
+            card.Restyle(look, look.IsLight());
+            card.UpdateLayout();
+        }
+        Sync();
+    }
+
+    public void Forget(Notice notice)
+    {
+        if (state.RemoveWhere(held => held.Id == notice.Id) > 0) Sync();
     }
 
     public static void AddSample(List<Notice> samples, Notice sample)
@@ -123,20 +153,31 @@ public sealed class CardStack
         samples.Add(sample);
     }
 
-    Notice Sample(NoticeKind kind, long order, DateTime now, Detail detail)
+    IList<Notice> Samples(string prefix, long order, string answer)
     {
-        return new Notice { Id = "test:" + order, Key = "test|" + kind, Session = "test", Kind = kind, Order = order, Arrival = now, Title = Texts.Name, Project = "demo", Detail = detail };
+        var details = new[] { new Detail { Code = "git status" }, new Detail { Text = texts().SampleQuestion, Gray = "A · B" }, new Detail { Text = answer } };
+        return new[] { NoticeKind.Permission, NoticeKind.Question, NoticeKind.Done }
+            .Select((kind, place) => new Notice { Id = prefix + (order + place), Key = prefix + kind, Session = "test", Kind = kind, Order = order + place, Arrival = DateTime.Now, Title = Texts.Name, Project = "demo", Detail = details[place] })
+            .ToList();
+    }
+
+    double HeightOf(Notice notice, Look look)
+    {
+        CardWindow card;
+        return cards.TryGetValue(notice.Key, out card) && card.Notice.Id == notice.Id ? card.CardHeight : CardView.HeightOf(notice, texts(), look);
     }
 
     CardWindow Create(Notice notice)
     {
-        var card = new CardWindow(notice, texts());
+        var look = settings().Look;
+        var card = new CardWindow(notice, texts(), look, look.IsLight());
         card.Clicked += clicked =>
         {
             if (!samples.Contains(clicked.Notice)) onClick(clicked.Notice);
             Remove(clicked.Notice.Key);
         };
         card.Dismissed += dismissed => Remove(dismissed.Notice.Key);
+        card.Snoozed += (snoozed, minutes) => Snooze(snoozed.Notice.Key, DateTime.Now.AddMinutes(minutes));
         card.MouseInside += (hovered, inside) =>
         {
             Expiry expiry;
@@ -145,10 +186,24 @@ public sealed class CardStack
             else expiry.Resume(DateTime.Now);
         };
         var area = SystemParameters.WorkArea;
-        card.Left = area.Right - Gutter - CardWindow.CardWidth - CardWindow.Shadow;
+        card.Left = area.Right - Gutter - look.Width - CardWindow.Shadow;
         card.Top = area.Bottom;
         card.Show();
         return card;
+    }
+
+    void Snooze(string key, DateTime until)
+    {
+        foreach (var sample in samples.Where(sample => sample.Key == key)) sample.SnoozedUntil = until;
+        state.Snooze(key, until);
+        Sync();
+    }
+
+    bool WakeSamples(DateTime now)
+    {
+        var due = samples.Where(sample => sample.SnoozedUntil <= now).ToList();
+        foreach (var sample in due) sample.SnoozedUntil = null;
+        return due.Count > 0;
     }
 
     void Remove(string key)
@@ -159,7 +214,7 @@ public sealed class CardStack
 
     void Drop(string key)
     {
-        cards[key].Leave(null);
+        cards[key].Leave();
         cards.Remove(key);
         expiries.Remove(key);
     }
@@ -169,7 +224,8 @@ public sealed class CardStack
         var now = DateTime.Now;
         foreach (var card in cards.Values) card.Refresh(now);
         var expired = expiries.Where(entry => entry.Value.Expired(now)).Select(entry => entry.Key).ToList();
-        if (expired.Count == 0) return;
+        var woken = state.Wake(now) | WakeSamples(now);
+        if (expired.Count == 0 && !woken) return;
         foreach (var key in expired)
             if (samples.RemoveAll(sample => sample.Key == key) == 0) state.Remove(key);
         Sync();
@@ -178,7 +234,7 @@ public sealed class CardStack
     void Layout(HashSet<string> fresh)
     {
         var area = SystemParameters.WorkArea;
-        var left = area.Right - Gutter - CardWindow.CardWidth - CardWindow.Shadow;
+        var left = area.Right - Gutter - settings().Look.Width - CardWindow.Shadow;
         var bottom = area.Bottom - Gutter;
         foreach (var card in cards.Values.OrderByDescending(card => card.Notice.Order))
         {
@@ -187,6 +243,7 @@ public sealed class CardStack
             bottom -= card.CardHeight + Spacing;
         }
         PlaceMore();
+        if (Moved != null) Moved();
     }
 
     void PlaceMore()
@@ -204,7 +261,8 @@ public sealed class CardStack
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr handle, int index);
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr handle, int index, int value);
 
-        readonly TextBlock count = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x6B, 0x72, 0x80)) };
+        readonly TextBlock count = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold };
+        readonly Border pill = new Border { CornerRadius = new CornerRadius(9), Padding = new Thickness(10, 3, 10, 4) };
 
         public MoreLabel()
         {
@@ -217,7 +275,8 @@ public sealed class CardStack
             ResizeMode = ResizeMode.NoResize;
             SizeToContent = SizeToContent.WidthAndHeight;
             FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
-            Content = new Border { CornerRadius = new CornerRadius(9), Background = new SolidColorBrush(Color.FromArgb(0xF5, 0x0F, 0x12, 0x16)), Padding = new Thickness(10, 3, 10, 4), Child = count };
+            pill.Child = count;
+            Content = pill;
             SourceInitialized += (sender, args) =>
             {
                 var handle = new WindowInteropHelper(this).Handle;
@@ -225,7 +284,7 @@ public sealed class CardStack
             };
         }
 
-        public void Show(int hidden)
+        public void Show(int hidden, bool light)
         {
             if (hidden <= 0)
             {
@@ -233,6 +292,8 @@ public sealed class CardStack
                 return;
             }
             count.Text = "+" + hidden;
+            count.Foreground = new SolidColorBrush(Palette.QuietOf(light));
+            pill.Background = new SolidColorBrush(Palette.SurfaceOf(light));
             if (!IsVisible) Show();
         }
     }

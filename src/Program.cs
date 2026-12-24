@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
@@ -11,6 +12,7 @@ static class Program
 {
     static readonly string[] TitledEvents = { "PermissionRequest", "PreToolUse", "Elicitation", "Stop" };
     static readonly string OwnPath = Process.GetCurrentProcess().MainModule.FileName;
+    static readonly TimeSpan SameClick = TimeSpan.FromMilliseconds(400);
     static Log log;
     static int crashing;
 
@@ -69,6 +71,7 @@ static class Program
         var restartPending = false;
         long lastEvent = 0;
         var state = new NoticeState(texts);
+        var history = new NoticeHistory();
         var titles = new SessionTitles(SessionTitles.MachineRoots());
         var stack = new CardStack(state, () => settings, texts, SessionLink.Open);
         var server = new HookServer(HookServer.DefaultPort, (json, entrypoint) =>
@@ -86,7 +89,8 @@ static class Program
             app.Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (testCrash) throw new InvalidOperationException("test crash");
-                state.Apply(hookEvent, DateTime.Now, title, stack.OnScreen);
+                var raised = state.Apply(hookEvent, DateTime.Now, title, stack.OnScreen);
+                if (raised != null && settings.Of(raised.Kind).Show) history.Add(raised);
                 stack.Sync();
             }));
         });
@@ -100,9 +104,9 @@ static class Program
             {
                 settingsWindow = new SettingsWindow(settings, settingsPath, texts, () =>
                 {
-                    stack.Sync();
+                    stack.Restyle();
                     tray.Refresh();
-                }, () =>
+                }, stack.Preview, () =>
                 {
                     var ticks = Interlocked.Read(ref lastEvent);
                     return ticks == 0 ? (DateTime?)null : new DateTime(ticks);
@@ -117,7 +121,27 @@ static class Program
             }
             settingsWindow.Activate();
         };
-        tray = new TrayIcon(server, texts, openSettings, stack.Test, app.Shutdown);
+        HistoryWindow historyWindow = null;
+        var historyClosed = DateTime.MinValue;
+        stack.Moved += () => { if (historyWindow != null) historyWindow.Place(); };
+        Action openHistory = () =>
+        {
+            var closedByThisClick = DateTime.Now - historyClosed < SameClick;
+            if (historyWindow != null || closedByThisClick) return;
+            historyWindow = new HistoryWindow(history.NewestFirst, texts(), settings.Look, () => stack.WidthInUse, notice =>
+            {
+                SessionLink.Open(notice);
+                stack.Forget(notice);
+            });
+            historyWindow.Closed += (sender, eventArgs) =>
+            {
+                historyWindow = null;
+                historyClosed = DateTime.Now;
+            };
+            historyWindow.Show();
+            historyWindow.Activate();
+        };
+        tray = new TrayIcon(server, texts, openHistory, openSettings, stack.Test, app.Shutdown);
         server.Start();
         var hooks = ClaudeHooks.Read(ClaudeHooks.SettingsPath());
         if (hooks.Unreadable || hooks.Installed < ClaudeHooks.Events.Length) openSettings();
@@ -133,7 +157,7 @@ static class Program
             updater.Found += () => tray.Announce(string.Format(texts().UpdateBalloon, updater.Available), () =>
             {
                 openSettings();
-                settingsWindow.ShowTab(1);
+                settingsWindow.ShowTab(SettingsWindow.AboutTab);
             });
             updater.Installed += () =>
             {
@@ -164,12 +188,13 @@ static class Program
         var settings = UserSettings.Defaults();
         var state = new NoticeState(() => texts);
         new CardStack(state, () => settings, () => texts, notice => { });
-        foreach (NoticeKind kind in Enum.GetValues(typeof(NoticeKind)))
-        {
-            var card = new CardWindow(new Notice { Kind = kind, Key = "smoke", Id = "smoke", Title = "smoke", Project = "smoke", Detail = new Detail { Text = "smoke", Code = "smoke", Gray = "smoke" }, Arrival = DateTime.Now }, texts);
-            card.Close();
-        }
-        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, () => null, OwnPath, null, () => { }).Close();
+        var samples = Enum.GetValues(typeof(NoticeKind)).Cast<NoticeKind>().Select(kind => new Notice { Kind = kind, Key = "smoke", Id = "smoke", Title = "smoke", Project = "smoke", FromVsCode = true, Detail = new Detail { Text = "smoke", Code = "smoke", Gray = "smoke" }, Arrival = DateTime.Now }).ToList();
+        foreach (Highlight highlight in Enum.GetValues(typeof(Highlight)))
+            foreach (IconSize icon in Enum.GetValues(typeof(IconSize)))
+                foreach (var notice in samples)
+                    new CardWindow(notice, texts, new Look { Highlight = highlight, Icon = icon }, icon == IconSize.Small).Close();
+        new HistoryWindow(samples, texts, settings.Look, () => 0, notice => { }).Close();
+        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => null, OwnPath, null, () => { }).Close();
         File.WriteAllText(resultPath, "ok");
         app.Shutdown();
         return 0;

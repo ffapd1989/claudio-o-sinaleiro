@@ -26,11 +26,20 @@ Windows 10 u 11. No hace falta ser administrador.
    entradas a la configuración de usuario de Claude Code (`%USERPROFILE%\.claude\settings.json`),
    guarda el archivo anterior como `settings.json.bak` y no toca nada más. Vuelva a abrir las sesiones
    de Claude Code que ya estaban abiertas.
-4. **Iniciar con Windows** viene marcado. Desde entonces, el semáforo junto al reloj abre la
-   configuración y **Probar tarjetas**.
+4. **Iniciar con Windows** viene marcado. Desde entonces, el semáforo junto al reloj abre el
+   historial de los últimos avisos; con el botón derecho se llega a los ajustes y a **Probar tarjetas**.
 
 Cuando sale una versión nueva, una notificación lo avisa; haga clic en ella y luego en **Actualizar
 ahora**, en la pestaña Acerca de.
+
+## A su manera
+
+- Pestaña **Apariencia** de los ajustes: tema oscuro o claro, cuatro resaltes, brillo encendido o
+  apagado, tamaño del icono, fuente, líneas de texto, ancho y altura mínima. Las tarjetas de ejemplo
+  en pantalla siguen cada cambio.
+- **Recordar de nuevo**: pase el ratón por la tarjeta, haga clic en el reloj y elija 3, 5, 10 o 15
+  minutos.
+- **Historial**: los últimos 50 avisos, todavía con clic, guardados solo en memoria.
 
 ## Instalar desde el código, con actualización automática
 

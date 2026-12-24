@@ -23,7 +23,8 @@ asks, and a click that leads to the session.
 - Say, on the card, which session called and what it asks, without opening VS Code.
 - Lead to the session's tab with one click.
 - Let the user choose, per kind, the expiry (including "never"), the sound and whether the kind
-  shows at all.
+  shows at all, and, for every card, its look and size.
+- Bring a notice back later, by a reminder set on the card or from the history.
 - Run from a single downloaded executable, with the hook entries installed from its own settings
   window, or install with one command from a clone and keep itself up to date.
 - Speak the user's language: Portuguese, Spanish or English, chosen in the settings or taken from
@@ -124,8 +125,9 @@ most one done notice: a new one replaces the previous.
 
 ## The card
 
-A dark card with the border and the left stripe in the kind's color, as in the approved prototype
-(`prototype/CardPrototype.cs`) and in `docs/screenshot.png`.
+By default, a dark card with the border and the left stripe in the kind's color, as in the approved
+prototype (`prototype/CardPrototype.cs`) and in `docs/screenshot.png`. The look can be changed (see
+"Appearance").
 
 | Kind | Color | Icon |
 | --- | --- | --- |
@@ -138,11 +140,11 @@ Content, top to bottom:
 1. The kind's word, in its color; the project folder, in gray; and, on the right, how long ago the
    notice arrived ("now", "3 min ago"), refreshed every minute.
 2. The session title, emphasized, on one line, cut with an ellipsis.
-3. The detail, in up to three lines:
+3. The detail, in up to three lines, or as many as the settings say:
 
 | Notice | Detail |
 | --- | --- |
-| Permission for `Bash` or `PowerShell` | the explanation Claude gave the command (`description`), if any, and the command in code font, in up to two lines |
+| Permission for `Bash` or `PowerShell` | the explanation Claude gave the command (`description`), if any, and the command in code font, in all the lines but one |
 | Permission for `Edit`, `Write` or `NotebookEdit` | "Edit" and the file name, with the folder in gray |
 | Permission for `WebFetch` | the address |
 | Permission for `WebSearch` | what it will search |
@@ -152,10 +154,32 @@ Content, top to bottom:
 | MCP server question (`Elicitation`) | the server's message |
 | Done | the start of the last answer (`last_assistant_message`), without formatting symbols |
 
-Every detail field is cut at 500 characters before layout. The card has little empty space above and
-below and grows only as much as the text needs. Its width is fixed.
+With a single line of detail, the command or the text stays, and the gray part (folder, options) goes
+away. With four or more, the gray part may take two.
 
-Permission and question cards pulse the border glow while on screen. Done cards do not pulse.
+Every detail field is cut at 1,500 characters before layout. The card has little empty space above
+and below and grows only as much as the text needs, from the minimum height up.
+
+Permission and question cards pulse the glow while on screen. Done cards do not pulse.
+
+### Appearance
+
+The **Appearance** tab of the settings changes every card at once. While the tab is open, one sample
+card of each kind stays in the stack, without sound or expiry, and follows each change. Real notices
+of the same urgency go before the samples.
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Theme | Automatic (Windows' app theme), Dark, Light | Dark |
+| Highlight | Thin border; Full color (the whole card in the kind's color, dark text); Blinking frame (a thick border that pulses on permission and question); Tinted background | Thin border |
+| Glow around the card | on or off, with any highlight | on |
+| Icon | Large, Medium, Small; a smaller icon gives its width to the text | Large |
+| Font | Segoe UI, Arial, Bahnschrift, Calibri, Cambria, Consolas, Georgia, Tahoma, Trebuchet MS, Verdana: ten that ship with Windows. Commands stay in code font | Segoe UI |
+| Lines of text | 1 to 10 lines of detail, at most | 3 |
+| Width | 384 to 800 px | 384 px |
+| Minimum height | the text's, or 90 to 300 px; a card grows past it when the text needs | the text's |
+
+Sizes are in Windows' scaled pixels. The settings window itself keeps the Windows look.
 
 ## The stack
 
@@ -163,8 +187,9 @@ Permission and question cards pulse the border glow while on screen. Done cards 
   the screen changes (a monitor plugged or unplugged, a remote desktop session starting or ending),
   the cards move to the new corner.
 - The newest enters at the bottom, sliding in from the right, and pushes the others up.
-- Up to four cards fit. With more notices, pending ones go first: the newest pending ones, then the
-  newest done ones, up to four. The chosen ones stay in arrival order, and a "+N" label above them
+- Up to four cards show, or fewer when tall cards would not fit the screen's height; one always
+  shows. With more notices, pending ones go first: the newest pending ones, then the
+  newest done ones, up to that number. The chosen ones stay in arrival order, and a "+N" label above them
   counts the hidden ones. When a card leaves, the next in line enters.
 - When a card leaves, the ones above move down to fill its place.
 - A new pending notice from the same agent changes its card's content without moving it, if the
@@ -195,7 +220,35 @@ Permission and question cards pulse the border glow while on screen. Done cards 
   opens in the wrong window.
 - On a terminal session's card, the click only removes the card.
 - An "×" appears in the card's corner on hover and removes the card without opening anything.
+- A clock appears beside it (see "Remind me again").
 - Removing the card answers nothing to the session: the notice stays in VS Code.
+
+## Remind me again
+
+Hovering a card shows a clock beside the "×". Clicking it swaps the card's top line for four choices:
+3, 5, 10 or 15 minutes. Choosing one takes the card off the screen; when the time is up, the card
+comes back at the bottom of the stack, with its kind's sound and a new expiry. Its age still counts
+from the notice's arrival.
+
+- If the session moves on in the meantime (answered in VS Code, interrupted, ended, a new prompt),
+  the reminder is cancelled, by the same rules that remove a card.
+- A new request from the same agent shows at once.
+- A card waiting to come back does not count in "+N", but the program does not switch to a new version
+  until it does.
+- If Windows quiet mode is on when the time is up, the card comes back when the quiet ends.
+
+## History
+
+A left click on the notification area icon, or **History** in its menu, opens a panel in the corner of
+the screen with the last 50 notices, newest first, as the same cards, without glow or pulse. With
+cards on screen, the panel opens beside them.
+
+- A notice enters the history when it arrives, even if Windows quiet mode holds it. Kinds turned off
+  in the settings do not enter.
+- Clicking the card of a VS Code session leads to the session, as "The click" says, closes the panel
+  and removes that notice's card if it is still on screen. A terminal session's card does nothing.
+- Esc, the "×" or a click anywhere else closes the panel.
+- The history lives only in memory: it starts empty each time the program starts, updates included.
 
 ## Expiry
 
@@ -240,13 +293,14 @@ Windows notification. "Quit" in the menu and ending it in Task Manager do not co
 
 The notification area icon has a menu:
 
-- **Settings…** opens the settings window. A left click on the icon opens it too.
+- **History** opens the history panel. A left click on the icon opens it too (see "History").
+- **Settings…** opens the settings window.
 - **Test cards** shows a sample card of each kind, with its sound.
 - **Quit** closes the program until the next sign-in.
 
 The icon's tooltip says whether the Sinaleiro is listening or the port is taken.
 
-The settings window carries the program's icon and has two tabs.
+The settings window carries the program's icon and has three tabs.
 
 **Settings**, where each change applies at once:
 
@@ -259,6 +313,9 @@ The settings window carries the program's icon and has two tabs.
   none arrived since the program started), and the **Reinstall hooks** button (see "Hook entries").
   The status refreshes every 2 seconds while the window is open;
 - **Uninstall…** (see "Uninstall").
+
+**Appearance**: theme, highlight, glow, icon, font, lines, width and minimum height of the cards, also
+applied at once (see "Appearance" under "The card").
 
 **About**: the icon, the name, the version and build date, the offer of a new release when there is
 one (see "Updates of a standalone copy"), one sentence on what the program does,
@@ -316,7 +373,7 @@ entries are missing, its settings window opens by itself at start.
 - makes the Sinaleiro start at sign-in;
 - every 10 minutes, fetches `main` again and, when it changed, builds and tests the new version.
   Work that has not been pushed never goes live. The new version takes over when the Sinaleiro holds
-  no notice, neither on screen nor held by Windows quiet mode, so a waiting request is never lost.
+  no notice, neither on screen, nor held by Windows quiet mode, nor waiting to come back, so a waiting request is never lost.
 
 A copy counts as installed when the installation's version pointer
 (`%LOCALAPPDATA%\claudio-o-sinaleiro\current.txt`) exists. Its settings window does not offer Start
@@ -373,7 +430,9 @@ for an installed copy.
 | Age in hours | há {n} h | {n} h ago | hace {n} h |
 | File edit | Editar {arquivo} | Edit {file} | Editar {archivo} |
 | More questions | +1 pergunta / +{n} perguntas | +1 question / +{n} questions | +1 pregunta / +{n} preguntas |
-| Menu | Ajustes… · Testar cartões · Sair | Settings… · Test cards · Quit | Ajustes… · Probar tarjetas · Salir |
+| Menu | Histórico · Ajustes… · Testar cartões · Sair | History · Settings… · Test cards · Quit | Historial · Ajustes… · Probar tarjetas · Salir |
+| Clock's tooltip | Lembrar de novo em… | Remind me again in… | Recordar de nuevo en… |
+| Empty history | Nenhum aviso desde que o Sinaleiro abriu. | No notice since the Sinaleiro started. | Ningún aviso desde que se abrió el Sinaleiro. |
 | Tooltip, listening | Claudio, o Sinaleiro: ligado | Claudio, o Sinaleiro: on | Claudio, o Sinaleiro: encendido |
 | Tooltip, port taken | Claudio, o Sinaleiro: porta 47822 ocupada por outro programa | Claudio, o Sinaleiro: port 47822 is in use by another program | Claudio, o Sinaleiro: puerto 47822 en uso por otro programa |
 | Settings rows | Permissão · Pergunta · Concluído | Permission · Question · Done | Permiso · Pregunta · Listo |
@@ -385,7 +444,14 @@ for an installed copy.
 | Update failed notice | A versão nova do Sinaleiro não passou nos testes; a anterior continua. | The new version of the Sinaleiro failed its tests; the previous one keeps running. | La nueva versión del Sinaleiro no pasó las pruebas; sigue la anterior. |
 | Test card question | Qual opção fica? | Which option stays? | ¿Qué opción queda? |
 | Test card answer | Tudo pronto: os cartões funcionam. | All set: the cards work. | Todo listo: las tarjetas funcionan. |
-| Tabs | Configurações · Sobre | Settings · About | Configuración · Acerca de |
+| Tabs | Configurações · Aparência · Sobre | Settings · Appearance · About | Configuración · Apariencia · Acerca de |
+| Appearance rows | Tema · Destaque · Brilho em volta do cartão · Ícone · Fonte · Linhas de texto · Largura · Altura mínima | Theme · Highlight · Glow around the card · Icon · Font · Lines of text · Width · Minimum height | Tema · Resalte · Brillo alrededor de la tarjeta · Icono · Fuente · Líneas de texto · Ancho · Altura mínima |
+| Themes | Automático (Windows) · Escuro · Claro | Automatic (Windows) · Dark · Light | Automático (Windows) · Oscuro · Claro |
+| Highlights | Borda fina · Cor cheia · Moldura que pisca · Fundo tingido | Thin border · Full color · Blinking frame · Tinted background | Borde fino · Color pleno · Marco parpadeante · Fondo teñido |
+| Icon sizes | Grande · Médio · Pequeno | Large · Medium · Small | Grande · Mediano · Pequeño |
+| Minimum height unset | a do texto | fits the text | la del texto |
+| Appearance note | Os cartões de exemplo no canto da tela mudam junto com os ajustes. | The sample cards in the corner of the screen follow these settings. | Las tarjetas de ejemplo en la esquina de la pantalla cambian con los ajustes. |
+| Long sample text | `SampleLong` in `src/Texts.cs` | same | same |
 | Language label | Idioma | Language | Idioma |
 | Language list | Automático (Windows) · Português · English · Español | Automatic (Windows) · Português · English · Español | Automático (Windows) · Português · English · Español |
 | Start with Windows | Iniciar com o Windows | Start with Windows | Iniciar con Windows |

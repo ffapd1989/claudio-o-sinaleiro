@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 public sealed class Detail
 {
-    const int MaxLength = 500;
+    const int MaxLength = 1500;
 
     public string Text;
     public string Code;
@@ -112,5 +112,29 @@ public sealed class Detail
     static string Cut(string value)
     {
         return value != null && value.Length > MaxLength ? value.Substring(0, MaxLength) : value;
+    }
+}
+
+public sealed class DetailLines
+{
+    const int LinesThatSpareASecondGrayOne = 4;
+
+    public int Text;
+    public int Code;
+    public int Gray;
+
+    public static DetailLines Share(int lines, Detail detail)
+    {
+        var hasText = !string.IsNullOrEmpty(detail.Text);
+        var hasCode = !string.IsNullOrEmpty(detail.Code);
+        var share = new DetailLines();
+        if (!string.IsNullOrEmpty(detail.Gray))
+        {
+            if (!hasText && !hasCode) share.Gray = lines;
+            else if (lines > 1) share.Gray = lines >= LinesThatSpareASecondGrayOne ? 2 : 1;
+        }
+        if (hasCode) share.Code = lines - share.Gray - (hasText && lines > 1 ? 1 : 0);
+        if (hasText) share.Text = lines - share.Gray - share.Code;
+        return share;
     }
 }

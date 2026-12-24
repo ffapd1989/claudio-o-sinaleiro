@@ -110,13 +110,43 @@ static class DetailTests
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var detail = OfEvent("{\"hook_event_name\":\"Stop\",\"session_id\":\"a\",\"last_assistant_message\":\"" + new string('[', 20000) + "\"}");
         Check.True(clock.ElapsedMilliseconds < 500, clock.ElapsedMilliseconds + " ms");
-        Check.True(detail.Text.Length <= 500, "cut");
+        Check.True(detail.Text.Length <= 1500, "cut");
     }
 
-    [Case("a 100,000-character command is cut at 500 characters")]
+    [Case("a 100,000-character command is cut at 1,500 characters")]
     static void LongCommand()
     {
         var detail = Of("PermissionRequest", "Bash", "{\"command\":\"" + new string('x', 100000) + "\"}");
-        Check.True(detail.Code.Length <= 500, "length " + detail.Code.Length);
+        Check.True(detail.Code.Length <= 1500, "length " + detail.Code.Length);
+    }
+
+    static string Share(int lines, string text, string code, string gray)
+    {
+        var share = DetailLines.Share(lines, new Detail { Text = text, Code = code, Gray = gray });
+        return share.Text + "," + share.Code + "," + share.Gray;
+    }
+
+    [Case("three lines are shared as always: one explanation and two of command, or two of text and one gray")]
+    static void ThreeLines()
+    {
+        Check.Equal("1,2,0", Share(3, "why", "npm test", null));
+        Check.Equal("0,3,0", Share(3, null, "npm test", null));
+        Check.Equal("2,0,1", Share(3, "Edit a.txt", null, "C:/work"));
+        Check.Equal("3,0,0", Share(3, "answer", null, null));
+        Check.Equal("0,0,3", Share(3, null, null, "A · B"));
+    }
+
+    [Case("with one line, the command or the text stays, never the gray")]
+    static void OneLine()
+    {
+        Check.Equal("0,1,0", Share(1, "why", "npm test", null));
+        Check.Equal("1,0,0", Share(1, "Which one?", null, "A · B"));
+    }
+
+    [Case("more lines go to the command or the text, and the gray gets a second one")]
+    static void ManyLines()
+    {
+        Check.Equal("1,7,0", Share(8, "why", "npm test", null));
+        Check.Equal("6,0,2", Share(8, "Which one?", null, "A · B"));
     }
 }

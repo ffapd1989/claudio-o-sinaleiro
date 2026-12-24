@@ -13,12 +13,19 @@ public static class StackRules
 {
     public const int Max = 4;
 
-    public static Selection Select(IEnumerable<Notice> notices, Func<NoticeKind, bool> show)
+    public static Selection Select(IEnumerable<Notice> notices, Func<NoticeKind, bool> show, Func<Notice, double> heightWithSpacing, double room)
     {
-        var shown = notices.Where(notice => show(notice.Kind)).ToList();
+        var shown = notices.Where(notice => show(notice.Kind) && notice.SnoozedUntil == null).ToList();
         var pending = shown.Where(notice => notice.Kind != NoticeKind.Done).OrderByDescending(notice => notice.Order);
         var done = shown.Where(notice => notice.Kind == NoticeKind.Done).OrderByDescending(notice => notice.Order);
-        var visible = pending.Concat(done).Take(Max).OrderBy(notice => notice.Order).ToList();
+        var fitting = new List<Notice>();
+        foreach (var notice in pending.Concat(done).Take(Max))
+        {
+            room -= heightWithSpacing(notice);
+            if (room < 0 && fitting.Count > 0) break;
+            fitting.Add(notice);
+        }
+        var visible = fitting.OrderBy(notice => notice.Order).ToList();
         return new Selection { Visible = visible, Hidden = shown.Count - visible.Count };
     }
 

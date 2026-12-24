@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -11,7 +13,10 @@ using System.Windows.Threading;
 
 public sealed class SettingsWindow : Window
 {
+    const int LookTab = 1;
+    public const int AboutTab = 2;
     const double TextWidth = 440;
+    static readonly TimeSpan SliderRest = TimeSpan.FromMilliseconds(400);
     static readonly FontFamily TextFont = new FontFamily("Segoe UI Variable Text, Segoe UI");
     static readonly Brush QuietInk = new SolidColorBrush(Color.FromRgb(0x6B, 0x72, 0x80));
     static readonly Color PermissionColor = Color.FromRgb(0xFA, 0xCC, 0x15);
@@ -23,6 +28,8 @@ public sealed class SettingsWindow : Window
     readonly string path;
     readonly Func<Texts> texts;
     readonly Action changed;
+    readonly Action<bool> preview;
+    readonly DispatcherTimer saveWhenSliderRests = new DispatcherTimer { Interval = SliderRest };
     readonly Func<DateTime?> lastEvent;
     readonly string standaloneExe;
     readonly Updater updater;
@@ -37,12 +44,13 @@ public sealed class SettingsWindow : Window
     TextBlock updateText;
     Button updateButton;
 
-    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Func<DateTime?> lastEvent, string standaloneExe, Updater updater, Action uninstall)
+    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Action<bool> preview, Func<DateTime?> lastEvent, string standaloneExe, Updater updater, Action uninstall)
     {
         this.settings = settings;
         this.path = path;
         this.texts = texts;
         this.changed = changed;
+        this.preview = preview;
         this.lastEvent = lastEvent;
         this.standaloneExe = standaloneExe;
         this.updater = updater;
@@ -60,7 +68,13 @@ public sealed class SettingsWindow : Window
             ShowUpdate();
         };
         clock.Start();
-        Closed += (sender, args) => clock.Stop();
+        saveWhenSliderRests.Tick += (sender, args) => SaveSlider();
+        Closed += (sender, args) =>
+        {
+            clock.Stop();
+            if (saveWhenSliderRests.IsEnabled) SaveSlider();
+            preview(false);
+        };
     }
 
     void Build()
@@ -68,15 +82,23 @@ public sealed class SettingsWindow : Window
         var current = texts();
         ShowHooks();
         var settingsPanel = SettingsPanel(current);
+        var lookPanel = LookPanel(current);
         var aboutPanel = About(current);
         ShowUpdate();
-        Equalize(settingsPanel, aboutPanel);
+        Equalize(settingsPanel, lookPanel, aboutPanel);
         var tabs = new TabControl { Margin = new Thickness(10) };
         tabs.Items.Add(new TabItem { Header = current.TabSettings, Content = settingsPanel });
+        tabs.Items.Add(new TabItem { Header = current.TabLook, Content = lookPanel });
         tabs.Items.Add(new TabItem { Header = current.TabAbout, Content = aboutPanel });
         tabs.SelectedIndex = tab;
-        tabs.SelectionChanged += (sender, args) => { if (args.Source == tabs) tab = tabs.SelectedIndex; };
+        tabs.SelectionChanged += (sender, args) =>
+        {
+            if (args.Source != tabs) return;
+            tab = tabs.SelectedIndex;
+            preview(tab == LookTab);
+        };
         Content = tabs;
+        preview(tab == LookTab);
     }
 
     public void ShowTab(int index)
@@ -140,6 +162,79 @@ public sealed class SettingsWindow : Window
         remove.Click += (sender, args) => Uninstall();
         panel.Children.Add(remove);
         return panel;
+    }
+
+    FrameworkElement LookPanel(Texts current)
+    {
+        var look = settings.Look;
+        var panel = NewPanel();
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        AddLookRow(grid, current.Theme, Choices(current.ThemeNames, (int)look.Theme, index => look.Theme = (Theme)index));
+        AddLookRow(grid, current.Highlight, Choices(current.HighlightNames, (int)look.Highlight, index => look.Highlight = (Highlight)index));
+        var glow = new CheckBox { Content = current.Glow, IsChecked = look.Glow };
+        glow.Click += (sender, args) => { look.Glow = glow.IsChecked == true; Save(); };
+        AddLookRow(grid, "", glow);
+        AddLookRow(grid, current.Icon, Choices(current.IconNames, (int)look.Icon, index => look.Icon = (IconSize)index));
+        AddLookRow(grid, current.Font, Choices(Look.Fonts, Array.IndexOf(Look.Fonts, look.Font), index => look.Font = Look.Fonts[index]));
+        AddLookRow(grid, current.Lines, Choices(Enumerable.Range(1, Look.MostLines).Select(lines => lines.ToString()).ToList(), look.Lines - 1, index => look.Lines = index + 1));
+        AddLookRow(grid, current.Width, SliderFor(Look.NarrowestWidth, Look.WidestWidth, Look.WidthStep, look.Width, value => look.Width = value, value => value + " px"));
+        AddLookRow(grid, current.MinimumHeight, SliderFor(Look.AutomaticHeight, Look.TallestMinimum, Look.HeightStep, look.MinimumHeight, value => look.MinimumHeight = value, value => value == Look.AutomaticHeight ? current.HeightAutomatic : value + " px"));
+        panel.Children.Add(grid);
+        panel.Children.Add(new TextBlock { Text = current.LookNote, Foreground = QuietInk, TextWrapping = TextWrapping.Wrap, MaxWidth = TextWidth, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 20, 0, 0) });
+        return panel;
+    }
+
+    static void AddLookRow(Grid grid, string name, FrameworkElement control)
+    {
+        var row = grid.RowDefinitions.Count;
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var label = new TextBlock { Text = name, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
+        AutomationProperties.SetLabeledBy(control, label);
+        control.HorizontalAlignment = HorizontalAlignment.Left;
+        control.Margin = new Thickness(0, 5, 0, 5);
+        Grid.SetRow(label, row);
+        Grid.SetRow(control, row);
+        Grid.SetColumn(control, 1);
+        grid.Children.Add(label);
+        grid.Children.Add(control);
+    }
+
+    ComboBox Choices(IList<string> names, int selected, Action<int> choose)
+    {
+        var list = new ComboBox { ItemsSource = names, SelectedIndex = selected, Width = 220 };
+        list.SelectionChanged += (sender, args) =>
+        {
+            choose(list.SelectedIndex);
+            Save();
+        };
+        return list;
+    }
+
+    FrameworkElement SliderFor(int least, int most, int step, int value, Action<int> choose, Func<int, string> describe)
+    {
+        var slider = new Slider { Minimum = least, Maximum = most, TickFrequency = step, SmallChange = step, LargeChange = step * 2, IsSnapToTickEnabled = true, Value = value, Width = 220 };
+        var shown = new TextBlock { Text = describe(value), Foreground = QuietInk, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), MinWidth = 80 };
+        slider.ValueChanged += (sender, args) =>
+        {
+            var chosen = (int)Math.Round(args.NewValue);
+            choose(chosen);
+            shown.Text = describe(chosen);
+            changed();
+            saveWhenSliderRests.Stop();
+            saveWhenSliderRests.Start();
+        };
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(slider);
+        row.Children.Add(shown);
+        return row;
+    }
+
+    void SaveSlider()
+    {
+        saveWhenSliderRests.Stop();
+        settings.Save(path);
     }
 
     void Reinstall()

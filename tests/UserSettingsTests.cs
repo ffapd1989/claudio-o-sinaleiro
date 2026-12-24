@@ -74,6 +74,63 @@ static class UserSettingsTests
         Check.True(!File.Exists(path + ".tmp"), "no temporary file left");
     }
 
+    [Case("the look starts as the original card: dark, border, glow, large icon, 3 lines, 384 wide")]
+    static void DefaultLook()
+    {
+        var look = UserSettings.Load(NewPath()).Look;
+        Check.Equal(Theme.Dark, look.Theme);
+        Check.Equal(Highlight.Border, look.Highlight);
+        Check.True(look.Glow, "glow");
+        Check.Equal(IconSize.Large, look.Icon);
+        Check.Equal("Segoe UI", look.Font);
+        Check.Equal(3, look.Lines);
+        Check.Equal(384, look.Width);
+        Check.Equal(Look.AutomaticHeight, look.MinimumHeight);
+    }
+
+    [Case("a chosen look survives save and load")]
+    static void LookRoundTrip()
+    {
+        var path = NewPath();
+        var settings = UserSettings.Defaults();
+        settings.Look = new Look { Theme = Theme.Light, Highlight = Highlight.Tint, Glow = false, Icon = IconSize.Small, Font = "Arial", Lines = 8, Width = 640, MinimumHeight = 160 };
+        settings.Save(path);
+        var look = UserSettings.Load(path).Look;
+        Check.Equal(Theme.Light, look.Theme);
+        Check.Equal(Highlight.Tint, look.Highlight);
+        Check.True(!look.Glow, "no glow");
+        Check.Equal(IconSize.Small, look.Icon);
+        Check.Equal("Arial", look.Font);
+        Check.Equal(8, look.Lines);
+        Check.Equal(640, look.Width);
+        Check.Equal(160, look.MinimumHeight);
+    }
+
+    [Case("a look value out of range falls back to the default for that field only")]
+    static void LookOutOfRange()
+    {
+        var path = NewPath();
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+        File.WriteAllText(path, "{\"look\":{\"theme\":\"1\",\"highlight\":\"Sparkles\",\"icon\":2,\"font\":\"Wingdings\",\"lines\":0,\"width\":5000,\"minimumHeight\":200}}");
+        var look = UserSettings.Load(path).Look;
+        Check.Equal(Theme.Dark, look.Theme);
+        Check.Equal(Highlight.Border, look.Highlight);
+        Check.Equal(IconSize.Large, look.Icon);
+        Check.Equal(3, look.Lines);
+        Check.Equal(384, look.Width);
+        Check.Equal("Segoe UI", look.Font);
+        Check.Equal(200, look.MinimumHeight);
+    }
+
+    [Case("the automatic theme follows Windows, and a fixed one does not")]
+    static void AutomaticTheme()
+    {
+        Check.True(new Look { Theme = Theme.Automatic }.IsLight(true), "light with Windows light");
+        Check.True(!new Look { Theme = Theme.Automatic }.IsLight(false), "dark with Windows dark");
+        Check.True(!new Look { Theme = Theme.Dark }.IsLight(true), "always dark");
+        Check.True(new Look { Theme = Theme.Light }.IsLight(false), "always light");
+    }
+
     [Case("the language is automatic by default, and a chosen one survives save and load")]
     static void Language()
     {

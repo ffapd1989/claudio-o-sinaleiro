@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.Script.Serialization;
 
 public enum NoticeKind { Permission, Question, Done }
@@ -20,6 +21,7 @@ public sealed class Notice
     public DateTime Arrival;
     public long Order;
     public bool FromVsCode;
+    public DateTime? SnoozedUntil;
 }
 
 public sealed class NoticeState
@@ -37,9 +39,9 @@ public sealed class NoticeState
 
     public IList<Notice> All { get { return notices.AsReadOnly(); } }
 
-    public void Apply(HookEvent hookEvent, DateTime now, string title, Func<string, bool> onScreen)
+    public Notice Apply(HookEvent hookEvent, DateTime now, string title, Func<string, bool> onScreen)
     {
-        if (hookEvent == null || hookEvent.Headless) return;
+        if (hookEvent == null || hookEvent.Headless) return null;
         var session = hookEvent.Session;
         var agent = hookEvent.Agent;
         var tool = hookEvent.Tool;
@@ -47,15 +49,13 @@ public sealed class NoticeState
         switch (hookEvent.Name)
         {
             case "PermissionRequest":
-                if (tool == AskTool) Raise(hookEvent, NoticeKind.Question, AskTool, null, now, title, onScreen);
-                else Raise(hookEvent, NoticeKind.Permission, tool, tool == null ? null : Mark(tool, hookEvent.Input), now, title, onScreen);
-                break;
+                if (tool == AskTool) return Raise(hookEvent, NoticeKind.Question, AskTool, null, now, title, onScreen);
+                return Raise(hookEvent, NoticeKind.Permission, tool, tool == null ? null : Mark(tool, hookEvent.Input), now, title, onScreen);
             case "PreToolUse":
-                if (tool == AskTool) Raise(hookEvent, NoticeKind.Question, AskTool, null, now, title, onScreen);
+                if (tool == AskTool) return Raise(hookEvent, NoticeKind.Question, AskTool, null, now, title, onScreen);
                 break;
             case "Elicitation":
-                Raise(hookEvent, NoticeKind.Question, null, null, now, title, onScreen);
-                break;
+                return Raise(hookEvent, NoticeKind.Question, null, null, now, title, onScreen);
             case "ElicitationResult":
                 DropPending(session, notice => ownAgent(notice) && notice.Kind == NoticeKind.Question && notice.Tool == null);
                 break;
@@ -81,9 +81,11 @@ public sealed class NoticeState
             case "Stop":
                 DropPending(session, ownAgent);
                 DropDone(session);
-                notices.Add(Build(hookEvent, NoticeKind.Done, DoneKey(session), null, null, now, title, ++lastOrder));
-                break;
+                var done = Build(hookEvent, NoticeKind.Done, DoneKey(session), null, null, now, title, ++lastOrder);
+                notices.Add(done);
+                return done;
         }
+        return null;
     }
 
     public bool Remove(string key)
@@ -91,12 +93,28 @@ public sealed class NoticeState
         return notices.RemoveAll(notice => notice.Key == key) > 0;
     }
 
+    public void Snooze(string key, DateTime until)
+    {
+        foreach (var notice in notices.Where(notice => notice.Key == key)) notice.SnoozedUntil = until;
+    }
+
+    public bool Wake(DateTime now)
+    {
+        var due = notices.Where(notice => notice.SnoozedUntil <= now).OrderBy(notice => notice.SnoozedUntil).ToList();
+        foreach (var notice in due)
+        {
+            notice.SnoozedUntil = null;
+            notice.Order = ++lastOrder;
+        }
+        return due.Count > 0;
+    }
+
     public int RemoveWhere(Func<Notice, bool> match)
     {
         return notices.RemoveAll(notice => match(notice));
     }
 
-    void Raise(HookEvent hookEvent, NoticeKind kind, string tool, string mark, DateTime now, string title, Func<string, bool> onScreen)
+    Notice Raise(HookEvent hookEvent, NoticeKind kind, string tool, string mark, DateTime now, string title, Func<string, bool> onScreen)
     {
         var key = PendingKey(hookEvent.Session, hookEvent.Agent);
         var at = notices.FindIndex(notice => notice.Key == key);
@@ -104,9 +122,14 @@ public sealed class NoticeState
         var same = old != null && old.Kind == kind && old.Tool == tool && old.Mark == mark;
         var order = old != null && (same || onScreen(key)) ? old.Order : ++lastOrder;
         var raised = Build(hookEvent, kind, key, tool, mark, same ? old.Arrival : now, title, order);
-        if (same) raised.Id = old.Id;
+        if (same)
+        {
+            raised.Id = old.Id;
+            raised.SnoozedUntil = old.SnoozedUntil;
+        }
         if (old != null) notices[at] = raised;
         else notices.Add(raised);
+        return raised;
     }
 
     Notice Build(HookEvent hookEvent, NoticeKind kind, string key, string tool, string mark, DateTime arrival, string title, long order)

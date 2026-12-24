@@ -27,5 +27,8 @@ What the Sinaleiro does not do, or does only partly, and why.
   and a terminal session may print it.
 - **Port 47822 is fixed.** If another program holds it, the Sinaleiro says so on its icon and tries
   again every minute.
-- **Cards live in memory.** If the program closes or crashes, the cards on screen are lost; the
-  sessions still wait in VS Code.
+- **Cards, reminders and the history live in memory.** If the program closes, crashes or updates, the
+  history starts empty; after a crash, the cards on screen and the reminders are lost too. The sessions
+  still wait in VS Code.
+- **Tall cards mean fewer cards.** With many lines or a large minimum height, a small screen may hold
+  two or three cards instead of four; the others count in "+N".

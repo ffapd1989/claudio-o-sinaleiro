@@ -288,4 +288,58 @@ static class NoticesTests
         Check.Equal(T0, notice.Arrival);
         Check.True(notice.FromVsCode, "from VS Code");
     }
+
+    [Case("a snoozed notice comes back when its time is up, as the newest")]
+    static void SnoozeComesBack()
+    {
+        var state = New();
+        On(state, 0, Event("PermissionRequest", "a", "Bash"));
+        var snoozed = Pending(state)[0];
+        state.Snooze(snoozed.Key, T0.AddMinutes(3));
+        On(state, 60, Event("PermissionRequest", "b", "Bash"));
+        Check.True(!state.Wake(T0.AddMinutes(2.9)), "not yet");
+        Check.True(snoozed.SnoozedUntil.HasValue, "still snoozed");
+        Check.True(state.Wake(T0.AddMinutes(3)), "due");
+        Check.Null(snoozed.SnoozedUntil);
+        Check.Equal("b,a", string.Join(",", Pending(state).Select(notice => notice.Session)));
+        Check.Equal(T0, snoozed.Arrival);
+        Check.True(!state.Wake(T0.AddMinutes(4)), "only once");
+    }
+
+    [Case("a session that moves on cancels its snoozed notice, pending or done")]
+    static void SnoozeCancelled()
+    {
+        var state = New();
+        On(state, 0, Event("PermissionRequest", "a", "Bash"));
+        On(state, 1, Event("Stop", "b"));
+        foreach (var notice in state.All) state.Snooze(notice.Key, T0.AddMinutes(3));
+        On(state, 2, Event("PostToolUse", "a", "Bash"));
+        On(state, 3, Event("UserPromptSubmit", "b"));
+        Check.Equal(0, state.All.Count);
+        Check.True(!state.Wake(T0.AddMinutes(5)), "nothing comes back");
+    }
+
+    [Case("the same request repeated stays snoozed, and a new one from the same agent shows at once")]
+    static void SnoozeAndNewRequest()
+    {
+        var state = New();
+        On(state, 0, Event("PreToolUse", "a", "AskUserQuestion"));
+        state.Snooze(Pending(state)[0].Key, T0.AddMinutes(3));
+        On(state, 1, Event("PermissionRequest", "a", "AskUserQuestion"));
+        Check.True(Pending(state)[0].SnoozedUntil.HasValue, "same question");
+        On(state, 2, Event("PermissionRequest", "a", "Bash"));
+        Check.Null(Pending(state)[0].SnoozedUntil);
+    }
+
+    [Case("apply returns the notice it raised, and nothing for an event that only clears")]
+    static void ReturnsRaised()
+    {
+        var state = New();
+        Check.Equal(NoticeKind.Permission, state.Apply(Event("PermissionRequest", "a", "Bash"), T0, "A", key => false).Kind);
+        Check.Equal(NoticeKind.Question, state.Apply(Event("PreToolUse", "a", "AskUserQuestion"), T0, "A", key => false).Kind);
+        Check.Equal(NoticeKind.Done, state.Apply(Event("Stop", "a"), T0, "A", key => false).Kind);
+        Check.Null(state.Apply(Event("PreToolUse", "a", "Bash"), T0, "A", key => false));
+        Check.Null(state.Apply(Event("UserPromptSubmit", "a"), T0, "A", key => false));
+        Check.Null(state.Apply(Event("Stop", "a", entrypoint: "sdk-cli"), T0, "A", key => false));
+    }
 }

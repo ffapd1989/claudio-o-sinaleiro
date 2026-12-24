@@ -32,7 +32,8 @@ This repository is public. In every change:
 
 ## Project rules
 
-- The card's look (colors, border, stripe, icons, sliding entrance, pulse) follows the prototype.
+- The card's default look (colors, border, stripe, icons, sliding entrance, pulse) follows the
+  prototype; the other looks are in the spec, "Appearance".
   The prototype's code is a reference for appearance, not the base of the program, and its sample
   texts are placeholders.
 - The rules for when a notice enters and leaves come from the Claude Usage Stream Deck plugin:

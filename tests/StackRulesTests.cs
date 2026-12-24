@@ -20,10 +20,15 @@ static class StackRulesTests
         return string.Join(",", notices.Select(notice => notice.Order));
     }
 
+    static Selection Select(IEnumerable<Notice> notices, Func<NoticeKind, bool> show = null, double height = 0, double room = 1000)
+    {
+        return StackRules.Select(notices, show ?? (kind => true), notice => height, room);
+    }
+
     [Case("up to four: newest pending, then done, in arrival order")]
     static void Selects()
     {
-        var selection = StackRules.Select(new[] { D(1), P(2), P(3), P(4), D(5), P(6) }, kind => true);
+        var selection = Select(new[] { D(1), P(2), P(3), P(4), D(5), P(6) });
         Check.Equal("2,3,4,6", Orders(selection.Visible));
         Check.Equal(2, selection.Hidden);
     }
@@ -31,13 +36,34 @@ static class StackRulesTests
     [Case("with few pending, the newest done ones fill in")]
     static void FillsIn()
     {
-        Check.Equal("1,2,4,5", Orders(StackRules.Select(new[] { P(1), P(2), D(3), D(4), D(5) }, kind => true).Visible));
+        Check.Equal("1,2,4,5", Orders(Select(new[] { P(1), P(2), D(3), D(4), D(5) }).Visible));
     }
 
     [Case("a kind turned off neither shows nor counts in +N")]
     static void TurnedOff()
     {
-        var selection = StackRules.Select(new[] { P(1), D(2), D(3), D(4), D(5), D(6) }, kind => kind != NoticeKind.Done);
+        var selection = Select(new[] { P(1), D(2), D(3), D(4), D(5), D(6) }, kind => kind != NoticeKind.Done);
+        Check.Equal("1", Orders(selection.Visible));
+        Check.Equal(0, selection.Hidden);
+    }
+
+    [Case("tall cards: only as many as the screen holds, the rest counts in +N, and one always shows")]
+    static void OnlyWhatFits()
+    {
+        var notices = new[] { P(1), P(2), D(3), P(4) };
+        var three = Select(notices, height: 300, room: 900);
+        Check.Equal("1,2,4", Orders(three.Visible));
+        Check.Equal(1, three.Hidden);
+        Check.Equal("2,4", Orders(Select(notices, height: 300, room: 899).Visible));
+        Check.Equal("4", Orders(Select(notices, height: 300, room: 100).Visible));
+    }
+
+    [Case("a snoozed notice neither shows nor counts in +N")]
+    static void SnoozedAway()
+    {
+        var snoozed = P(2);
+        snoozed.SnoozedUntil = T0;
+        var selection = Select(new[] { P(1), snoozed });
         Check.Equal("1", Orders(selection.Visible));
         Check.Equal(0, selection.Hidden);
     }

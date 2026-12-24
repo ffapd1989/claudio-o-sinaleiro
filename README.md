@@ -27,9 +27,16 @@ Windows 10 or 11. No administrator rights needed.
    `settings.json.bak` and touches nothing else. Reopen the Claude Code sessions that were already
    open.
 4. **Start with Windows** comes checked. From then on, the traffic light next to the clock opens the
-   settings and **Test cards**.
+   history of recent notices; right-click it for the settings and **Test cards**.
 
 When a new release is out, a notification says so; click it, then **Update now** in the About tab.
+
+## Make it yours
+
+- **Appearance** tab in the settings: dark or light theme, four highlights, glow on or off, icon size,
+  font, lines of text, width and minimum height. Sample cards on screen follow each change.
+- **Remind me again**: hover a card, click the clock and choose 3, 5, 10 or 15 minutes.
+- **History**: the last 50 notices, still clickable, kept only in memory.
 
 ## Install from source, with automatic updates
 

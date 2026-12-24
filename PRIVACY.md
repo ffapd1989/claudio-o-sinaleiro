@@ -17,10 +17,13 @@ downloaded only when you click Update now. Copies installed from source never ma
   the lines with the session title.
 - Claude Code's user settings (`settings.json`), to show whether its hook entries are there.
 
+The history panel shows the last 50 notices from memory. They are never written to disk and are gone
+when the program closes.
+
 ## What it writes
 
-- `%APPDATA%\claudio-o-sinaleiro\settings.json`: your choices of sound, expiry, kinds shown and
-  language.
+- `%APPDATA%\claudio-o-sinaleiro\settings.json`: your choices of sound, expiry, kinds shown,
+  appearance and language.
 - `%LOCALAPPDATA%\claudio-o-sinaleiro\sinaleiro.log`: start, stop, event names and session ids. Never
   the command, question, answer or title shown on a card.
 - Claude Code's `settings.json`, only when you click Reinstall hooks or Uninstall, and only its own

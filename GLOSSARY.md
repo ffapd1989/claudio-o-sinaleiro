@@ -54,6 +54,27 @@ _Avoid_: toast, popup, balloon
 The cards on screen at the same time, one above the other.
 _Avoid_: queue, list
 
+**Look** (pt: aparência):
+How every card is drawn: theme, highlight, glow, icon size, font, lines, width and minimum height.
+_Avoid_: skin, style
+
+**Highlight** (pt: destaque):
+How the card's body shows the kind's color: thin border, full color, blinking frame or tinted
+background.
+
+**Glow** (pt: brilho):
+The colored halo around the card. It goes with any highlight and can be turned off.
+_Avoid_: blur, shadow
+
+**Remind me again** (pt: lembrar de novo):
+Taking a card off the screen to bring it back some minutes later, unless the session moves on first.
+In code, `Snooze`.
+_Avoid_: postpone, mute
+
+**History** (pt: histórico):
+The last notices that arrived since the program started, whether or not they still hold.
+_Avoid_: log, archive, notification center
+
 **Windows quiet mode**:
 The state in which Windows tells programs the user is busy (full screen, presentation). The Sinaleiro holds its cards and sounds while it lasts.
 _Avoid_: do not disturb, which in the Sinaleiro would be a pause of its own, out of scope

@@ -2,7 +2,7 @@
 
 ## What it is
 
-Claudio, o Sinaleiro (the Sinaleiro, for short) is a Windows program that shows Claude Code notices as
+The Sinaleiro is a Windows program that shows Claude Code notices as
 cards in the bottom-right corner of the screen. Each card says the kind of notice, which session called and what it wants.
 Clicking the card takes the user to that session's tab in VS Code.
 
@@ -326,7 +326,7 @@ The settings window carries the program's icon and has three tabs.
 **Appearance**: theme, highlight, glow, icon, font, text size, lines, width and minimum height of the cards, also
 applied at once (see "Appearance" under "The card").
 
-**About**: the icon, the name, the version and build date, the offer of a new release when there is
+**About**: the icon, the name, the line that names the traffic light (Claudio), the version and build date, the offer of a new release when there is
 one (see "Updates of a standalone copy"), one sentence on what the program does,
 the repository link, "Made by Felipe Drummond · devensor.dev" and, below, the Porto Alegre skyline
 (the Guaíba bridge, the Gasômetro, the Santa Cruz building, the Cathedral and the Dores church)
@@ -430,7 +430,7 @@ for an installed copy.
 
 | Text | pt | en | es |
 | --- | --- | --- | --- |
-| Program name | Claudio, o Sinaleiro | Claudio, o Sinaleiro | Claudio, o Sinaleiro |
+| Program name | Sinaleiro | Sinaleiro | Sinaleiro |
 | Permission word | PERMISSÃO | PERMISSION | PERMISO |
 | Question word | PERGUNTA | QUESTION | PREGUNTA |
 | Done word | CONCLUÍDO | DONE | LISTO |
@@ -442,8 +442,8 @@ for an installed copy.
 | Menu | Histórico · Ajustes… · Testar cartões · Sair | History · Settings… · Test cards · Quit | Historial · Ajustes… · Probar tarjetas · Salir |
 | Clock's tooltip | Lembrar de novo em… | Remind me again in… | Recordar de nuevo en… |
 | Empty history | Nenhum aviso desde que o Sinaleiro abriu. | No notice since the Sinaleiro started. | Ningún aviso desde que se abrió el Sinaleiro. |
-| Tooltip, listening | Claudio, o Sinaleiro: ligado | Claudio, o Sinaleiro: on | Claudio, o Sinaleiro: encendido |
-| Tooltip, port taken | Claudio, o Sinaleiro: porta 47822 ocupada por outro programa | Claudio, o Sinaleiro: port 47822 is in use by another program | Claudio, o Sinaleiro: puerto 47822 en uso por otro programa |
+| Tooltip, listening | Sinaleiro: ligado | Sinaleiro: on | Sinaleiro: encendido |
+| Tooltip, port taken | Sinaleiro: porta 47822 ocupada por outro programa | Sinaleiro: port 47822 is in use by another program | Sinaleiro: puerto 47822 en uso por otro programa |
 | Settings rows | Permissão · Pergunta · Concluído | Permission · Question · Done | Permiso · Pregunta · Listo |
 | Settings columns | Mostrar · Som · Expira em | Show · Sound · Expires after | Mostrar · Sonido · Caduca tras |
 | Play button | Ouvir | Play | Escuchar |
@@ -474,6 +474,7 @@ for an installed copy.
 | Hooks written | Hooks gravados. Sessões já abertas podem precisar ser reabertas. | Hooks written. Sessions already open may need to be reopened. | Hooks guardados. Puede que haya que reabrir las sesiones ya abiertas. |
 | Hooks already right | Os hooks já estavam certos, e nada mudou. | The hooks were already right, and nothing changed. | Los hooks ya estaban bien, y no cambió nada. |
 | Hooks not written | Não deu para gravar o settings.json: {erro} | Could not write settings.json: {error} | No se pudo guardar settings.json: {error} |
+| Traffic light's name | O sinaleiro atende por Claudio. | The traffic light answers to Claudio. | El semáforo responde al nombre de Claudio. |
 | About sentence | Mostra, em cartões no canto da tela, quando uma sessão do Claude Code pede permissão, faz uma pergunta ou termina o que fazia. | Shows, as cards in the corner of the screen, when a Claude Code session asks for permission, asks a question or finishes what it was doing. | Muestra, en tarjetas en la esquina de la pantalla, cuando una sesión de Claude Code pide permiso, hace una pregunta o termina lo que estaba haciendo. |
 | Version | Versão {versão} | Version {version} | Versión {versión} |
 | Made by | Feito por Felipe Drummond | Made by Felipe Drummond | Hecho por Felipe Drummond |
@@ -485,7 +486,7 @@ for an installed copy.
 | Update ready | Pronto. A versão nova abre assim que nenhum cartão estiver esperando. | Done. The new version opens as soon as no card is waiting. | Listo. La nueva versión se abre en cuanto ninguna tarjeta esté esperando. |
 | Update failed | Não deu para atualizar: {erro} | Could not update: {error} | No se pudo actualizar: {error} |
 | Uninstall button | Desinstalar… | Uninstall… | Desinstalar… |
-| Uninstall confirmation | Desinstalar o Claudio, o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha. | Uninstall Claudio, o Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes. | ¿Desinstalar Claudio, o Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra. |
+| Uninstall confirmation | Desinstalar o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha. | Uninstall the Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes. | ¿Desinstalar el Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra. |
 
 ## To verify during construction
 

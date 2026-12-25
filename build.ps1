@@ -27,7 +27,7 @@ if (-not $Version) {
 }
 $versionSource = Join-Path $outputFolder 'Version.g.cs'
 $versionText = "$Version ($(Get-Date -Format 'yyyy-MM-dd'))".Replace('\', '\\').Replace('"', '\"')
-[IO.File]::WriteAllText($versionSource, "[assembly: System.Reflection.AssemblyInformationalVersion(`"$versionText`")][assembly: System.Reflection.AssemblyTitle(`"Claudio, o Sinaleiro`")][assembly: System.Reflection.AssemblyProduct(`"Claudio, o Sinaleiro`")]")
+[IO.File]::WriteAllText($versionSource, "[assembly: System.Reflection.AssemblyInformationalVersion(`"$versionText`")][assembly: System.Reflection.AssemblyTitle(`"Sinaleiro`")][assembly: System.Reflection.AssemblyProduct(`"Sinaleiro`")]")
 $icon = Join-Path $PSScriptRoot 'src\Sinaleiro.ico'
 $program = @('/target:winexe', "/out:$(Join-Path $outputFolder 'Sinaleiro.exe')", "/win32manifest:$(Join-Path $PSScriptRoot 'src\app.manifest')", "/win32icon:$icon", "/resource:$icon,Sinaleiro.ico")
 try { Invoke-Csc ($common + $program + $sources + $versionSource) } finally { Remove-Item $versionSource }

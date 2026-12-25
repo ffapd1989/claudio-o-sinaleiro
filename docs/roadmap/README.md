@@ -8,7 +8,6 @@ building. `docs/spec/notices.md` stays the source of truth for what the program 
 
 | # | Package | Size |
 | --- | --- | --- |
-| 01 | [The name becomes "Sinaleiro"](01-name.md) | small |
 | 02 | [Repository hygiene](02-repository-hygiene.md) | small |
 | 03 | [Settings window shell](03-settings-window-shell.md) | large |
 | 04 | [Claude Code plugin: measure, then decide](04-claude-code-plugin.md) | small |
@@ -54,7 +53,7 @@ every path, name and text in it is replaced by a placeholder.
 
 ## Decisions that hold for every package
 
-- The display name is "Sinaleiro". Package 01 applies it; the others write new text with it.
+- The display name is "Sinaleiro", and identifiers keep `claudio-o-sinaleiro` (ADR 0005).
 - Nothing a card shows goes to disk. The history stays in memory.
 - The click is validated on VS Code and on Windows Terminal. Other editors, other terminals and other
   agents are not planned, because the maintainer cannot test them.

@@ -1,4 +1,4 @@
-# Claudio, o Sinaleiro
+# Sinaleiro
 
 A Windows program that shows Claude Code notices as cards in the corner of the screen.
 
@@ -9,6 +9,7 @@ A Windows program that shows Claude Code notices as cards in the corner of the s
 | Why the program may write its hook entries | `docs/adr/0002-hook-entries-written-on-request.md` |
 | Why a standalone executable is released | `docs/adr/0003-standalone-executable-in-releases.md` |
 | Why a standalone copy updates only on a click | `docs/adr/0004-standalone-copy-updates-on-a-click.md` |
+| Why the name is "Sinaleiro" and the identifiers kept the old one | `docs/adr/0005-the-name-is-sinaleiro.md` |
 | Terms (notice, card, stack, expiry…) | `GLOSSARY.md` |
 | Throwaway prototype whose look was approved | `prototype/CardPrototype.cs` |
 | The cards as they look today | `docs/screenshot.png` |
@@ -25,7 +26,7 @@ This repository is public. In every change:
 - `README.md` in English as the base, with `README.pt-BR.md` and `README.es.md` beside it, each
   opening with the language selector line. `CONTRIBUTING`, `PRIVACY`, `SECURITY` and
   `CODE_OF_CONDUCT` come in English and Portuguese (`.pt-BR.md`).
-- The program's name is "Claudio, o Sinaleiro" (`Texts.Name`) in every language; the repository,
+- The program's name is "Sinaleiro" (`Texts.Name`) in every language; the repository,
   folders, scheduled tasks and other identifiers keep `claudio-o-sinaleiro`.
 - Nothing from the author's machines, network, accounts or routine in versioned files, examples
   included: no host names, personal paths, internal project names or organization names. What is

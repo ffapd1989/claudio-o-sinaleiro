@@ -1,4 +1,4 @@
-# Claudio, o Sinaleiro
+# Sinaleiro
 
 A Windows program that shows, as cards in the corner of the screen, when a Claude Code session needs
 the user or finished what it was doing.

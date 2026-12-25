@@ -1,6 +1,8 @@
 *Idioma: [English](README.md) · [Português](README.pt-BR.md) · **Español***
 
-# Claudio, o Sinaleiro
+# Sinaleiro
+
+**Avisos de Claude Code en tarjetas en la pantalla de Windows.**
 
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 ![Windows 10 y 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)

@@ -47,6 +47,7 @@ public sealed class Texts
     public string HooksWritten;
     public string HooksAlreadyRight;
     public string HooksFailed;
+    public string AnswersTo;
     public string AboutPhrase;
     public string Version;
     public string MadeBy;
@@ -79,7 +80,7 @@ public sealed class Texts
     public string LookNote;
     public string SampleLong;
 
-    public const string Name = "Claudio, o Sinaleiro";
+    public const string Name = "Sinaleiro";
     public const string Author = "Felipe Drummond";
     public const string AuthorSite = "devensor.dev";
     public const string Repository = "https://github.com/ffapd1989/claudio-o-sinaleiro";
@@ -99,8 +100,8 @@ public sealed class Texts
         MenuSettings = "Ajustes…",
         MenuTest = "Testar cartões",
         MenuQuit = "Sair",
-        TooltipListening = "Claudio, o Sinaleiro: ligado",
-        TooltipPortTaken = "Claudio, o Sinaleiro: porta 47822 ocupada por outro programa",
+        TooltipListening = "Sinaleiro: ligado",
+        TooltipPortTaken = "Sinaleiro: porta 47822 ocupada por outro programa",
         RowPermission = "Permissão",
         RowQuestion = "Pergunta",
         RowDone = "Concluído",
@@ -129,6 +130,7 @@ public sealed class Texts
         HooksWritten = "Hooks gravados. Sessões já abertas podem precisar ser reabertas.",
         HooksAlreadyRight = "Os hooks já estavam certos, e nada mudou.",
         HooksFailed = "Não deu para gravar o settings.json: {0}",
+        AnswersTo = "O sinaleiro atende por Claudio.",
         AboutPhrase = "Mostra, em cartões no canto da tela, quando uma sessão do Claude Code pede permissão, faz uma pergunta ou termina o que fazia.",
         Version = "Versão {0}",
         MadeBy = "Feito por {0}",
@@ -140,7 +142,7 @@ public sealed class Texts
         UpdateReady = "Pronto. A versão nova abre assim que nenhum cartão estiver esperando.",
         UpdateFailed = "Não deu para atualizar: {0}",
         Uninstall = "Desinstalar…",
-        UninstallConfirm = "Desinstalar o Claudio, o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha.",
+        UninstallConfirm = "Desinstalar o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha.",
         Snooze = "Lembrar de novo em…",
         MenuHistory = "Histórico",
         HistoryEmpty = "Nenhum aviso desde que o Sinaleiro abriu.",
@@ -176,8 +178,8 @@ public sealed class Texts
         MenuSettings = "Settings…",
         MenuTest = "Test cards",
         MenuQuit = "Quit",
-        TooltipListening = "Claudio, o Sinaleiro: on",
-        TooltipPortTaken = "Claudio, o Sinaleiro: port 47822 is in use by another program",
+        TooltipListening = "Sinaleiro: on",
+        TooltipPortTaken = "Sinaleiro: port 47822 is in use by another program",
         RowPermission = "Permission",
         RowQuestion = "Question",
         RowDone = "Done",
@@ -206,6 +208,7 @@ public sealed class Texts
         HooksWritten = "Hooks written. Sessions already open may need to be reopened.",
         HooksAlreadyRight = "The hooks were already right, and nothing changed.",
         HooksFailed = "Could not write settings.json: {0}",
+        AnswersTo = "The traffic light answers to Claudio.",
         AboutPhrase = "Shows, as cards in the corner of the screen, when a Claude Code session asks for permission, asks a question or finishes what it was doing.",
         Version = "Version {0}",
         MadeBy = "Made by {0}",
@@ -217,7 +220,7 @@ public sealed class Texts
         UpdateReady = "Done. The new version opens as soon as no card is waiting.",
         UpdateFailed = "Could not update: {0}",
         Uninstall = "Uninstall…",
-        UninstallConfirm = "Uninstall Claudio, o Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes.",
+        UninstallConfirm = "Uninstall the Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes.",
         Snooze = "Remind me again in…",
         MenuHistory = "History",
         HistoryEmpty = "No notice since the Sinaleiro started.",
@@ -253,8 +256,8 @@ public sealed class Texts
         MenuSettings = "Ajustes…",
         MenuTest = "Probar tarjetas",
         MenuQuit = "Salir",
-        TooltipListening = "Claudio, o Sinaleiro: encendido",
-        TooltipPortTaken = "Claudio, o Sinaleiro: puerto 47822 en uso por otro programa",
+        TooltipListening = "Sinaleiro: encendido",
+        TooltipPortTaken = "Sinaleiro: puerto 47822 en uso por otro programa",
         RowPermission = "Permiso",
         RowQuestion = "Pregunta",
         RowDone = "Listo",
@@ -283,6 +286,7 @@ public sealed class Texts
         HooksWritten = "Hooks guardados. Puede que haya que reabrir las sesiones ya abiertas.",
         HooksAlreadyRight = "Los hooks ya estaban bien, y no cambió nada.",
         HooksFailed = "No se pudo guardar settings.json: {0}",
+        AnswersTo = "El semáforo responde al nombre de Claudio.",
         AboutPhrase = "Muestra, en tarjetas en la esquina de la pantalla, cuando una sesión de Claude Code pide permiso, hace una pregunta o termina lo que estaba haciendo.",
         Version = "Versión {0}",
         MadeBy = "Hecho por {0}",
@@ -294,7 +298,7 @@ public sealed class Texts
         UpdateReady = "Listo. La nueva versión se abre en cuanto ninguna tarjeta esté esperando.",
         UpdateFailed = "No se pudo actualizar: {0}",
         Uninstall = "Desinstalar…",
-        UninstallConfirm = "¿Desinstalar Claudio, o Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra.",
+        UninstallConfirm = "¿Desinstalar el Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra.",
         Snooze = "Recordar de nuevo en…",
         MenuHistory = "Historial",
         HistoryEmpty = "Ningún aviso desde que se abrió el Sinaleiro.",

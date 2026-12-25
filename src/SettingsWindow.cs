@@ -328,6 +328,7 @@ public sealed class SettingsWindow : Window
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
         panel.Children.Add(image);
         panel.Children.Add(Centered(new TextBlock { Text = Texts.Name, FontSize = 20, FontWeight = FontWeights.SemiBold }));
+        panel.Children.Add(Centered(new TextBlock { Text = current.AnswersTo, Foreground = QuietInk, Margin = new Thickness(0, 2, 0, 0) }));
         panel.Children.Add(Centered(new TextBlock { Text = string.Format(current.Version, Versions.Build()), Foreground = QuietInk, Margin = new Thickness(0, 2, 0, 0) }));
         updateText = new TextBlock { FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxWidth = 420, Margin = new Thickness(0, 8, 0, 0) };
         updateButton = new Button { Content = current.UpdateNow, Padding = new Thickness(12, 3, 12, 3), Margin = new Thickness(0, 6, 0, 0) };

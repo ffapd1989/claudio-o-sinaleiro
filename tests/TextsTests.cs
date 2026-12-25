@@ -61,6 +61,6 @@ static class TextsTests
         Check.Equal("Batida", Texts.For(Locale.Pt).SoundNames[1]);
         Check.Equal("Ninguno", Texts.For(Locale.Es).SoundNames[0]);
         Check.Equal("Which option stays?", Texts.For(Locale.En).SampleQuestion);
-        Check.Equal("Claudio, o Sinaleiro: ligado", Texts.For(Locale.Pt).TooltipListening);
+        Check.Equal("Sinaleiro: ligado", Texts.For(Locale.Pt).TooltipListening);
     }
 }

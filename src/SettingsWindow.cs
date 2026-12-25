@@ -73,6 +73,7 @@ public sealed class SettingsWindow : Window
         FontFamily = TextFont;
         FontSize = 14;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+        UseLayoutRounding = true;
         using (var stream = TrayIcon.OpenIcon()) Icon = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         SettingsTheme.Apply(this);
         Build();
@@ -286,7 +287,6 @@ public sealed class SettingsWindow : Window
         var card = new Border { CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), Child = stack, SnapsToDevicePixels = true };
         card.SetResourceReference(Border.BackgroundProperty, SettingsTheme.Card);
         card.SetResourceReference(Border.BorderBrushProperty, SettingsTheme.CardBorder);
-        RenderOptions.SetClearTypeHint(card, ClearTypeHint.Enabled);
         return card;
     }
 

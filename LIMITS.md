@@ -3,9 +3,6 @@
 What the Sinaleiro does not do, or does only partly, and why.
 
 - **Windows only.** It is a WPF program on .NET Framework 4.8, which ships with Windows 10 and 11.
-- **On Windows 10, the settings window has a plain background** and the corners Windows 10 gives
-  every window. The translucent background and the rounded corners come from Windows 11. Not
-  confirmed on a Windows 10 machine.
 - **The downloaded executable is not signed.** SmartScreen asks for confirmation the first time, and
   some corporate antivirus or application control policies block unsigned programs. Installing from
   source avoids the warning, because the program is built on the machine.

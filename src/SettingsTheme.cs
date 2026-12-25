@@ -23,20 +23,11 @@ public static class SettingsTheme
     public const string Navigation = "Navigation";
 
     const int ImmersiveDarkMode = 20;
-    const int SystemBackdrop = 38;
-    const int MicaBackdrop = 2;
     const int LightShadeOfAccent = 1;
     const int DarkShadeOfAccent = 4;
     const string AccentKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent";
 
-    [StructLayout(LayoutKind.Sequential)]
-    struct FrameMargins
-    {
-        public int Left, Right, Top, Bottom;
-    }
-
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr handle, int attribute, ref int value, int size);
-    [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(IntPtr handle, ref FrameMargins margins);
 
     public const string Styles = @"
 <ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
@@ -165,7 +156,7 @@ public static class SettingsTheme
             <Popup x:Name='PART_Popup' AllowsTransparency='True' Focusable='False' Placement='Bottom' PopupAnimation='Fade' HorizontalOffset='-10' IsOpen='{TemplateBinding IsDropDownOpen}'>
               <Border Margin='10,3,10,12' MinWidth='{TemplateBinding ActualWidth}' MaxHeight='{TemplateBinding MaxDropDownHeight}' CornerRadius='7' Padding='0,3' Background='{DynamicResource Flyout}' BorderBrush='{DynamicResource FlyoutBorder}' BorderThickness='1' SnapsToDevicePixels='True'>
                 <Border.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='3' Direction='270' Opacity='0.28'/></Border.Effect>
-                <ScrollViewer><ItemsPresenter KeyboardNavigation.DirectionalNavigation='Contained'/></ScrollViewer>
+                <ScrollViewer RenderOptions.ClearTypeHint='Enabled'><ItemsPresenter KeyboardNavigation.DirectionalNavigation='Contained'/></ScrollViewer>
               </Border>
             </Popup>
           </Grid>
@@ -279,6 +270,7 @@ public static class SettingsTheme
     {
         window.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(Styles));
         window.SetResourceReference(Control.ForegroundProperty, Ink);
+        window.SetResourceReference(Control.BackgroundProperty, Page);
         Paint(window, Look.WindowsIsLight(), SystemParameters.HighContrast);
         UserPreferenceChangedEventHandler repaint = (sender, args) => window.Dispatcher.BeginInvoke(new Action(() => Paint(window, Look.WindowsIsLight(), SystemParameters.HighContrast)));
         SystemEvents.UserPreferenceChanged += repaint;
@@ -293,16 +285,6 @@ public static class SettingsTheme
         if (handle == IntPtr.Zero) return;
         var darkTitle = !light && !contrast ? 1 : 0;
         DwmSetWindowAttribute(handle, ImmersiveDarkMode, ref darkTitle, sizeof(int));
-        var backdrop = MicaBackdrop;
-        if (contrast || DwmSetWindowAttribute(handle, SystemBackdrop, ref backdrop, sizeof(int)) != 0)
-        {
-            window.SetResourceReference(Control.BackgroundProperty, Page);
-            return;
-        }
-        var wholeWindow = new FrameMargins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
-        DwmExtendFrameIntoClientArea(handle, ref wholeWindow);
-        HwndSource.FromHwnd(handle).CompositionTarget.BackgroundColor = Colors.Transparent;
-        window.Background = Brushes.Transparent;
     }
 
     public static Dictionary<string, Color> Palette(bool light)

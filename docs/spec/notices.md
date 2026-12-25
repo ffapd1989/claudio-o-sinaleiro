@@ -308,9 +308,9 @@ The notification area icon has a menu:
 The icon's tooltip says whether the Sinaleiro is listening or the port is taken.
 
 The settings window follows Windows: light or dark with Windows' app theme, the Windows accent color
-on its controls, a dark title bar in the dark theme and, on Windows 11, the translucent background
-Windows gives settings pages. It changes with Windows while open, and in a high contrast theme it
-uses that theme's colors. It carries the program's icon, can be resized down to a minimum size and
+on its controls and a dark title bar in the dark theme. Its background is opaque, so its text uses
+ClearType when Windows has it on, as the cards' does. It changes with Windows while open, and in a
+high contrast theme it uses that theme's colors. It carries the program's icon, can be resized down to a minimum size and
 scrolls when its content is taller than the window, which never opens taller than the screen's work
 area.
 

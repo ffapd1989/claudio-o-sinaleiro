@@ -83,7 +83,9 @@ This repository is public. In every change:
 - The settings window's look is in `src/SettingsTheme.cs`: the control styles as XAML text and one
   palette each for light, dark and high contrast. A color a style or the window asks for must exist
   in the three palettes, and a test checks it. New controls take their look from there, never from
-  colors set in `SettingsWindow`.
+  colors set in `SettingsWindow`. The window's background stays opaque: over Windows 11's translucent
+  backdrop (Mica), WPF draws text without ClearType outside the cards and with wrong colors inside
+  them.
 - To see the settings window as a new user does (hooks missing), start `out\Sinaleiro.exe` with
   `CLAUDE_CONFIG_DIR` pointing to an empty folder: the window opens by itself.
 - A release: `powershell -File release.ps1 vX.Y.Z` from a clean clone whose `main` is pushed. It

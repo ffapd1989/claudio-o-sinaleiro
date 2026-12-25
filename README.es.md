@@ -33,11 +33,11 @@ Windows 10 u 11. No hace falta ser administrador.
    historial de los últimos avisos; con el botón derecho se llega a los ajustes y a **Probar tarjetas**.
 
 Cuando sale una versión nueva, una notificación lo avisa; haga clic en ella y luego en **Actualizar
-ahora**, en la pestaña Acerca de.
+ahora**, en la sección Acerca de.
 
 ## A su manera
 
-- Pestaña **Apariencia** de los ajustes: tema oscuro o claro, cuatro resaltes, brillo encendido o
+- Sección **Apariencia** de los ajustes: tema oscuro o claro, cuatro resaltes, brillo encendido o
   apagado, tamaño del icono, fuente, tamaño de la letra, líneas de texto, ancho y altura mínima. Las tarjetas de ejemplo
   en pantalla siguen cada cambio.
 - **Recordar de nuevo**: pase el ratón por la tarjeta, haga clic en el reloj de la esquina de abajo y elija 3, 5, 10 o 15

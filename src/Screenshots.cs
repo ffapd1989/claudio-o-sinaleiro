@@ -13,7 +13,7 @@ using FileStream = System.IO.FileStream;
 
 public static class Screenshots
 {
-    public static readonly string[] Files = { "cards.png", "history.png", "settings.png", "appearance.png", "about.png" };
+    public static readonly string[] Files = { "cards.png", "history.png", "notices.png", "appearance.png", "connection.png", "general.png", "about.png" };
 
     const double Scale = 1.5;
     const double Margin = 28;
@@ -52,10 +52,14 @@ public static class Screenshots
         history.Close();
 
         var window = new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-screenshot-settings.json"), () => texts, () => { }, shown => { }, () => null, PlaceholderExe, null, () => { });
-        for (var tab = 0; tab < 3; tab++)
+        SettingsTheme.Paint(window, light, false);
+        for (var section = 0; section < SettingsWindow.SectionCount; section++)
         {
-            window.ShowTab(tab);
-            Draw(Framed(Detached(window), SystemColors.WindowBrush, 0), System.IO.Path.Combine(folder, Files[2 + tab]));
+            window.ShowSection(section);
+            var frame = Framed(Detached(window), (Brush)window.Resources[SettingsTheme.Page], 0);
+            frame.Resources = window.Resources;
+            frame.Width = window.Width;
+            Draw(frame, System.IO.Path.Combine(folder, Files[2 + section]));
         }
         window.Close();
     }
@@ -85,11 +89,12 @@ public static class Screenshots
         window.Content = null;
         TextElement.SetFontFamily(content, window.FontFamily);
         TextElement.SetFontSize(content, window.FontSize);
+        TextElement.SetForeground(content, window.Foreground);
         TextOptions.SetTextFormattingMode(content, TextOptions.GetTextFormattingMode(window));
         return content;
     }
 
-    static FrameworkElement Framed(FrameworkElement content, Brush background, double margin)
+    static Border Framed(FrameworkElement content, Brush background, double margin)
     {
         return new Border { Background = background, Padding = new Thickness(margin), Child = content };
     }

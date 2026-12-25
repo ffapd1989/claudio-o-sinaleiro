@@ -159,7 +159,7 @@ static class Program
             updater.Found += () => tray.Announce(string.Format(texts().UpdateBalloon, updater.Available), () =>
             {
                 openSettings();
-                settingsWindow.ShowTab(SettingsWindow.AboutTab);
+                settingsWindow.ShowSection(SettingsWindow.AboutSection);
             });
             updater.Installed += () =>
             {

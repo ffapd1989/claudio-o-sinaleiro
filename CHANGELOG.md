@@ -8,8 +8,11 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ### Changed
 
+- **Settings window:** a new look that follows Windows, light or dark, with the Windows accent color.
+  Its sections (Notifications, Appearance, Connection, General, About) are in a list on the left,
+  the window can be resized and scrolls on a small screen, and Uninstall moved to the end of General.
 - The program is called **Sinaleiro** in its windows, tray tooltip and notifications. Claudio stays as
-  the traffic light's name, in one line of the About tab. Folders, the autostart entry and the
+  the traffic light's name, in one line of About. Folders, the autostart entry and the
   repository address keep their names, so nothing needs to be reinstalled.
 
 ## [1.2.1] - 2026-12-24

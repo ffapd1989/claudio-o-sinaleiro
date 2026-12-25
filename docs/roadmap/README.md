@@ -8,7 +8,6 @@ building. `docs/spec/notices.md` stays the source of truth for what the program 
 
 | # | Package | Size |
 | --- | --- | --- |
-| 03 | [Settings window shell](03-settings-window-shell.md) | large |
 | 04 | [Claude Code plugin: measure, then decide](04-claude-code-plugin.md) | small |
 | 05 | [First run and connection](05-first-run-and-connection.md) | medium |
 | 06 | [Settings options](06-settings-options.md) | medium |

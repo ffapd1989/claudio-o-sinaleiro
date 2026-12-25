@@ -53,7 +53,7 @@ public sealed class Look
         return Theme == Theme.Light || (Theme == Theme.Automatic && windowsIsLight);
     }
 
-    static bool WindowsIsLight()
+    public static bool WindowsIsLight()
     {
         return !0.Equals(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1));
     }

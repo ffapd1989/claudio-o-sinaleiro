@@ -66,7 +66,7 @@ This repository is public. In every change:
   fake sessions. A `claude -p` session is dropped as headless, unless it inherits the VS Code
   entrypoint (see the spec).
 - A visible change is checked with a screenshot, on a display scaled above 100%.
-- `out\Sinaleiro.exe --screenshot <folder>` draws the cards, the history and each settings tab into
+- `out\Sinaleiro.exe --screenshot <folder>` draws the cards, the history and each settings section into
   image files at 150%, from placeholder samples, without the running program or the port
   (`src/Screenshots.cs`); `--language pt|en|es` and `--theme dark|light` choose the variant. A new
   screen is added there. `powershell -File build.ps1 -Pictures` runs it and replaces
@@ -80,6 +80,10 @@ This repository is public. In every change:
   minutes, after its tests pass there. While developing, quit the installed copy from its tray icon
   before running `out\Sinaleiro.exe`: both use port 47822. A copy outside the installation hands over
   to the installed one after a minute with no card waiting.
+- The settings window's look is in `src/SettingsTheme.cs`: the control styles as XAML text and one
+  palette each for light, dark and high contrast. A color a style or the window asks for must exist
+  in the three palettes, and a test checks it. New controls take their look from there, never from
+  colors set in `SettingsWindow`.
 - To see the settings window as a new user does (hooks missing), start `out\Sinaleiro.exe` with
   `CLAUDE_CONFIG_DIR` pointing to an empty folder: the window opens by itself.
 - A release: `powershell -File release.ps1 vX.Y.Z` from a clean clone whose `main` is pushed. It

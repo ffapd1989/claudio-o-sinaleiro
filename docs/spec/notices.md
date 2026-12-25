@@ -164,7 +164,7 @@ Permission and question cards pulse the glow while on screen. Done cards do not 
 
 ### Appearance
 
-The **Appearance** tab of the settings changes every card at once. While the tab is open, one sample
+The **Appearance** section of the settings changes every card at once. While it is open, one sample
 card of each kind stays in the stack, without sound or expiry, and follows each change. Real notices
 of the same urgency go before the samples.
 
@@ -181,7 +181,7 @@ of the same urgency go before the samples.
 | Minimum height | the text's, or 90 to 300 px; a card grows past it when the text needs | the text's |
 
 The card is opaque, and its text uses ClearType when Windows has it on. Sizes are in Windows' scaled
-pixels. The settings window itself keeps the Windows look.
+pixels.
 
 ## The stack
 
@@ -307,30 +307,42 @@ The notification area icon has a menu:
 
 The icon's tooltip says whether the Sinaleiro is listening or the port is taken.
 
-The settings window carries the program's icon and has three tabs.
+The settings window follows Windows: light or dark with Windows' app theme, the Windows accent color
+on its controls, a dark title bar in the dark theme and, on Windows 11, the translucent background
+Windows gives settings pages. It changes with Windows while open, and in a high contrast theme it
+uses that theme's colors. It carries the program's icon, can be resized down to a minimum size and
+scrolls when its content is taller than the window, which never opens taller than the screen's work
+area.
 
-**Settings**, where each change applies at once:
+A list on the left leads to five sections; each change applies at once.
+
+**Notifications**:
 
 - one row per kind: show (yes or no), sound (list and a play button) and expiry (list);
 - **Volume** of the sounds (see "Sound"). When the slider rests, the first kind's sound plays at the
-  new volume: the permission's or, if it is None, the question's, then the done's;
+  new volume: the permission's or, if it is None, the question's, then the done's.
+
+**Appearance**: theme, highlight, glow, icon, font, text size, lines, width and minimum height of the
+cards (see "Appearance" under "The card").
+
+**Connection**, under the heading Claude Code hooks: how many of the 12 events of the table above
+have the Sinaleiro's entry in Claude Code's user settings, the path of that file, how long ago the
+last event arrived (or that none arrived since the program started), and the **Reinstall hooks**
+button (see "Hook entries"). The status refreshes every 2 seconds while the window is open.
+
+**General**:
+
 - **Language**: Automatic (Windows), Português, English or Español (see "Language");
 - **Start with Windows**, only on a standalone copy (see "Installation and updates"). Checked, the
   program starts at sign-in from where it is. Unchecking it takes the program out of the sign-in;
-- **Claude Code hooks**: how many of the 12 events of the table above have the Sinaleiro's entry in
-  Claude Code's user settings, the path of that file, how long ago the last event arrived (or that
-  none arrived since the program started), and the **Reinstall hooks** button (see "Hook entries").
-  The status refreshes every 2 seconds while the window is open;
-- **Uninstall…** (see "Uninstall").
+- at the end and apart from the rest, **Uninstall…** (see "Uninstall").
 
-**Appearance**: theme, highlight, glow, icon, font, text size, lines, width and minimum height of the cards, also
-applied at once (see "Appearance" under "The card").
-
-**About**: the icon, the name, the line that names the traffic light (Claudio), the version and build date, the offer of a new release when there is
-one (see "Updates of a standalone copy"), one sentence on what the program does,
-the repository link, "Made by Felipe Drummond · devensor.dev" and, below, the Porto Alegre skyline
-(the Guaíba bridge, the Gasômetro, the Santa Cruz building, the Cathedral and the Dores church)
-drawn in `#006699` lines, with no shading, and "made in Porto Alegre" under it.
+**About**: the icon, the name, the line that names the traffic light (Claudio), the version and build
+date, the offer of a new release when there is one (see "Updates of a standalone copy"), one sentence
+on what the program does, the repository link, "Made by Felipe Drummond · devensor.dev" and, below,
+the Porto Alegre skyline (the Guaíba bridge, the Gasômetro, the Santa Cruz building, the Cathedral
+and the Dores church) drawn in lines, with no shading, `#006699` in the light theme and `#4AA3C7` in
+the dark one, and "made in Porto Alegre" under it.
 
 When the program starts and the hook entries are missing, or the file cannot be read, the settings
 window opens by itself.
@@ -392,7 +404,7 @@ with Windows: the installation already starts it at sign-in.
 
 A standalone copy whose version is a release (`vX.Y.Z`) asks GitHub for the latest release at start
 and every 6 hours. When the latest is newer, a Windows notification says "Version X of the Sinaleiro
-is available"; clicking it opens the About tab, which shows "New version: X" and **Update now**.
+is available"; clicking it opens the About section, which shows "New version: X" and **Update now**.
 Nothing is downloaded before that click. Then the program:
 
 1. downloads the release's `Sinaleiro.exe` beside its own file and checks that its version is the
@@ -455,7 +467,7 @@ commit for an installed copy.
 | Update failed notice | A versão nova do Sinaleiro não passou nos testes; a anterior continua. | The new version of the Sinaleiro failed its tests; the previous one keeps running. | La nueva versión del Sinaleiro no pasó las pruebas; sigue la anterior. |
 | Test card question | Qual opção fica? | Which option stays? | ¿Qué opción queda? |
 | Test card answer | Tudo pronto: os cartões funcionam. | All set: the cards work. | Todo listo: las tarjetas funcionan. |
-| Tabs | Configurações · Aparência · Sobre | Settings · Appearance · About | Configuración · Apariencia · Acerca de |
+| Sections | Notificações · Aparência · Conexão · Geral · Sobre | Notifications · Appearance · Connection · General · About | Notificaciones · Apariencia · Conexión · General · Acerca de |
 | Appearance rows | Tema · Destaque · Brilho em volta do cartão · Ícone · Fonte · Tamanho da letra · Linhas de texto · Largura · Altura mínima | Theme · Highlight · Glow around the card · Icon · Font · Text size · Lines of text · Width · Minimum height | Tema · Resalte · Brillo alrededor de la tarjeta · Icono · Fuente · Tamaño de la letra · Líneas de texto · Ancho · Altura mínima |
 | Themes | Automático (Windows) · Escuro · Claro | Automatic (Windows) · Dark · Light | Automático (Windows) · Oscuro · Claro |
 | Highlights | Borda fina · Cor cheia · Moldura que pisca · Fundo tingido | Thin border · Full color · Blinking frame · Tinted background | Borde fino · Color pleno · Marco parpadeante · Fondo teñido |

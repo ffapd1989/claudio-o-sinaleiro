@@ -19,7 +19,7 @@ keep the name the project started with.
 ## Consequences
 
 - `Texts.Name` is "Sinaleiro" in the three languages.
-- Claudio stays as the traffic light's name, in one line of the About tab.
+- Claudio stays as the traffic light's name, in one line of About.
 - The identifiers still read `claudio-o-sinaleiro` or `Claudio-O-Sinaleiro`. A user sees the old name
   in the repository address, in the folder names and in the `Run` value that `PRIVACY.md` lists.
 - The one-line description that goes with the name is "Claude Code notices as cards on your Windows

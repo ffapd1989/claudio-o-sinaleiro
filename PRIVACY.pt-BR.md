@@ -38,5 +38,5 @@ somem quando o programa fecha.
 
 O Desinstalar apaga tudo isso, menos a cópia `.bak` das configurações do Claude Code.
 
-Clicar num cartão abre um link `vscode://` na sua própria máquina. Os links da aba Sobre só abrem no
+Clicar num cartão abre um link `vscode://` na sua própria máquina. Os links da seção Sobre só abrem no
 navegador quando você clica neles.

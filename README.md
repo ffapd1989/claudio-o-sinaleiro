@@ -32,11 +32,11 @@ Windows 10 or 11. No administrator rights needed.
 4. **Start with Windows** comes checked. From then on, the traffic light next to the clock opens the
    history of recent notices; right-click it for the settings and **Test cards**.
 
-When a new release is out, a notification says so; click it, then **Update now** in the About tab.
+When a new release is out, a notification says so; click it, then **Update now** in the About section.
 
 ## Make it yours
 
-- **Appearance** tab in the settings: dark or light theme, four highlights, glow on or off, icon size,
+- **Appearance** section of the settings: dark or light theme, four highlights, glow on or off, icon size,
   font, text size, lines of text, width and minimum height. Sample cards on screen follow each change.
 - **Remind me again**: hover a card, click the clock in its bottom corner and choose 3, 5, 10 or 15 minutes.
 - **History**: the last 50 notices, still clickable, kept only in memory.

@@ -36,5 +36,5 @@ when the program closes.
 
 Uninstall removes all of the above, except the `.bak` copy of Claude Code's settings.
 
-Clicking a card opens a `vscode://` link on your own machine. The links in the About tab open in your
+Clicking a card opens a `vscode://` link on your own machine. The links in the About section open in your
 browser only when you click them.

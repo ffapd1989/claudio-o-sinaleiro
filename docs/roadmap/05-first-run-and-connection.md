@@ -46,7 +46,7 @@ anyone can tell at a glance whether the Sinaleiro is connected to Claude Code.
 ## Constraints
 
 - ADR 0002 holds: Claude Code's settings are written only on the user's click.
-- The Connection section lives in the window package 03 builds.
+- The states and their actions live in the settings window's Connection section.
 - If package 04 ended with a plugin, the connection follows its ADR.
 - No button restores `settings.json.bak`: every write replaces that file, so after a second write it
   no longer holds the user's original.

@@ -32,12 +32,12 @@ Windows 10 ou 11. Não precisa de administrador.
 4. **Iniciar com o Windows** já vem marcado. Daí em diante, o semáforo perto do relógio abre o
    histórico dos últimos avisos. O botão direito leva aos ajustes e ao **Testar cartões**.
 
-Quando sai uma versão nova, uma notificação avisa; clique nela e depois em **Atualizar agora**, na aba
+Quando sai uma versão nova, uma notificação avisa; clique nela e depois em **Atualizar agora**, na seção
 Sobre.
 
 ## Do seu jeito
 
-- Aba **Aparência** dos ajustes: tema escuro ou claro, quatro destaques, brilho ligado ou desligado,
+- Seção **Aparência** dos ajustes: tema escuro ou claro, quatro destaques, brilho ligado ou desligado,
   tamanho do ícone, fonte, tamanho da letra, linhas de texto, largura e altura mínima. Cartões de exemplo na tela
   acompanham cada mudança.
 - **Lembrar de novo**: passe o mouse no cartão, clique no relógio do canto de baixo e escolha 3, 5, 10 ou 15 minutos.

@@ -33,8 +33,10 @@ public sealed class Texts
     public string SampleAnswer;
     public string[] SoundNames;
     public string Volume;
-    public string TabSettings;
-    public string TabAbout;
+    public string SectionNotices;
+    public string SectionConnection;
+    public string SectionGeneral;
+    public string SectionAbout;
     public string Language;
     public string LanguageAutomatic;
     public string StartWithWindows;
@@ -63,7 +65,7 @@ public sealed class Texts
     public string Snooze;
     public string MenuHistory;
     public string HistoryEmpty;
-    public string TabLook;
+    public string SectionLook;
     public string Theme;
     public string[] ThemeNames;
     public string Highlight;
@@ -116,8 +118,10 @@ public sealed class Texts
         SampleAnswer = "Tudo pronto: os cartões funcionam.",
         SoundNames = new[] { "Nenhum", "Batida", "Sino", "Ping", "Alarme", "Bolha" },
         Volume = "Volume",
-        TabSettings = "Configurações",
-        TabAbout = "Sobre",
+        SectionNotices = "Notificações",
+        SectionConnection = "Conexão",
+        SectionGeneral = "Geral",
+        SectionAbout = "Sobre",
         Language = "Idioma",
         LanguageAutomatic = "Automático (Windows)",
         StartWithWindows = "Iniciar com o Windows",
@@ -146,7 +150,7 @@ public sealed class Texts
         Snooze = "Lembrar de novo em…",
         MenuHistory = "Histórico",
         HistoryEmpty = "Nenhum aviso desde que o Sinaleiro abriu.",
-        TabLook = "Aparência",
+        SectionLook = "Aparência",
         Theme = "Tema",
         ThemeNames = new[] { "Automático (Windows)", "Escuro", "Claro" },
         Highlight = "Destaque",
@@ -194,8 +198,10 @@ public sealed class Texts
         SampleAnswer = "All set: the cards work.",
         SoundNames = new[] { "None", "Knock", "Chime", "Ping", "Alarm", "Bubble" },
         Volume = "Volume",
-        TabSettings = "Settings",
-        TabAbout = "About",
+        SectionNotices = "Notifications",
+        SectionConnection = "Connection",
+        SectionGeneral = "General",
+        SectionAbout = "About",
         Language = "Language",
         LanguageAutomatic = "Automatic (Windows)",
         StartWithWindows = "Start with Windows",
@@ -224,7 +230,7 @@ public sealed class Texts
         Snooze = "Remind me again in…",
         MenuHistory = "History",
         HistoryEmpty = "No notice since the Sinaleiro started.",
-        TabLook = "Appearance",
+        SectionLook = "Appearance",
         Theme = "Theme",
         ThemeNames = new[] { "Automatic (Windows)", "Dark", "Light" },
         Highlight = "Highlight",
@@ -272,8 +278,10 @@ public sealed class Texts
         SampleAnswer = "Todo listo: las tarjetas funcionan.",
         SoundNames = new[] { "Ninguno", "Golpe", "Campana", "Ping", "Alarma", "Burbuja" },
         Volume = "Volumen",
-        TabSettings = "Configuración",
-        TabAbout = "Acerca de",
+        SectionNotices = "Notificaciones",
+        SectionConnection = "Conexión",
+        SectionGeneral = "General",
+        SectionAbout = "Acerca de",
         Language = "Idioma",
         LanguageAutomatic = "Automático (Windows)",
         StartWithWindows = "Iniciar con Windows",
@@ -302,7 +310,7 @@ public sealed class Texts
         Snooze = "Recordar de nuevo en…",
         MenuHistory = "Historial",
         HistoryEmpty = "Ningún aviso desde que se abrió el Sinaleiro.",
-        TabLook = "Apariencia",
+        SectionLook = "Apariencia",
         Theme = "Tema",
         ThemeNames = new[] { "Automático (Windows)", "Oscuro", "Claro" },
         Highlight = "Resalte",

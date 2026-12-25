@@ -53,7 +53,7 @@ $source = New-AppFolder
 git -C $source init -q 2>$null
 Set-Content (Join-Path $source 'build.ps1') "Write-Error 'compile error'`nthrow 'build failed'"
 Set-Content (Join-Path $source 'update.ps1') ''
-git -C $source add . 2>$null
+git -C $source -c core.autocrlf=false add . 2>$null
 git -C $source -c user.email=test@example.com -c user.name=test commit -q -m failing 2>$null
 $commit = (git -C $source rev-parse HEAD).Trim()
 $appFolder = New-AppFolder

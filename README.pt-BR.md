@@ -24,7 +24,10 @@ Windows 10 ou 11. Não precisa de administrador.
 1. Baixe o `Sinaleiro.exe` da [versão mais recente](https://github.com/ffapd1989/claudio-o-sinaleiro/releases/latest)
    e guarde-o onde ele vai ficar, como uma pasta em Documentos.
 2. Abra-o. O arquivo não é assinado, então o SmartScreen do Windows pergunta antes: clique em
-   **Mais informações** e depois em **Executar assim mesmo**.
+   **Mais informações** e depois em **Executar assim mesmo**. As versões depois da v1.3.0 são
+   construídas pelo GitHub a partir deste código: para conferir um download, rode
+   `gh attestation verify Sinaleiro.exe -R ffapd1989/claudio-o-sinaleiro`
+   ou compare-o com o `SHA256SUMS.txt` da versão.
 3. A janela de configurações abre. Clique em **Reinstalar hooks**: o Sinaleiro põe as entradas dele
    nas configurações de usuário do Claude Code (`%USERPROFILE%\.claude\settings.json`), guarda o
    arquivo anterior como `settings.json.bak` e não mexe em mais nada. Reabra as sessões do Claude Code

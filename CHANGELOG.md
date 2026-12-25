@@ -6,6 +6,11 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Releases are built by GitHub from the published source and carry a checksum file and a build
+  attestation. The READMEs say how to check a download.
+
 ## [1.3.0] - 2026-12-25
 
 ### Changed

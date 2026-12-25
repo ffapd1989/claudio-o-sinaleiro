@@ -10,6 +10,7 @@ A Windows program that shows Claude Code notices as cards in the corner of the s
 | Why a standalone executable is released | `docs/adr/0003-standalone-executable-in-releases.md` |
 | Why a standalone copy updates only on a click | `docs/adr/0004-standalone-copy-updates-on-a-click.md` |
 | Why the name is "Sinaleiro" and the identifiers kept the old one | `docs/adr/0005-the-name-is-sinaleiro.md` |
+| Why GitHub builds the releases | `docs/adr/0006-github-builds-the-releases.md` |
 | Terms (notice, card, stack, expiry…) | `GLOSSARY.md` |
 | Throwaway prototype whose look was approved | `prototype/CardPrototype.cs` |
 | The cards as they look today | `docs/screenshot.png` |
@@ -80,6 +81,9 @@ This repository is public. In every change:
   minutes, after its tests pass there. While developing, quit the installed copy from its tray icon
   before running `out\Sinaleiro.exe`: both use port 47822. A copy outside the installation hands over
   to the installed one after a minute with no card waiting.
+- A change to what is on screen is worked on a branch. Its screenshots go to the maintainer, and it
+  reaches `main` after a yes, because a push to `main` shows up on the maintainer's screen within
+  minutes.
 - The settings window's look is in `src/SettingsTheme.cs`: the control styles as XAML text and one
   palette each for light, dark and high contrast. A color a style or the window asks for must exist
   in the three palettes, and a test checks it. New controls take their look from there, never from
@@ -88,9 +92,12 @@ This repository is public. In every change:
   them.
 - To see the settings window as a new user does (hooks missing), start `out\Sinaleiro.exe` with
   `CLAUDE_CONFIG_DIR` pointing to an empty folder: the window opens by itself.
-- A release: `powershell -File release.ps1 vX.Y.Z` from a clean clone whose `main` is pushed. It
-  builds, tests and creates the GitHub release with `Sinaleiro.exe`. Only the maintainer runs it.
-  It refuses a version with no section in `CHANGELOG.md`, and that section becomes the release
-  notes: a change the user notices adds its line under Unreleased in the same commit.
+- A release: `powershell -File release.ps1 vX.Y.Z` from a clean clone whose `main` is pushed and
+  green on GitHub. It only pushes the tag; `.github/workflows/release.yml` builds, tests, attests
+  and publishes `Sinaleiro.exe` (ADR 0006). Only the maintainer asks for a release. It refuses a
+  version with no section in `CHANGELOG.md`, and that section becomes the release notes: a change
+  the user notices adds its line under Unreleased in the same commit. Running the workflow by hand
+  from the Actions page is a trial: it builds and tests but publishes nothing. If a release run
+  fails, delete the tag before trying again.
 - GitHub runs `build.ps1 -Test` on every push to `main` and every pull request
   (`.github/workflows/test.yml`).

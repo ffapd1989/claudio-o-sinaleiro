@@ -433,11 +433,13 @@ builds) never ask GitHub.
 
 The clone an installed copy was built from stays.
 
-**Releases.** `release.ps1 vX.Y.Z`, run from a clean clone whose `main` matches GitHub's, builds the
-program with that version, runs the tests and, only if they pass, creates the release `vX.Y.Z` on
-GitHub with `Sinaleiro.exe` attached and that version's section of `CHANGELOG.md` as its notes. A
-version without a section is not released. The version shown in About is the release tag, or the
-commit for an installed copy.
+**Releases.** `release.ps1 vX.Y.Z`, run from a clean clone whose `main` matches GitHub's and whose
+tests passed there, pushes the tag `vX.Y.Z`. GitHub then builds the program with that version on a
+hosted Windows machine, runs the tests and, only if they pass, creates the release with
+`Sinaleiro.exe`, a `SHA256SUMS.txt` with its checksum, a build attestation saying which commit and
+workflow produced the file, and that version's section of `CHANGELOG.md` as its notes. A version
+without a section is not released. The version shown in About is the release tag, or the commit for
+an installed copy.
 
 ## Texts
 

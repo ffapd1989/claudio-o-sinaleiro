@@ -24,7 +24,9 @@ Windows 10 or 11. No administrator rights needed.
 1. Download `Sinaleiro.exe` from the [latest release](https://github.com/ffapd1989/claudio-o-sinaleiro/releases/latest)
    and save it where it will stay, such as a folder in Documents.
 2. Run it. The file is not signed, so Windows SmartScreen asks first: click **More info**, then
-   **Run anyway**.
+   **Run anyway**. Releases after v1.3.0 are built by GitHub from this source: to check a download,
+   run `gh attestation verify Sinaleiro.exe -R ffapd1989/claudio-o-sinaleiro`
+   or compare it with the release's `SHA256SUMS.txt`.
 3. The settings window opens. Click **Reinstall hooks**: the Sinaleiro adds its entries to Claude
    Code's user settings (`%USERPROFILE%\.claude\settings.json`), keeps the previous file as
    `settings.json.bak` and touches nothing else. Reopen the Claude Code sessions that were already

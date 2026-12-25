@@ -53,8 +53,7 @@ measured.
 
 ## Trust and distribution
 
-- Building and releasing in GitHub Actions is the gate for the rest of this front. It reopens
-  ADR 0003.
+- GitHub already builds the releases, with a checksum file and a build attestation (ADR 0006).
 - Signing, for an individual in Brazil:
 
   | Option | Cost | Notes |
@@ -64,8 +63,7 @@ measured.
   | Azure Artifact Signing | not available | individuals only in the USA and Canada: <https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart> |
   | OV or EV from a certificate authority | $150 a year and up | EV no longer skips the SmartScreen warning: <https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation> |
 
-- Build provenance (`gh attestation verify`), a checksums file and immutable releases need the build
-  in GitHub Actions.
+- Immutable releases are a repository setting still to turn on.
 - winget accepts a bare executable as a `portable` package, unsigned. Its upgrade copies over the file
   and fails while the program runs, and an executable that replaced itself counts as modified. The
   in-app updater must turn itself off in a copy winget or Scoop installed:

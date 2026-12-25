@@ -17,7 +17,7 @@ are listed.
 
 - **READMEs**, in the three languages: a short animation at the top; installation in one step; a
   table comparing the Sinaleiro with the Windows notification and the terminal bell; a table of where
-  a click leads (VS Code, Windows Terminal).
+  a click leads (VS Code; a terminal session's card only goes away until package 09).
 - **The animation**: cards arriving, a reminder and the sessions panel are assembled from frames the
   screenshot start draws, with no desktop in them. The click that leads to the session can only be
   shown on a real desktop.

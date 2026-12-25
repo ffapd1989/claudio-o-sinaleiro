@@ -43,6 +43,6 @@ for Windows that focus anything focus only VS Code windows.
 - The spec's "The click" says what was measured, in the "Measured:" style it already uses, and its
   "Out of scope", "History" and "Hook entries" sections agree with it.
 - Tests for the matching logic.
-- A terminal session's card in the history leads to the session.
+- A terminal session's card in the history, and its row in the sessions panel, lead to the session.
 - `LIMITS.md` and `PRIVACY.md` say what the program now reads and what still does not work.
 - The maintainer clicked a card of a session in their own Windows Terminal, with two windows open.

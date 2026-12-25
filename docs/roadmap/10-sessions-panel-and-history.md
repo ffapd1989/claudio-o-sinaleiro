@@ -36,7 +36,8 @@ history can be searched.
 
 - Everything stays in memory.
 - `SessionStart` is a new hook entry: the count of events changes (roadmap README, "Decisions").
-- The click leads as package 09 left it.
+- A row leads to its session as a card does (spec, "The click"). A terminal session's row leads
+  nowhere until package 09.
 
 ## Ask the maintainer
 

@@ -13,6 +13,7 @@ A Windows program that shows Claude Code notices as cards in the corner of the s
 | Throwaway prototype whose look was approved | `prototype/CardPrototype.cs` |
 | The cards as they look today | `docs/screenshot.png` |
 | What does not work, and why | `LIMITS.md` |
+| What is planned, as work packages | `docs/roadmap/README.md` |
 
 ## Public project
 

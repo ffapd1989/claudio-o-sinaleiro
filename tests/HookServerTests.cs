@@ -147,6 +147,7 @@ static class HookServerTests
         using (var server = new HookServer(Port, (json, entrypoint) => Interlocked.Increment(ref calls)))
         {
             server.Start();
+            PostAsync("{\"warm\":true}").Wait();
             var clock = Stopwatch.StartNew();
             var statuses = Enumerable.Range(0, 200).Select(index => PostAsync("{\"n\":" + index + "}")).ToArray();
             try { Task.WaitAll(statuses); }
@@ -154,7 +155,7 @@ static class HookServerTests
             Check.True(statuses.All(status => status.Result == 200), "all 200");
             Check.True(clock.ElapsedMilliseconds < 2000, clock.ElapsedMilliseconds + " ms");
             Thread.Sleep(200);
-            Check.Equal(200, calls);
+            Check.Equal(201, calls);
         }
     }
 

@@ -28,6 +28,8 @@ static class Program
         }
         var smoke = Argument(args, "--smoke");
         if (smoke != null) return Smoke(smoke, texts);
+        var screenshots = Argument(args, "--screenshot");
+        if (screenshots != null) return Screenshot(screenshots, Argument(args, "--language"), Argument(args, "--theme"));
         var predecessor = Argument(args, "--succeeds");
         int predecessorId;
         if (predecessor != null && int.TryParse(predecessor, out predecessorId)) WaitForExit(predecessorId);
@@ -196,6 +198,18 @@ static class Program
         new HistoryWindow(samples, texts, settings.Look, () => 0, notice => { }).Close();
         new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => null, OwnPath, null, () => { }).Close();
         File.WriteAllText(resultPath, "ok");
+        app.Shutdown();
+        return 0;
+    }
+
+    static int Screenshot(string folder, string language, string theme)
+    {
+        Locale locale;
+        if (!Enum.TryParse(language, true, out locale) || !Enum.IsDefined(typeof(Locale), locale)) locale = Locale.En;
+        Theme chosenTheme;
+        if (!Enum.TryParse(theme, true, out chosenTheme) || !Enum.IsDefined(typeof(Theme), chosenTheme)) chosenTheme = Theme.Dark;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        Screenshots.Save(folder, locale, chosenTheme);
         app.Shutdown();
         return 0;
     }

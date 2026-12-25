@@ -27,5 +27,6 @@ tests. To see cards without Claude Code, run `out\Sinaleiro.exe` and then
 - Every interface text exists in Portuguese, English and Spanish, in `src/Texts.cs` and in the spec's
   "Texts" table. None goes inline in the logic.
 - A change with logic comes with a test; a fixed bug starts with a test that reproduces it.
+- A change the user notices adds a line under Unreleased in [CHANGELOG.md](CHANGELOG.md).
 - The code carries no comments: names, tests, commit messages and the docs explain it.
 - Code, commit messages and documentation are in English.

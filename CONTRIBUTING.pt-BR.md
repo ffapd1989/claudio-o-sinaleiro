@@ -27,5 +27,6 @@ instalador. Para ver cartões sem o Claude Code, rode o `out\Sinaleiro.exe` e de
 - Todo texto da interface existe em português, inglês e espanhol, no `src/Texts.cs` e na tabela
   "Texts" da spec. Nenhum vai solto na lógica.
 - Mudança com lógica vem com teste; bug corrigido começa por um teste que o reproduz.
+- Mudança que o usuário percebe acrescenta uma linha em Unreleased no [CHANGELOG.md](CHANGELOG.md).
 - O código não tem comentários: nomes, testes, mensagens de commit e os documentos o explicam.
 - Código, mensagens de commit e documentação ficam em inglês.

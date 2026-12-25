@@ -25,7 +25,7 @@ settings.
 - **Export and import** the settings as one file.
 - **Updates**, on a standalone copy: Check now, and the notes of the release offered, taken from the
   release the updater already asks GitHub about.
-- **About**: Report a problem (opens the bug form of package 02 with the version and the Windows
+- **About**: Report a problem (opens the bug form (`.github/ISSUE_TEMPLATE/bug.yml`, fields `version` and `windows`) with the version and the Windows
   version filled in through the address, sending nothing by itself), What's new (the changelog),
   license and privacy.
 

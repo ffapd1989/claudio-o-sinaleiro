@@ -66,6 +66,16 @@ This repository is public. In every change:
   fake sessions. A `claude -p` session is dropped as headless, unless it inherits the VS Code
   entrypoint (see the spec).
 - A visible change is checked with a screenshot, on a display scaled above 100%.
+- `out\Sinaleiro.exe --screenshot <folder>` draws the cards, the history and each settings tab into
+  image files at 150%, from placeholder samples, without the running program or the port
+  (`src/Screenshots.cs`); `--language pt|en|es` and `--theme dark|light` choose the variant. A new
+  screen is added there. `powershell -File build.ps1 -Pictures` runs it and replaces
+  `docs\screenshot.png`, the picture in the READMEs.
+- To see what Claude Code really sends, `powershell -File capture.ps1` takes the port while the
+  Sinaleiro is closed and saves each event's body to a folder outside the repository. To capture
+  without closing the program, give it another `-Port` and run `claude -p` with a `--settings`
+  file whose hook entries point to that port. A body becomes a fixture in `tests/events` only after
+  every path, name and text in it is replaced by a placeholder.
 - On a machine where `install.ps1` ran, every push to `main` reaches the installed program within 10
   minutes, after its tests pass there. While developing, quit the installed copy from its tray icon
   before running `out\Sinaleiro.exe`: both use port 47822. A copy outside the installation hands over
@@ -74,3 +84,7 @@ This repository is public. In every change:
   `CLAUDE_CONFIG_DIR` pointing to an empty folder: the window opens by itself.
 - A release: `powershell -File release.ps1 vX.Y.Z` from a clean clone whose `main` is pushed. It
   builds, tests and creates the GitHub release with `Sinaleiro.exe`. Only the maintainer runs it.
+  It refuses a version with no section in `CHANGELOG.md`, and that section becomes the release
+  notes: a change the user notices adds its line under Unreleased in the same commit.
+- GitHub runs `build.ps1 -Test` on every push to `main` and every pull request
+  (`.github/workflows/test.yml`).

@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 [![Latest release](https://img.shields.io/github/v/release/ffapd1989/claudio-o-sinaleiro)](https://github.com/ffapd1989/claudio-o-sinaleiro/releases/latest)
+[![Tests](https://github.com/ffapd1989/claudio-o-sinaleiro/actions/workflows/test.yml/badge.svg)](https://github.com/ffapd1989/claudio-o-sinaleiro/actions/workflows/test.yml)
 
 A Windows program that shows, as cards in the corner of the screen, when a Claude Code session asks
 for permission, asks a question or finishes its turn. Each card says which session called and what it
@@ -62,6 +63,7 @@ clone stays.
 
 - What the program does, in detail: [docs/spec/notices.md](docs/spec/notices.md)
 - What does not work, and why: [LIMITS.md](LIMITS.md)
+- What changed in each version: [CHANGELOG.md](CHANGELOG.md) · What is planned: [docs/roadmap](docs/roadmap/README.md)
 - What it reads and writes on your machine: [PRIVACY.md](PRIVACY.md)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Security: [SECURITY.md](SECURITY.md) ·
   Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)

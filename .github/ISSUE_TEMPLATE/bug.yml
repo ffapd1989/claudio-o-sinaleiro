@@ -1,0 +1,65 @@
+name: Bug report
+description: Something the Sinaleiro does wrong, or does not do.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Thank you for reporting. Nothing a card shows needs to be here: leave out commands, paths and
+        session titles you would not post in public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sinaleiro version
+      description: In the settings window, About tab.
+      placeholder: v1.2.1 (2026-12-24)
+    validations:
+      required: true
+  - type: dropdown
+    id: copy
+    attributes:
+      label: How you got it
+      options:
+        - Downloaded Sinaleiro.exe
+        - Installed from a clone (install.ps1)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Settings > System > About, or run winver.
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: claude
+    attributes:
+      label: Claude Code version
+      description: Run claude --version, or see the extension's version in VS Code.
+      placeholder: 2.1.355
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where the session runs
+      options:
+        - VS Code
+        - A terminal
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >
+        The last lines of %LOCALAPPDATA%\claudio-o-sinaleiro\sinaleiro.log, if the problem leaves a
+        trace there. The log holds event names and session ids, never what a card shows.
+      render: text

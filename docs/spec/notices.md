@@ -423,8 +423,9 @@ The clone an installed copy was built from stays.
 
 **Releases.** `release.ps1 vX.Y.Z`, run from a clean clone whose `main` matches GitHub's, builds the
 program with that version, runs the tests and, only if they pass, creates the release `vX.Y.Z` on
-GitHub with `Sinaleiro.exe` attached. The version shown in About is the release tag, or the commit
-for an installed copy.
+GitHub with `Sinaleiro.exe` attached and that version's section of `CHANGELOG.md` as its notes. A
+version without a section is not released. The version shown in About is the release tag, or the
+commit for an installed copy.
 
 ## Texts
 

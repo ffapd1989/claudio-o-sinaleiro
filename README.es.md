@@ -7,6 +7,7 @@
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 ![Windows 10 y 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 [![Última versión](https://img.shields.io/github/v/release/ffapd1989/claudio-o-sinaleiro)](https://github.com/ffapd1989/claudio-o-sinaleiro/releases/latest)
+[![Pruebas](https://github.com/ffapd1989/claudio-o-sinaleiro/actions/workflows/test.yml/badge.svg)](https://github.com/ffapd1989/claudio-o-sinaleiro/actions/workflows/test.yml)
 
 Programa de Windows que avisa, con tarjetas en la esquina de la pantalla, cuando una sesión de Claude
 Code pide permiso, hace una pregunta o termina su turno. Cada tarjeta dice qué sesión llamó y qué
@@ -65,6 +66,7 @@ tareas programadas; el clon se queda.
 
 - Qué hace el programa, en detalle (en inglés): [docs/spec/notices.md](docs/spec/notices.md)
 - Qué no funciona, y por qué (en inglés): [LIMITS.md](LIMITS.md)
+- Qué cambió en cada versión (en inglés): [CHANGELOG.md](CHANGELOG.md) · Qué está planeado (en inglés): [docs/roadmap](docs/roadmap/README.md)
 - Qué lee y escribe en su equipo (en inglés): [PRIVACY.md](PRIVACY.md)
 - Contribuir: [CONTRIBUTING.md](CONTRIBUTING.md) · Seguridad: [SECURITY.md](SECURITY.md) ·
   Conducta: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)

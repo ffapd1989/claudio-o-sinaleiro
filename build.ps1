@@ -1,4 +1,4 @@
-param([string]$Output = 'out', [switch]$Test, [string]$Version)
+param([string]$Output = 'out', [switch]$Test, [switch]$Pictures, [string]$Version)
 $ErrorActionPreference = 'Stop'
 
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
@@ -45,7 +45,22 @@ if ($Test) {
         Start-Process -FilePath $program -ArgumentList '--smoke', "`"$smoke`"" -Wait
         if (-not (Test-Path $smoke) -or (Get-Content $smoke -Raw).Trim() -ne 'ok') { throw "Sinaleiro.exe --smoke failed: the windows could not be built" }
         Write-Host 'ok     the program builds its windows (smoke start)'
+        $drawn = Join-Path $outputFolder 'pictures-test'
+        Remove-Item $drawn -Recurse -ErrorAction SilentlyContinue
+        Start-Process -FilePath $program -ArgumentList '--screenshot', "`"$drawn`"" -Wait
+        $missing = @('cards.png', 'history.png', 'settings.png', 'appearance.png', 'about.png') | Where-Object { -not (Test-Path (Join-Path $drawn $_)) -or (Get-Item (Join-Path $drawn $_)).Length -eq 0 }
+        if ($missing) { throw "Sinaleiro.exe --screenshot did not draw: $($missing -join ', ')" }
+        Write-Host 'ok     the program draws its pictures (screenshot start)'
     }
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'tests\Install.Tests.ps1')
     if ($LASTEXITCODE -ne 0) { throw "installer tests failed" }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'tests\Release.Tests.ps1')
+    if ($LASTEXITCODE -ne 0) { throw "release tests failed" }
+}
+
+if ($Pictures) {
+    $drawn = Join-Path $outputFolder 'pictures'
+    Start-Process -FilePath (Join-Path $outputFolder 'Sinaleiro.exe') -ArgumentList '--screenshot', "`"$drawn`"", '--language', 'en', '--theme', 'dark' -Wait
+    Copy-Item (Join-Path $drawn 'cards.png') (Join-Path $PSScriptRoot 'docs\screenshot.png') -Force
+    Write-Host "Pictures drawn in $drawn; docs\screenshot.png replaced."
 }

@@ -1,0 +1,24 @@
+name: Feature request
+description: Something the Sinaleiro could do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        What is planned is in the
+        [roadmap](https://github.com/ffapd1989/claudio-o-sinaleiro/blob/main/docs/roadmap/README.md),
+        and what does not work, and why, is in
+        [LIMITS.md](https://github.com/ffapd1989/claudio-o-sinaleiro/blob/main/LIMITS.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: The situation
+      description: What you were doing when you missed this.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like to happen
+    validations:
+      required: true

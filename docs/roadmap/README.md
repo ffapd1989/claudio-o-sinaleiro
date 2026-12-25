@@ -8,7 +8,6 @@ building. `docs/spec/notices.md` stays the source of truth for what the program 
 
 | # | Package | Size |
 | --- | --- | --- |
-| 02 | [Repository hygiene](02-repository-hygiene.md) | small |
 | 03 | [Settings window shell](03-settings-window-shell.md) | large |
 | 04 | [Claude Code plugin: measure, then decide](04-claude-code-plugin.md) | small |
 | 05 | [First run and connection](05-first-run-and-connection.md) | medium |
@@ -38,15 +37,15 @@ gathered about it.
 4. Change the spec, the Texts table and `GLOSSARY.md` in the same commit that changes the behavior.
    Change `PRIVACY.md` when what the program reads, writes or sends changes.
 5. Check every visible change with screenshots on a display scaled above 100%, in each language
-   whose text changed. The screenshot start of package 02 draws them without the running program;
-   each package adds its new screens to it.
+   whose text changed. `Sinaleiro.exe --screenshot` draws them without the running program
+   (`AGENTS.md`, "Build and verify"); each package adds its new screens to it.
 6. When the package is done, delete its file and its row here.
 
 ## Measuring with real sessions
 
 Several briefs ask for real Claude Code events. The program logs only an event's name and session,
-so the body is captured with the listener script of package 02, with the Sinaleiro closed. A
-`claude -p` run sends the same events and is enough for the shape of most of them. What needs a
+so the body is captured with `capture.ps1` (`AGENTS.md`, "Build and verify"). A `claude -p` run
+sends the same events and is enough for the shape of most of them. What needs a
 person (a permission in VS Code, a plan to approve, a session in Windows Terminal) is asked of the
 maintainer, with the exact steps. A captured body becomes a fixture in `tests/events` only after
 every path, name and text in it is replaced by a placeholder.

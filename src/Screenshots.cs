@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using Directory = System.IO.Directory;
+using FileMode = System.IO.FileMode;
+using FileStream = System.IO.FileStream;
+
+public static class Screenshots
+{
+    public static readonly string[] Files = { "cards.png", "history.png", "settings.png", "appearance.png", "about.png" };
+
+    const double Scale = 1.5;
+    const double Margin = 28;
+    const double CardSpacing = 10;
+    const string PlaceholderProfile = @"C:\Users\you\.claude";
+    const string PlaceholderExe = @"C:\Tools\Sinaleiro.exe";
+    static readonly Color DarkDesktop = Color.FromRgb(0x23, 0x27, 0x2F);
+    static readonly Color LightDesktop = Color.FromRgb(0xDD, 0xE1, 0xE8);
+
+    public static void Save(string folder, Locale locale, Theme theme)
+    {
+        Directory.CreateDirectory(folder);
+        Environment.SetEnvironmentVariable("CLAUDE_CONFIG_DIR", PlaceholderProfile);
+        var texts = Texts.For(locale);
+        var settings = UserSettings.Defaults();
+        settings.Language = locale;
+        settings.Look.Theme = theme;
+        var look = settings.Look;
+        var light = look.IsLight();
+        var desktop = new SolidColorBrush(light ? LightDesktop : DarkDesktop);
+        var notices = SampleNotices(texts);
+
+        var stack = new StackPanel { Width = look.Width };
+        foreach (var notice in notices)
+        {
+            var card = new CardView(notice, texts, look, light, true) { Margin = new Thickness(0, stack.Children.Count == 0 ? 0 : CardSpacing, 0, 0) };
+            var glow = card.Effect as DropShadowEffect;
+            if (glow != null) glow.BeginAnimation(DropShadowEffect.OpacityProperty, null);
+            stack.Children.Add(card);
+        }
+        Draw(Framed(stack, desktop, Margin), System.IO.Path.Combine(folder, Files[0]));
+
+        var newestFirst = notices.AsEnumerable().Reverse().ToList();
+        var history = new HistoryWindow(newestFirst, texts, look, () => 0, notice => { });
+        Draw(Framed(Detached(history), desktop, Margin), System.IO.Path.Combine(folder, Files[1]));
+        history.Close();
+
+        var window = new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-screenshot-settings.json"), () => texts, () => { }, shown => { }, () => null, PlaceholderExe, null, () => { });
+        for (var tab = 0; tab < 3; tab++)
+        {
+            window.ShowTab(tab);
+            Draw(Framed(Detached(window), SystemColors.WindowBrush, 0), System.IO.Path.Combine(folder, Files[2 + tab]));
+        }
+        window.Close();
+    }
+
+    static IList<Notice> SampleNotices(Texts texts)
+    {
+        var state = new NoticeState(() => texts);
+        var samples = new[]
+        {
+            Sample("PermissionRequest", "demo", "Bash", new Dictionary<string, object> { { "command", "npm test -- --watch=false" }, { "description", "Run the unit tests once" } }, null, "Fix the flaky checkout test"),
+            Sample("PreToolUse", "site", "AskUserQuestion", new Dictionary<string, object> { { "questions", new object[] { new Dictionary<string, object> { { "question", "Keep the old header?" }, { "options", new object[] { new Dictionary<string, object> { { "label", "Yes" } }, new Dictionary<string, object> { { "label", "No" } } } } } } } }, null, "Redesign the landing page"),
+            Sample("Stop", "api", null, null, "Added pagination to `/orders` and updated the docs.", "Paginate the orders endpoint"),
+            Sample("PermissionRequest", "tools", "mcp__chrome-devtools__click", new Dictionary<string, object> { { "uid", "1" } }, null, "Check the sign-in form"),
+        };
+        var now = DateTime.Now;
+        return samples.Select(sample => state.Apply(sample.Item1, now, sample.Item2, key => false)).ToList();
+    }
+
+    static Tuple<HookEvent, string> Sample(string name, string project, string tool, object input, string lastMessage, string title)
+    {
+        return Tuple.Create(new HookEvent { Name = name, Session = "screenshot-" + project, Cwd = @"C:\work\" + project, Tool = tool, Input = input, LastMessage = lastMessage, Entrypoint = "claude-vscode" }, title);
+    }
+
+    static FrameworkElement Detached(Window window)
+    {
+        var content = (FrameworkElement)window.Content;
+        window.Content = null;
+        TextElement.SetFontFamily(content, window.FontFamily);
+        TextElement.SetFontSize(content, window.FontSize);
+        TextOptions.SetTextFormattingMode(content, TextOptions.GetTextFormattingMode(window));
+        return content;
+    }
+
+    static FrameworkElement Framed(FrameworkElement content, Brush background, double margin)
+    {
+        return new Border { Background = background, Padding = new Thickness(margin), Child = content };
+    }
+
+    static void Draw(FrameworkElement element, string path)
+    {
+        element.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        element.Arrange(new Rect(element.DesiredSize));
+        element.UpdateLayout();
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth * Scale), (int)Math.Ceiling(element.ActualHeight * Scale), 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
+        bitmap.Render(element);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using (var stream = new FileStream(path, FileMode.Create)) encoder.Save(stream);
+    }
+}

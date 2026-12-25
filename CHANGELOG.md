@@ -1,0 +1,75 @@
+# Changelog
+
+What changed in each release of the Sinaleiro, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+
+- The program is called **Sinaleiro** in its windows, tray tooltip and notifications. Claudio stays as
+  the traffic light's name, in one line of the About tab. Folders, the autostart entry and the
+  repository address keep their names, so nothing needs to be reinstalled.
+
+## [1.2.1] - 2026-12-24
+
+### Fixed
+
+- **Volume:** the slider now follows the ear, so low values are really quiet. In 1.2.0, 10% was still
+  loud.
+
+### Changed
+
+- The volume starts at 75%, about as loud as before. If you saved your settings in 1.2.0, your number
+  stays and sounds softer: raise the slider if you miss the old loudness.
+
+## [1.2.0] - 2026-12-24
+
+### Added
+
+- **Volume:** a slider in the Settings tab sets how loud the sounds are, from 0% (silent) to 100%. It
+  plays a sound at the new volume when you let it rest.
+
+## [1.1.0] - 2026-12-24
+
+### Added
+
+- **Appearance tab:** dark, light or automatic theme; four highlights; glow on or off; icon size; ten
+  fonts; text size; lines of text; width and minimum height. Sample cards on screen follow each
+  change.
+- **Remind me again:** hover a card, click the clock in its bottom corner and choose 3, 5, 10 or 15
+  minutes. If the session moves on first, the reminder is cancelled.
+- **History:** a left click on the traffic light next to the clock shows the last 50 notices, and the
+  ones from VS Code still open their session. It is kept only in memory.
+- **Updates on a click,** and **Uninstall…** in the settings.
+
+### Changed
+
+- The left click on the tray icon opens the history. The settings are in its right-click menu.
+- Card text uses ClearType when Windows has it on.
+- With tall cards, the stack shows only as many as the screen holds.
+
+### Fixed
+
+- Clicking a card opens the right VS Code window even after the session changes folder.
+
+## [1.0.0] - 2026-12-20
+
+### Added
+
+- Cards in the corner of the screen when a Claude Code session asks for permission, asks a question
+  or finishes its turn, each saying which session called and what it wants.
+- A click on a card leads to the session's tab in VS Code.
+- A sound, an expiry and an on/off switch per kind of notice.
+- Portuguese, English and Spanish.
+- A standalone `Sinaleiro.exe`, and an installation from a clone that keeps itself up to date.
+
+This version has no updater: to leave it, download a newer `Sinaleiro.exe` once and replace the file
+by hand.
+
+[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/releases/tag/v1.0.0

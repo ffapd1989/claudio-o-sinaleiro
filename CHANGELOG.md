@@ -6,6 +6,11 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Window mode has a title bar of its own, in the panel's colors and flush with the rest of the
+  window, in place of the Windows one.
+
 ## [1.6.0] - 2026-12-26
 
 ### Added

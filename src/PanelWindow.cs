@@ -34,6 +34,22 @@ public sealed class PanelWindow : Window
     const int NoZOrder = 0x0004;
     const int NoActivate = 0x0010;
     const string SearchSymbol = "\uE721";
+    const string MinimizeSymbol = "\uE921";
+    const string MaximizeSymbol = "\uE922";
+    const string RestoreSymbol = "\uE923";
+    const string CloseSymbol = "\uE8BB";
+    const double TitleBarHeight = 32;
+    const double BeyondTheScreenWhenMaximized = 8;
+    const int CornerPreference = 33;
+    const int RoundCorners = 2;
+    const string TitleBarButton =
+        "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'>" +
+        "<Setter Property='Width' Value='46'/><Setter Property='Background' Value='Transparent'/><Setter Property='Foreground' Value='{0}'/>" +
+        "<Setter Property='FontFamily' Value='Segoe Fluent Icons, Segoe MDL2 Assets'/><Setter Property='FontSize' Value='10'/><Setter Property='IsTabStop' Value='False'/>" +
+        "<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'><Border Background='{{TemplateBinding Background}}'>" +
+        "<ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border></ControlTemplate></Setter.Value></Setter>" +
+        "<Style.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter Property='Background' Value='{1}'/><Setter Property='Foreground' Value='{2}'/></Trigger></Style.Triggers></Style>";
+    static readonly Color CloseHover = Color.FromRgb(0xC4, 0x2B, 0x1C);
     const string ThinScrollBar =
         "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ScrollBar'>" +
         "<Setter Property='Width' Value='6'/><Setter Property='MinWidth' Value='6'/><Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'>" +
@@ -55,6 +71,7 @@ public sealed class PanelWindow : Window
     [DllImport("user32.dll")] static extern IntPtr MonitorFromRect(ref ScreenRect place, int fallback);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr handle);
     [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr handle);
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr handle, int attribute, ref int value, int size);
 
     readonly Func<DateTime, IList<SessionRow>> sessions;
     readonly Func<DateTime, TimeSpan> waited;
@@ -138,6 +155,12 @@ public sealed class PanelWindow : Window
                 WindowStartupLocation = WindowStartupLocation.CenterScreen;
             }
             using (var stream = TrayIcon.OpenIcon()) Icon = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = TitleBarHeight, GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(0), ResizeBorderThickness = new Thickness(ResizeEdge), UseAeroCaptionButtons = false });
+            SourceInitialized += (sender, args) =>
+            {
+                var round = RoundCorners;
+                DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, CornerPreference, ref round, sizeof(int));
+            };
             SourceInitialized += (sender, args) => Restore();
             LocationChanged += (sender, args) => Remember();
             SizeChanged += (sender, args) => Remember();
@@ -192,10 +215,19 @@ public sealed class PanelWindow : Window
             BorderThickness = new Thickness(pinned == null ? 1 : 0),
             Background = colors.Back,
             BorderBrush = colors.Edge,
-            Padding = new Thickness(Inset, Inset, Inset - ScrollBarRoom, Inset - 4),
+            Padding = new Thickness(Inset, pinned == null ? Inset : 4, Inset - ScrollBarRoom, Inset - 4),
             Child = layers,
         };
-        Content = frame;
+        if (pinned == null) Content = frame;
+        else
+        {
+            var whole = new DockPanel();
+            var titleBar = TitleBar(whole);
+            DockPanel.SetDock(titleBar, Dock.Top);
+            whole.Children.Add(titleBar);
+            whole.Children.Add(frame);
+            Content = whole;
+        }
         MouseLeftButtonDown += (sender, args) =>
         {
             if (pinned != null || (args.OriginalSource != bar && args.OriginalSource != frame)) return;
@@ -269,6 +301,43 @@ public sealed class PanelWindow : Window
         MaxHeight = area.Height * ShareOfTheScreen;
         Left = area.Right - Gutter - widthBesideCards() - ActualWidth;
         Top = area.Bottom - Gutter - ActualHeight;
+    }
+
+    FrameworkElement TitleBar(FrameworkElement whole)
+    {
+        var strip = new DockPanel { Height = TitleBarHeight };
+        Func<string, string, bool, Action, Button> button = (symbol, name, closes, clicked) =>
+        {
+            var hover = closes ? CloseHover : ((SolidColorBrush)colors.Edge).Color;
+            var style = string.Format(TitleBarButton, ((SolidColorBrush)colors.Ink).Color, hover, closes ? Colors.White : ((SolidColorBrush)colors.Ink).Color);
+            var made = new Button { Content = symbol, ToolTip = name, Style = (Style)XamlReader.Parse(style) };
+            AutomationProperties.SetName(made, name);
+            WindowChrome.SetIsHitTestVisibleInChrome(made, true);
+            made.Click += (sender, args) => clicked();
+            DockPanel.SetDock(made, Dock.Right);
+            strip.Children.Add(made);
+            return made;
+        };
+        button(CloseSymbol, texts.WindowClose, true, () => SystemCommands.CloseWindow(this));
+        var size = button(MaximizeSymbol, texts.WindowMaximize, false, () =>
+        {
+            if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
+            else SystemCommands.MaximizeWindow(this);
+        });
+        button(MinimizeSymbol, texts.WindowMinimize, false, () => SystemCommands.MinimizeWindow(this));
+        StateChanged += (sender, args) =>
+        {
+            var maximized = WindowState == WindowState.Maximized;
+            size.Content = maximized ? RestoreSymbol : MaximizeSymbol;
+            size.ToolTip = maximized ? texts.WindowRestore : texts.WindowMaximize;
+            AutomationProperties.SetName(size, (string)size.ToolTip);
+            whole.Margin = new Thickness(maximized ? BeyondTheScreenWhenMaximized : 0);
+        };
+        var picture = new Image { Source = SettingsWindow.LargestIcon(), Width = 16, Height = 16, Margin = new Thickness(Inset, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
+        strip.Children.Add(picture);
+        strip.Children.Add(new TextBlock { Text = Texts.Name, FontSize = 12.5, Foreground = colors.Quiet, VerticalAlignment = VerticalAlignment.Center });
+        return strip;
     }
 
     void Paint()

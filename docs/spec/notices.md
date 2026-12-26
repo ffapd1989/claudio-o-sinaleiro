@@ -326,9 +326,15 @@ handing its report back fires `UserPromptSubmit`; and `SessionStart` does not ar
 
 The panel has two forms. As it opens from the icon it is passing: it closes at a click anywhere
 else. In window mode it is a regular Windows window that stays open, for keeping the sessions in
-sight all day: it has a title bar, shows on the taskbar and in Alt+Tab, can be resized, minimized
-and maximized, and fits Windows' Snap and tools such as FancyZones like any other window. It lays
-the sessions out as **Sessions panel** says, with the same tabs.
+sight all day: it shows on the taskbar and in Alt+Tab, can be resized, minimized and maximized, and
+fits Windows' Snap and tools such as FancyZones like any other window. It lays the sessions out as
+**Sessions panel** says, with the same tabs.
+
+Its title bar is the Sinaleiro's own, in the panel's colors and flush with the rest of the window:
+the icon and the name on the left, and Minimize, Maximize or Restore, and Close on the right. It
+behaves as Windows' does: dragging it moves the window, a double click maximizes it, and a right
+click opens the window's menu. Hovering Maximize does not show Windows 11's snap layouts (see
+`LIMITS.md`).
 
 Three things turn window mode on and off, and they are always in step: the button on the panel's
 bar (**Open in window mode**, and **Leave window mode** once in it), **Window mode** in the General
@@ -735,6 +741,7 @@ an installed copy.
 | Panel layouts | Por projeto · Por estado · Lista · Sessões e histórico juntos | By project · By state · List · Sessions and history together | Por proyecto · Por estado · Lista · Sesiones e historial juntos |
 | Window mode row | Modo janela: as sessões numa janela comum, no lugar dos cartões | Window mode: the sessions in a regular window, in place of the cards | Modo ventana: las sesiones en una ventana común, en lugar de las tarjetas |
 | Window mode, the panel's button | Abrir em modo janela · Sair do modo janela | Open in window mode · Leave window mode | Abrir en modo ventana · Salir del modo ventana |
+| Window mode, title bar buttons | Minimizar · Maximizar · Restaurar · Fechar | Minimize · Maximize · Restore · Close | Minimizar · Maximizar · Restaurar · Cerrar |
 | Window mode, above the others | Sempre no topo | Always on top | Siempre encima |
 | Window mode, own size | Customizar também o modo janela · Tamanho da letra no modo janela · Aplicar também aos cartões do Histórico | Customize the window mode too · Text size in window mode · Apply to the History cards too | Personalizar también el modo ventana · Tamaño de la letra en modo ventana · Aplicar también a las tarjetas del Historial |
 | Icon's click row | O clique no ícone abre | A click on the icon opens | El clic en el icono abre |

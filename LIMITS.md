@@ -9,6 +9,9 @@ What the Sinaleiro does not do, or does only partly, and why.
 - **A downloaded copy updates only when you click.** It says a new release is out, and Update now
   installs it. Copies of v1.0.0 have no updater: download a newer release once by hand. A copy kept in
   a folder without write permission (such as Program Files) can only say a new release is out.
+- **Window mode's Maximize button does not show Windows 11's snap layouts.** The title bar is drawn
+  by the Sinaleiro, and Windows shows that menu only over its own button. Win+Z opens it, and
+  dragging the window to an edge or to the top of the screen snaps as usual.
 - **Only sessions in VS Code are opened by a click.** A terminal session's card only goes away when
   clicked: there is no reliable way to bring a given terminal tab to the front.
 - **The VS Code window is found by its title.** It must show the folder name (`${rootName}`, VS Code's

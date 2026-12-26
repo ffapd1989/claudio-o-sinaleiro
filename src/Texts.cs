@@ -127,6 +127,10 @@ public sealed class Texts
     public string PinnedPanel;
     public string PinnedPanelRow;
     public string AlwaysOnTop;
+    public string WindowMinimize;
+    public string WindowMaximize;
+    public string WindowRestore;
+    public string WindowClose;
     public string OpenInWindowMode;
     public string LeaveWindowMode;
     public string CustomizePinned;
@@ -273,6 +277,10 @@ public sealed class Texts
         PinnedPanel = "Modo janela",
         PinnedPanelRow = "Modo janela: as sessões numa janela comum, no lugar dos cartões",
         AlwaysOnTop = "Sempre no topo",
+        WindowMinimize = "Minimizar",
+        WindowMaximize = "Maximizar",
+        WindowRestore = "Restaurar",
+        WindowClose = "Fechar",
         OpenInWindowMode = "Abrir em modo janela",
         LeaveWindowMode = "Sair do modo janela",
         CustomizePinned = "Customizar também o modo janela",
@@ -421,6 +429,10 @@ public sealed class Texts
         PinnedPanel = "Window mode",
         PinnedPanelRow = "Window mode: the sessions in a regular window, in place of the cards",
         AlwaysOnTop = "Always on top",
+        WindowMinimize = "Minimize",
+        WindowMaximize = "Maximize",
+        WindowRestore = "Restore",
+        WindowClose = "Close",
         OpenInWindowMode = "Open in window mode",
         LeaveWindowMode = "Leave window mode",
         CustomizePinned = "Customize the window mode too",
@@ -569,6 +581,10 @@ public sealed class Texts
         PinnedPanel = "Modo ventana",
         PinnedPanelRow = "Modo ventana: las sesiones en una ventana común, en lugar de las tarjetas",
         AlwaysOnTop = "Siempre encima",
+        WindowMinimize = "Minimizar",
+        WindowMaximize = "Maximizar",
+        WindowRestore = "Restaurar",
+        WindowClose = "Cerrar",
         OpenInWindowMode = "Abrir en modo ventana",
         LeaveWindowMode = "Salir del modo ventana",
         CustomizePinned = "Personalizar también el modo ventana",

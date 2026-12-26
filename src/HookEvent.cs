@@ -14,6 +14,7 @@ public sealed class HookEvent
     public string Message;
     public string Entrypoint;
     public object Input;
+    public bool BackgroundRunning;
 
     public bool FromVsCode { get { return Entrypoint == "claude-vscode"; } }
 
@@ -51,7 +52,20 @@ public sealed class HookEvent
             Message = Text(fields, "message"),
             Entrypoint = EmptyAsNull(entrypoint),
             Input = input,
+            BackgroundRunning = Running(fields),
         };
+    }
+
+    static bool Running(IDictionary<string, object> fields)
+    {
+        object tasks;
+        if (!fields.TryGetValue("background_tasks", out tasks) || !(tasks is object[])) return false;
+        foreach (var task in (object[])tasks)
+        {
+            var taskFields = task as IDictionary<string, object>;
+            if (taskFields != null && Text(taskFields, "status") == "running") return true;
+        }
+        return false;
     }
 
     static string Text(IDictionary<string, object> fields, string key)

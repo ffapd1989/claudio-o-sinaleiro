@@ -290,7 +290,8 @@ Waiting for you wins over the other three.
 - **Sessions and history together**: the sessions as compact lines, and the history under them in the
   same panel.
 
-The first three have two tabs at the top, Active sessions and History.
+The first three have two tabs at the bottom, Active sessions and History. Together has no tabs, only
+its title at the top.
 
 Measured on Claude Code 2.1.355, with headless sessions: a `Stop` that leaves a background subagent
 running lists it in `background_tasks`, and the `Stop` after its report lists none; a subagent
@@ -312,8 +313,8 @@ panel** says, with the same tabs.
   notices and the done ones whose expiry has not run out. This is the safety rule: a notice is never
   left with neither a panel nor a card to show it.
 - A pinned panel behind another window, or on another virtual desktop, still counts as in sight: the
-  sound and the icon are what tell then. **Always on top**, at the top of the panel, keeps it above
-  the other windows.
+  sound and the icon are what tell then. **Always on top**, on the bar that holds the tabs or the
+  title, keeps it above the other windows.
 - The test cards and the Appearance samples show regardless, and while one of them is on screen the
   other cards show too.
 - The row of a waiting session carries its whole request: the detail of "The card", with no limit of

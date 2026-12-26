@@ -59,7 +59,7 @@ public sealed class PanelWindow : Window
     readonly PinnedPanel pinned;
     readonly Action pinnedChanged;
     readonly PanelColors colors;
-    readonly DockPanel top = new DockPanel { Margin = new Thickness(4, 0, ScrollBarRoom, 10) };
+    readonly DockPanel bar = new DockPanel();
     readonly StackPanel sessionList = new StackPanel { Margin = new Thickness(0, 0, ScrollBarRoom, 0) };
     readonly StackPanel historyPart = new StackPanel { Margin = new Thickness(0, 0, ScrollBarRoom, 0) };
     readonly StackPanel filters = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
@@ -170,8 +170,7 @@ public sealed class PanelWindow : Window
         scroll.Resources.Add(typeof(System.Windows.Controls.Primitives.ScrollBar), XamlReader.Parse(ThinScrollBar));
         var layers = new DockPanel();
         RenderOptions.SetClearTypeHint(layers, ClearTypeHint.Enabled);
-        DockPanel.SetDock(top, Dock.Top);
-        layers.Children.Add(top);
+        layers.Children.Add(bar);
         layers.Children.Add(scroll);
         Content = new Border
         {
@@ -200,13 +199,15 @@ public sealed class PanelWindow : Window
     {
         onHistory = history;
         var together = layout == PanelLayout.Together;
-        top.Children.Clear();
+        DockPanel.SetDock(bar, together ? Dock.Top : Dock.Bottom);
+        bar.Margin = together ? new Thickness(4, 0, ScrollBarRoom, 10) : new Thickness(4, 8, ScrollBarRoom, 4);
+        bar.Children.Clear();
         if (pinned == null)
         {
             var close = new TextBlock { Text = "×", FontSize = 18, Foreground = colors.Quiet, Background = Brushes.Transparent, Padding = new Thickness(8, 0, 4, 2), Cursor = Cursors.Hand };
             close.MouseLeftButtonUp += (sender, args) => Dismiss();
             DockPanel.SetDock(close, Dock.Right);
-            top.Children.Add(close);
+            bar.Children.Add(close);
         }
         else
         {
@@ -217,12 +218,12 @@ public sealed class PanelWindow : Window
                 pinnedChanged();
             };
             DockPanel.SetDock(onTop, Dock.Right);
-            top.Children.Add(onTop);
+            bar.Children.Add(onTop);
         }
         var names = new StackPanel { Orientation = Orientation.Horizontal };
         names.Children.Add(Tab(texts.SessionsTitle, together || !onHistory, !together, false));
         if (!together) names.Children.Add(Tab(texts.MenuHistory, onHistory, true, true));
-        top.Children.Add(names);
+        bar.Children.Add(names);
         sessionList.Visibility = together || !onHistory ? Visibility.Visible : Visibility.Collapsed;
         historyPart.Visibility = together || onHistory ? Visibility.Visible : Visibility.Collapsed;
         sessionsShown = null;

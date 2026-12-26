@@ -261,6 +261,24 @@ History instead.
 
 Waiting for you wins over the other three.
 
+Each row opens with the mark of its state:
+
+| Row | Mark |
+| --- | --- |
+| Waiting for a permission | the permission card's icon, in its yellow, pulsing |
+| Waiting for an answer | the question card's icon, in its orange, pulsing |
+| Stopped | a red circle (`#ef4444`) with an "×" |
+| Working | a sky blue ring (`#38bdf8`) with an arc that turns |
+| Idle, while the session's last done notice holds | the done card's icon, in its green |
+| Idle otherwise (interrupted, or never finished a turn) | a gray ring (`#808894`) with a pause sign |
+
+The marks keep still while Windows has its animation effects turned off.
+
+The panel has one set of colors, the cards': its rows have the card's surface and its text the
+card's ink, for the theme in use, and a waiting row is marked in the color of what it asks, as the
+card and the icon's lamps are. Its button, its tabs and its check boxes use sky blue (`#38bdf8` on
+dark, `#0369a1` on light), not the Windows accent color.
+
 - The state follows the events, not the cards: a card dismissed, set to come back later or expired
   leaves its session waiting until Claude Code says it moved on.
 - A session enters at its first event, so one that was open before the Sinaleiro started shows at its

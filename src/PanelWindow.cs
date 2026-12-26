@@ -90,7 +90,6 @@ public sealed class PanelWindow : Window
         this.pinned = pinned;
         this.pinnedChanged = pinnedChanged;
         colors = new PanelColors(look.IsLight());
-        var surface = new SolidColorBrush(colors.Light ? Color.FromRgb(0xE9, 0xEC, 0xF1) : Color.FromRgb(0x1D, 0x21, 0x28));
         if (pinned == null)
         {
             Title = texts.SessionsTitle;
@@ -105,7 +104,7 @@ public sealed class PanelWindow : Window
         else
         {
             Title = Texts.Name;
-            Background = surface;
+            Background = colors.Back;
             Topmost = pinned.OnTop;
             ShowActivated = false;
             MinWidth = NarrowestPinned;
@@ -126,7 +125,7 @@ public sealed class PanelWindow : Window
         Foreground = colors.Ink;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(SettingsTheme.Styles));
-        SettingsTheme.Paint(this, colors.Light, false);
+        Paint();
 
         AutomationProperties.SetName(search, texts.SearchHistory);
         search.TextChanged += (sender, args) => ShowCards();
@@ -170,8 +169,8 @@ public sealed class PanelWindow : Window
         {
             CornerRadius = new CornerRadius(pinned == null ? 16 : 0),
             BorderThickness = new Thickness(pinned == null ? 1 : 0),
-            Background = surface,
-            BorderBrush = new SolidColorBrush(colors.Light ? Color.FromRgb(0xCB, 0xD0, 0xD8) : Color.FromRgb(0x36, 0x3C, 0x46)),
+            Background = colors.Back,
+            BorderBrush = colors.Edge,
             Padding = new Thickness(Inset, Inset, Inset - ScrollBarRoom, Inset - 4),
             Child = layers,
         };
@@ -234,9 +233,16 @@ public sealed class PanelWindow : Window
         Top = area.Bottom - Gutter - ActualHeight;
     }
 
-    void Restore()
+    void Paint()
     {
         SettingsTheme.Paint(this, colors.Light, false);
+        Resources[SettingsTheme.Accent] = colors.Accent;
+        Resources[SettingsTheme.AccentInk] = colors.AccentInk;
+    }
+
+    void Restore()
+    {
+        Paint();
         restored = true;
         var state = pinned.State;
         if (HasPlace())

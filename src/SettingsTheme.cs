@@ -17,6 +17,7 @@ public static class SettingsTheme
     public const string CardBorder = "CardBorder";
     public const string Divider = "Divider";
     public const string Accent = "Accent";
+    public const string AccentInk = "AccentInk";
     public const string Danger = "Danger";
     public const string Skyline = "Skyline";
     public const string AccentButton = "AccentButton";
@@ -325,7 +326,7 @@ public static class SettingsTheme
             { "Flyout", Hex(light ? "#FFF9F9F9" : "#FF2C2C2C") },
             { "FlyoutBorder", Hex(light ? "#1A000000" : "#33000000") },
             { Accent, AccentShade(light ? DarkShadeOfAccent : LightShadeOfAccent) },
-            { "AccentInk", light ? Colors.White : Colors.Black },
+            { AccentInk, light ? Colors.White : Colors.Black },
             { Danger, Hex(light ? "#FFC42B1C" : "#FFFF99A4") },
             { Skyline, Hex(light ? "#FF006699" : "#FF4AA3C7") },
         };
@@ -351,7 +352,7 @@ public static class SettingsTheme
             { "Flyout", SystemColors.WindowColor },
             { "FlyoutBorder", SystemColors.WindowTextColor },
             { Accent, SystemColors.HighlightColor },
-            { "AccentInk", SystemColors.HighlightTextColor },
+            { AccentInk, SystemColors.HighlightTextColor },
             { Danger, SystemColors.WindowTextColor },
             { Skyline, SystemColors.WindowTextColor },
         };

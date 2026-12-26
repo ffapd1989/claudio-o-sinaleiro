@@ -204,6 +204,30 @@ static class SessionsTests
         On(sessions, 3, Event("UserPromptSubmit", "s1"));
         Check.Null(Only(sessions, 3).Answered);
     }
+    [Case("sessions: the panel takes its surface and its ink from the cards, in both themes")]
+    static void ColorsOfTheCards()
+    {
+        foreach (var light in new[] { false, true })
+        {
+            var card = Palette.Of(NoticeKind.Done, new Look(), light);
+            var panel = new PanelColors(light);
+            Check.Equal(card.Surface, ((System.Windows.Media.SolidColorBrush)panel.Surface).Color);
+            Check.Equal(card.Title, ((System.Windows.Media.SolidColorBrush)panel.Ink).Color);
+        }
+    }
+
+    [Case("sessions: a waiting session takes the color of what it asks, and the others the color of their state")]
+    static void ColorOfTheState()
+    {
+        var colors = new PanelColors(false);
+        Check.Equal(Palette.Accent(NoticeKind.Question), colors.Of(SessionState.Waiting, new Notice { Kind = NoticeKind.Question }));
+        Check.Equal(Palette.Accent(NoticeKind.Permission), colors.Of(SessionState.Waiting, new Notice { Kind = NoticeKind.Permission }));
+        Check.Equal(Palette.Accent(NoticeKind.Permission), colors.Of(SessionState.Waiting, null));
+        var others = new[] { SessionState.Stopped, SessionState.Working, SessionState.Idle }.Select(state => colors.Of(state, null)).ToList();
+        Check.Equal(3, others.Distinct().Count());
+        Check.True(!others.Contains(Palette.Accent(NoticeKind.Permission)) && !others.Contains(Palette.Accent(NoticeKind.Question)) && !others.Contains(Palette.Accent(NoticeKind.Done)), "a state's color is none of the kinds'");
+    }
+
     [Case("sessions: a duration reads in minutes, then in hours and minutes")]
     static void Lasted()
     {

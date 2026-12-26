@@ -5,25 +5,50 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
 
 public enum PanelLayout { ByProject, ByState, List, Together }
 
 public sealed class PanelColors
 {
+    static readonly Color Stopped = Color.FromRgb(0xEF, 0x44, 0x44);
+    static readonly Color Sky = Color.FromRgb(0x38, 0xBD, 0xF8);
+    static readonly Color Idle = Color.FromRgb(0x80, 0x88, 0x94);
+
     public readonly bool Light;
+    public readonly Brush Back;
+    public readonly Brush Edge;
+    public readonly Brush Surface;
     public readonly Brush Ink;
     public readonly Brush Quiet;
-    public readonly Brush Surface;
     public readonly Brush Accent;
+    public readonly Brush AccentInk;
 
     public PanelColors(bool light)
     {
         Light = light;
+        Back = new SolidColorBrush(light ? Color.FromRgb(0xE9, 0xEC, 0xF1) : Color.FromRgb(0x1D, 0x21, 0x28));
+        Edge = new SolidColorBrush(light ? Color.FromRgb(0xCB, 0xD0, 0xD8) : Color.FromRgb(0x36, 0x3C, 0x46));
+        Surface = new SolidColorBrush(Palette.SurfaceOf(light));
         Ink = new SolidColorBrush(light ? Color.FromRgb(0x11, 0x18, 0x27) : Color.FromRgb(0xE5, 0xE7, 0xEB));
         Quiet = new SolidColorBrush(light ? Color.FromRgb(0x5B, 0x64, 0x72) : Color.FromRgb(0xA1, 0xA8, 0xB3));
-        Surface = new SolidColorBrush(Palette.SurfaceOf(light));
-        Accent = new SolidColorBrush(light ? Color.FromRgb(0x02, 0x69, 0xA1) : Color.FromRgb(0x38, 0xBD, 0xF8));
+        Accent = new SolidColorBrush(light ? Color.FromRgb(0x03, 0x69, 0xA1) : Sky);
+        AccentInk = new SolidColorBrush(light ? Colors.White : Color.FromRgb(0x06, 0x20, 0x2C));
+    }
+
+    public static NoticeKind Asked(Notice asked)
+    {
+        return asked == null ? NoticeKind.Permission : asked.Kind;
+    }
+
+    public Color Of(SessionState state, Notice asked)
+    {
+        switch (state)
+        {
+            case SessionState.Waiting: return Palette.Accent(Asked(asked));
+            case SessionState.Stopped: return Stopped;
+            case SessionState.Working: return Sky;
+            default: return Idle;
+        }
     }
 }
 
@@ -31,11 +56,8 @@ public static class SessionsPanel
 {
     static readonly FontFamily CodeFont = new FontFamily("Cascadia Mono, Consolas");
     const double LineOfDetail = 16;
-    const double MiddleOfTitle = 9.5;
-    const double Dot = 9;
     const int LinesOfRequest = 2;
     const int LinesOfAnswer = 3;
-    static readonly Color[] StateColors = { Color.FromRgb(0xFA, 0xCC, 0x15), Color.FromRgb(0xEF, 0x44, 0x44), Color.FromRgb(0x38, 0xBD, 0xF8), Color.FromRgb(0x80, 0x88, 0x94) };
 
     public static string Lasted(TimeSpan time)
     {
@@ -65,7 +87,7 @@ public static class SessionsPanel
         {
             foreach (var state in rows.GroupBy(row => row.State))
             {
-                var color = StateColors[(int)state.Key];
+                var color = colors.Of(state.Key, null);
                 yield return Heading(texts.StateGroupNames[(int)state.Key].ToUpper() + " · " + state.Count(), new SolidColorBrush(colors.Light && state.Key != SessionState.Idle ? Darker(color) : color), 11.5 * scale);
                 foreach (var row in state) yield return Boxed(Line(row, colors, row.Title == null || row.Title == row.Project ? null : row.Project, Age.Since(row.Since, now, texts), pinned, scale), row, colors, clicked);
             }
@@ -118,7 +140,7 @@ public static class SessionsPanel
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(new Ellipse { Width = Dot, Height = Dot, Fill = new SolidColorBrush(StateColors[(int)row.State]), Margin = new Thickness(0, MiddleOfTitle * scale - Dot / 2, 10, 0), VerticalAlignment = VerticalAlignment.Top });
+        grid.Children.Add(StateMark.Build(row, colors, scale));
         var words = new StackPanel();
         words.Children.Add(new TextBlock { Text = row.Title ?? row.Project, FontSize = 13.5 * scale, FontWeight = FontWeights.SemiBold, Foreground = colors.Ink, TextTrimming = TextTrimming.CharacterEllipsis });
         if (below != null) words.Children.Add(new TextBlock { Text = below, FontSize = 12 * scale, Foreground = colors.Quiet, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) });

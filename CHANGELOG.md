@@ -20,6 +20,9 @@ What changed in each release of the Sinaleiro, newest first. The format follows
   menu turns it on, and Always on top keeps it above the other windows.
 - The session rows grow with the cards' text size. The pinned panel can have a text size of its own:
   Appearance, Customize the pinned panel too.
+- **State marks:** each session row opens with an icon of its state: the card's own icon for a
+  permission, a question or a finished turn, a ring that turns while the session works, a red "×"
+  when it stopped. The panel takes all its colors from the cards.
 - **The icon tells:** while sessions wait for you, the traffic light keeps lit only the lamps of what
   they ask, and its tooltip says how many wait.
 - General: what a click on the icon opens, Active sessions or History.

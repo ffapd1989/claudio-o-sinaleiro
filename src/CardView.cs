@@ -231,7 +231,7 @@ public sealed class CardView : Border
         }
     }
 
-    static void DrawIcon(Grid holder, NoticeKind kind, Brush fill, Brush ink)
+    internal static void DrawIcon(Grid holder, NoticeKind kind, Brush fill, Brush ink)
     {
         if (kind == NoticeKind.Permission)
         {

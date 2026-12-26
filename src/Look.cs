@@ -133,7 +133,7 @@ public sealed class Palette
         }
     }
 
-    static Color Ink(NoticeKind kind)
+    public static Color Ink(NoticeKind kind)
     {
         switch (kind)
         {

@@ -380,6 +380,7 @@ static class Program
         Theme chosenTheme;
         if (!Enum.TryParse(theme, true, out chosenTheme) || !Enum.IsDefined(typeof(Theme), chosenTheme)) chosenTheme = Theme.Dark;
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        StateMark.Still = true;
         Screenshots.Save(folder, locale, chosenTheme);
         app.Shutdown();
         return 0;

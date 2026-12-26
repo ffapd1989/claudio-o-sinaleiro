@@ -15,22 +15,23 @@ public sealed class SettingsWindow : Window
 {
     public const int SectionCount = 5;
     public const int AboutSection = 4;
+    public const int ConnectionSection = 2;
     const int LookSection = 1;
-    const double TextWidth = 440;
+    const string WelcomeSymbol = "\uE80F";
     const double ChoiceWidth = 220;
     const double ValueWidth = 84;
     const double ValueGap = 12;
     const double SliderWidth = 164;
     const double NavigationWidth = 216;
     static readonly TimeSpan SliderRest = TimeSpan.FromMilliseconds(400);
-    static readonly FontFamily TextFont = new FontFamily("Segoe UI Variable Text, Segoe UI");
-    static readonly FontFamily TitleFont = new FontFamily("Segoe UI Variable Display, Segoe UI");
+    internal static readonly FontFamily TextFont = new FontFamily("Segoe UI Variable Text, Segoe UI");
+    internal static readonly FontFamily TitleFont = new FontFamily("Segoe UI Variable Display, Segoe UI");
     static readonly FontFamily SymbolFont = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     static readonly string[] SectionSymbols = { "\uEA8F", "\uE790", "\uE71B", "\uE713", "\uE946" };
-    static readonly Color PermissionColor = Color.FromRgb(0xFA, 0xCC, 0x15);
+    internal static readonly Color PermissionColor = Color.FromRgb(0xFA, 0xCC, 0x15);
     static readonly Color QuestionColor = Color.FromRgb(0xF9, 0x73, 0x16);
-    static readonly Color DoneColor = Color.FromRgb(0x22, 0xC5, 0x5E);
-    static readonly Color FailureColor = Color.FromRgb(0xEF, 0x44, 0x44);
+    internal static readonly Color DoneColor = Color.FromRgb(0x22, 0xC5, 0x5E);
+    internal static readonly Color FailureColor = Color.FromRgb(0xEF, 0x44, 0x44);
 
     readonly UserSettings settings;
     readonly string path;
@@ -38,29 +39,30 @@ public sealed class SettingsWindow : Window
     readonly Action changed;
     readonly Action<bool> preview;
     readonly DispatcherTimer saveWhenSliderRests = new DispatcherTimer { Interval = SliderRest };
-    readonly Func<DateTime?> lastEvent;
+    readonly Func<Connection> connection;
+    readonly Action<Action<string>> test;
+    readonly bool welcome;
     readonly string standaloneExe;
     readonly Updater updater;
     readonly Action uninstall;
     readonly DispatcherTimer clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-    readonly Ellipse hooksDot = new Ellipse { Width = 10, Height = 10, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-    readonly TextBlock hooksCount = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = TextWidth, HorizontalAlignment = HorizontalAlignment.Left };
-    readonly TextBlock hooksEvent = Quiet(new TextBlock { Margin = new Thickness(18, 2, 0, 0) });
-    readonly TextBlock hooksResult = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = TextWidth, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
+    readonly List<ConnectionPanel> connectionPanels = new List<ConnectionPanel>();
     int section;
     bool volumeMoved;
     string updateState;
     TextBlock updateText;
     Button updateButton;
 
-    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Action<bool> preview, Func<DateTime?> lastEvent, string standaloneExe, Updater updater, Action uninstall)
+    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Action<bool> preview, Func<Connection> connection, Action<Action<string>> test, bool welcome, string standaloneExe, Updater updater, Action uninstall)
     {
         this.settings = settings;
         this.path = path;
         this.texts = texts;
         this.changed = changed;
         this.preview = preview;
-        this.lastEvent = lastEvent;
+        this.connection = connection;
+        this.test = test;
+        this.welcome = welcome;
         this.standaloneExe = standaloneExe;
         this.updater = updater;
         this.uninstall = uninstall;
@@ -79,7 +81,7 @@ public sealed class SettingsWindow : Window
         Build();
         clock.Tick += (sender, args) =>
         {
-            ShowHooks();
+            foreach (var panel in connectionPanels) panel.Refresh();
             ShowUpdate();
         };
         clock.Start();
@@ -100,9 +102,16 @@ public sealed class SettingsWindow : Window
     void Build()
     {
         var current = texts();
-        ShowHooks();
-        var names = new[] { current.SectionNotices, current.SectionLook, current.SectionConnection, current.SectionGeneral, current.SectionAbout };
-        var bodies = new[] { Notices(current), LookSettings(current), Connection(current), General(current), About(current) };
+        connectionPanels.Clear();
+        var names = new List<string> { current.SectionNotices, current.SectionLook, current.SectionConnection, current.SectionGeneral, current.SectionAbout };
+        var bodies = new List<FrameworkElement> { Notices(current), LookSettings(current), Connection(current), General(current), About(current) };
+        var symbols = SectionSymbols.ToList();
+        if (welcome)
+        {
+            names.Insert(0, current.SectionWelcome);
+            bodies.Insert(0, Welcome.Steps(current, NewConnectionPanel(), test, Close));
+            symbols.Insert(0, WelcomeSymbol);
+        }
         ShowUpdate();
 
         var title = new TextBlock { FontFamily = TitleFont, FontSize = 26, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 18) };
@@ -115,10 +124,10 @@ public sealed class SettingsWindow : Window
         var navigation = new ListBox { Margin = new Thickness(10, 18, 6, 10) };
         navigation.SetResourceReference(StyleProperty, SettingsTheme.Navigation);
         AutomationProperties.SetName(navigation, Texts.Name);
-        for (var index = 0; index < SectionCount; index++)
+        for (var index = 0; index < names.Count; index++)
         {
             var label = new StackPanel { Orientation = Orientation.Horizontal };
-            label.Children.Add(new TextBlock { Text = SectionSymbols[index], FontFamily = SymbolFont, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 14, 0) });
+            label.Children.Add(new TextBlock { Text = symbols[index], FontFamily = SymbolFont, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 14, 0) });
             label.Children.Add(new TextBlock { Text = names[index], VerticalAlignment = VerticalAlignment.Center });
             var item = new ListBoxItem { Content = label };
             AutomationProperties.SetName(item, names[index]);
@@ -131,7 +140,7 @@ public sealed class SettingsWindow : Window
             title.Text = names[section];
             body.Content = bodies[section];
             scroll.ScrollToTop();
-            preview(section == LookSection);
+            preview(section == LookSection + Shift);
         };
         navigation.SelectedIndex = section;
 
@@ -144,9 +153,17 @@ public sealed class SettingsWindow : Window
         Content = layout;
     }
 
+    int Shift { get { return welcome ? 1 : 0; } }
+
     public void ShowSection(int index)
     {
-        section = index;
+        section = index + Shift;
+        Build();
+    }
+
+    public void ShowWelcome()
+    {
+        section = 0;
         Build();
     }
 
@@ -188,21 +205,45 @@ public sealed class SettingsWindow : Window
 
     FrameworkElement Connection(Texts current)
     {
-        var status = new StackPanel { Margin = new Thickness(16, 14, 16, 16) };
-        status.Children.Add(new TextBlock { Text = current.HooksTitle, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
-        var countRow = new StackPanel { Orientation = Orientation.Horizontal };
-        Detach(hooksDot, hooksCount, hooksEvent, hooksResult);
-        countRow.Children.Add(hooksDot);
-        countRow.Children.Add(hooksCount);
-        status.Children.Add(countRow);
-        status.Children.Add(Quiet(new TextBlock { Text = ClaudeHooks.SettingsPath(), FontSize = 12.5, Margin = new Thickness(18, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis }));
-        status.Children.Add(hooksEvent);
-        var reinstall = new Button { Content = current.ReinstallHooks, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 14, 0, 0) };
-        reinstall.Click += (sender, args) => Reinstall();
-        status.Children.Add(reinstall);
-        ShowResult("");
-        status.Children.Add(hooksResult);
-        return Card(status);
+        var status = NewConnectionPanel();
+        status.Margin = new Thickness(16, 14, 16, 16);
+        var testing = TestBlock(current, test);
+        testing.Margin = new Thickness(16, 12, 16, 14);
+        var panel = new StackPanel();
+        panel.Children.Add(Card(status));
+        var apart = Card(testing);
+        apart.Margin = new Thickness(0, 12, 0, 0);
+        panel.Children.Add(apart);
+        return panel;
+    }
+
+    ConnectionPanel NewConnectionPanel()
+    {
+        var panel = new ConnectionPanel(texts, connection);
+        connectionPanels.Add(panel);
+        return panel;
+    }
+
+    internal static FrameworkElement TestBlock(Texts current, Action<Action<string>> test)
+    {
+        var result = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
+        var button = new Button { Content = current.TestButton, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
+        AutomationProperties.SetLiveSetting(result, AutomationLiveSetting.Polite);
+        button.Click += (sender, args) =>
+        {
+            button.IsEnabled = false;
+            test(error =>
+            {
+                button.IsEnabled = true;
+                result.Text = error ?? current.TestArrived;
+                result.Visibility = Visibility.Visible;
+            });
+        };
+        var block = new StackPanel();
+        block.Children.Add(new TextBlock { Text = current.TestHint, TextWrapping = TextWrapping.Wrap });
+        block.Children.Add(button);
+        block.Children.Add(result);
+        return block;
     }
 
     FrameworkElement General(Texts current)
@@ -226,6 +267,9 @@ public sealed class SettingsWindow : Window
             };
             rows.Add(Row(current.StartWithWindows, autostart));
         }
+        var taskbar = new Button { Content = current.TaskbarSettings };
+        taskbar.Click += (sender, args) => Process.Start(Texts.TaskbarPage);
+        rows.Add(Row(current.KeepIcon, taskbar));
         var remove = new Button { Content = current.Uninstall, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(16, 12, 16, 12) };
         remove.SetResourceReference(ForegroundProperty, SettingsTheme.Danger);
         remove.Click += (sender, args) => Uninstall();
@@ -271,7 +315,7 @@ public sealed class SettingsWindow : Window
         return panel;
     }
 
-    static Border Card(params FrameworkElement[] rows)
+    internal static Border Card(params FrameworkElement[] rows)
     {
         var stack = new StackPanel();
         foreach (var row in rows)
@@ -307,7 +351,7 @@ public sealed class SettingsWindow : Window
         return row;
     }
 
-    static TextBlock Quiet(TextBlock text)
+    internal static TextBlock Quiet(TextBlock text)
     {
         text.SetResourceReference(TextBlock.ForegroundProperty, SettingsTheme.QuietInk);
         return text;
@@ -355,34 +399,6 @@ public sealed class SettingsWindow : Window
         Sounds.Play(kinds.Select(kind => kind.Sound).FirstOrDefault(sound => sound != Sound.None), settings.Volume);
     }
 
-    void Reinstall()
-    {
-        var current = texts();
-        try
-        {
-            ShowResult(ClaudeHooks.InstallFile(ClaudeHooks.SettingsPath()) ? current.HooksWritten : current.HooksAlreadyRight);
-        }
-        catch (FormatException)
-        {
-            ShowResult(current.HooksUnreadable);
-        }
-        catch (System.IO.IOException error)
-        {
-            ShowResult(string.Format(current.HooksFailed, error.Message));
-        }
-        catch (UnauthorizedAccessException error)
-        {
-            ShowResult(string.Format(current.HooksFailed, error.Message));
-        }
-        ShowHooks();
-    }
-
-    void ShowResult(string result)
-    {
-        hooksResult.Text = result;
-        hooksResult.Visibility = result.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-    }
-
     void Uninstall()
     {
         var current = texts();
@@ -417,17 +433,6 @@ public sealed class SettingsWindow : Window
         updateButton.Visibility = updateState == null ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    void ShowHooks()
-    {
-        var current = texts();
-        var status = ClaudeHooks.Read(ClaudeHooks.SettingsPath());
-        var total = ClaudeHooks.Events.Length;
-        hooksCount.Text = status.Unreadable ? current.HooksUnreadable : string.Format(current.HooksCount, status.Installed, total);
-        hooksDot.Fill = new SolidColorBrush(status.Unreadable ? FailureColor : status.Installed == total ? DoneColor : PermissionColor);
-        var last = lastEvent();
-        hooksEvent.Text = last.HasValue ? string.Format(current.LastEvent, Age.Since(last.Value, DateTime.Now, current)) : current.NoEventYet;
-    }
-
     static FrameworkElement Centered(FrameworkElement element)
     {
         element.HorizontalAlignment = HorizontalAlignment.Center;
@@ -441,21 +446,12 @@ public sealed class SettingsWindow : Window
         return link;
     }
 
-    static BitmapSource LargestIcon()
+    internal static BitmapSource LargestIcon()
     {
         using (var stream = TrayIcon.OpenIcon())
         {
             var decoder = new IconBitmapDecoder(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             return decoder.Frames.OrderByDescending(frame => frame.PixelWidth).First();
-        }
-    }
-
-    static void Detach(params FrameworkElement[] elements)
-    {
-        foreach (var element in elements)
-        {
-            var parent = element.Parent as Panel;
-            if (parent != null) parent.Children.Remove(element);
         }
     }
 

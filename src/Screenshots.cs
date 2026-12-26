@@ -14,6 +14,8 @@ using FileStream = System.IO.FileStream;
 public static class Screenshots
 {
     public static readonly string[] Files = { "cards.png", "history.png", "notices.png", "appearance.png", "connection.png", "general.png", "about.png" };
+    public static readonly string[] WelcomeFiles = { "welcome-window.png", "welcome-page.png" };
+    public const string EntriesFile = "connection-entries.png";
 
     const double Scale = 1.5;
     const double Margin = 28;
@@ -51,17 +53,73 @@ public static class Screenshots
         Draw(Framed(Detached(history), desktop, Margin), System.IO.Path.Combine(folder, Files[1]));
         history.Close();
 
-        var window = new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-screenshot-settings.json"), () => texts, () => { }, shown => { }, () => null, PlaceholderExe, null, () => { });
+        var shown = new Connection { State = ConnectionState.Receiving, Installed = ClaudeHooks.Events.Length, Present = true, FileExists = true, Last = new LastEvent { At = DateTime.Now, Project = "demo" } };
+        var settingsPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-screenshot-settings.json");
+        var window = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, false, PlaceholderExe, null, () => { });
         SettingsTheme.Paint(window, light, false);
         for (var section = 0; section < SettingsWindow.SectionCount; section++)
         {
             window.ShowSection(section);
-            var frame = Framed(Detached(window), (Brush)window.Resources[SettingsTheme.Page], 0);
-            frame.Resources = window.Resources;
-            frame.Width = window.Width;
-            Draw(frame, System.IO.Path.Combine(folder, Files[2 + section]));
+            DrawWindow(window, System.IO.Path.Combine(folder, Files[2 + section]));
         }
+        foreach (ConnectionState state in Enum.GetValues(typeof(ConnectionState)))
+        {
+            shown = Sample(state);
+            window.ShowSection(SettingsWindow.ConnectionSection);
+            DrawWindow(window, System.IO.Path.Combine(folder, StateFile(state)));
+        }
+        shown = Sample(ConnectionState.NotConnected);
+        window.ShowSection(SettingsWindow.ConnectionSection);
+        var entries = Descendants((DependencyObject)window.Content).OfType<Hyperlink>().First();
+        entries.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent));
+        DrawWindow(window, System.IO.Path.Combine(folder, EntriesFile));
         window.Close();
+
+        var firstPage = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, true, PlaceholderExe, null, () => { });
+        SettingsTheme.Paint(firstPage, light, false);
+        firstPage.ShowWelcome();
+        DrawWindow(firstPage, System.IO.Path.Combine(folder, WelcomeFiles[1]));
+        firstPage.Close();
+
+        var welcome = new WelcomeWindow(() => texts, () => shown, answer => { });
+        SettingsTheme.Paint(welcome, light, false);
+        DrawWindow(welcome, System.IO.Path.Combine(folder, WelcomeFiles[0]));
+        welcome.Close();
+    }
+
+    static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>())
+        {
+            yield return child;
+            foreach (var deeper in Descendants(child)) yield return deeper;
+        }
+    }
+
+    public static string StateFile(ConnectionState state)
+    {
+        return "connection-" + state.ToString().ToLowerInvariant() + ".png";
+    }
+
+    static Connection Sample(ConnectionState state)
+    {
+        var connected = state == ConnectionState.Waiting || state == ConnectionState.Receiving || state == ConnectionState.HooksOff || state == ConnectionState.PortTaken;
+        return new Connection
+        {
+            State = state,
+            Installed = connected ? ClaudeHooks.Events.Length : state == ConnectionState.NeedsRepair ? ClaudeHooks.Events.Length - 3 : 0,
+            Present = connected || state == ConnectionState.NeedsRepair,
+            FileExists = state != ConnectionState.NoClaudeCode,
+            Last = state == ConnectionState.Receiving ? new LastEvent { At = DateTime.Now, Project = "demo" } : null,
+        };
+    }
+
+    static void DrawWindow(Window window, string path)
+    {
+        var frame = Framed(Detached(window), (Brush)window.Resources[SettingsTheme.Page], 0);
+        frame.Resources = window.Resources;
+        frame.Width = window.Width;
+        Draw(frame, path);
     }
 
     static IList<Notice> SampleNotices(Texts texts)

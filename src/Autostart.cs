@@ -9,7 +9,7 @@ public static class Autostart
     public static bool IsOn(string exe)
     {
         using (var key = Registry.CurrentUser.OpenSubKey(RunKey))
-            return key != null && string.Equals(key.GetValue(ValueName) as string, Command(exe), StringComparison.OrdinalIgnoreCase);
+            return key != null && Starts(key.GetValue(ValueName) as string, exe);
     }
 
     public static void Set(string exe, bool on)
@@ -33,8 +33,14 @@ public static class Autostart
         }
     }
 
-    static string Command(string exe)
+    public static bool Starts(string command, string exe)
     {
-        return "\"" + exe + "\"";
+        var quoted = "\"" + exe + "\"";
+        return string.Equals(command, quoted, StringComparison.OrdinalIgnoreCase) || string.Equals(command, Command(exe), StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string Command(string exe)
+    {
+        return "\"" + exe + "\" --startup";
     }
 }

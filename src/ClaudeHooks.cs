@@ -10,7 +10,10 @@ using File = System.IO.File;
 public sealed class HooksStatus
 {
     public int Installed;
+    public bool Present;
+    public bool Off;
     public bool Unreadable;
+    public string[] AllowedUrls;
 }
 
 public static class ClaudeHooks
@@ -38,7 +41,7 @@ public static class ClaudeHooks
     {
         try
         {
-            return new HooksStatus { Installed = Count(File.Exists(path) ? File.ReadAllText(path) : "") };
+            return Inspect(File.Exists(path) ? File.ReadAllText(path) : "");
         }
         catch (FormatException)
         {
@@ -56,12 +59,26 @@ public static class ClaudeHooks
 
     public static int Count(string json)
     {
-        var hooks = HooksOf(Parse(json), false);
-        if (hooks == null) return 0;
-        return Events.Count(name => Groups(hooks, name)
-            .Where(group => Fits(name, Field(group, "matcher")))
-            .SelectMany(group => Field(group, "hooks") as object[] ?? new object[0])
-            .Any(Correct));
+        return Inspect(json).Installed;
+    }
+
+    public static HooksStatus Inspect(string json)
+    {
+        var root = Parse(json);
+        var hooks = HooksOf(root, false) ?? new Dictionary<string, object>();
+        var allowed = Field(root, "allowedHttpHookUrls") as object[];
+        return new HooksStatus
+        {
+            Installed = Events.Count(name => Groups(hooks, name).Where(group => Fits(name, Field(group, "matcher"))).SelectMany(Entries).Any(Correct)),
+            Present = hooks.Keys.SelectMany(name => Groups(hooks, name)).SelectMany(Entries).Any(Ours),
+            Off = true.Equals(Field(root, "disableAllHooks")),
+            AllowedUrls = allowed == null ? null : allowed.OfType<string>().ToArray(),
+        };
+    }
+
+    public static string EntriesText()
+    {
+        return Install("").TrimEnd();
     }
 
     public static string Install(string json)
@@ -186,6 +203,11 @@ public static class ClaudeHooks
         var text = matcher as string;
         if (string.IsNullOrEmpty(text) || text == "*") return true;
         return name == ToolEvent && text.Split('|').Any(part => part.Trim() == AskTool);
+    }
+
+    static object[] Entries(IDictionary<string, object> group)
+    {
+        return Field(group, "hooks") as object[] ?? new object[0];
     }
 
     static IEnumerable<IDictionary<string, object>> Groups(IDictionary<string, object> hooks, string name)

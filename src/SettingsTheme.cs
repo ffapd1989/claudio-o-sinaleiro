@@ -78,6 +78,24 @@ public static class SettingsTheme
     <Setter Property='FocusVisualStyle' Value='{StaticResource FocusRing}'/>
   </Style>
 
+  <Style TargetType='TextBox'>
+    <Setter Property='Foreground' Value='{DynamicResource Ink}'/>
+    <Setter Property='Background' Value='{DynamicResource Control}'/>
+    <Setter Property='BorderBrush' Value='{DynamicResource ControlBorder}'/>
+    <Setter Property='BorderThickness' Value='1'/>
+    <Setter Property='Padding' Value='8,6'/>
+    <Setter Property='FocusVisualStyle' Value='{StaticResource FocusRing}'/>
+    <Setter Property='Template'>
+      <Setter.Value>
+        <ControlTemplate TargetType='TextBox'>
+          <Border CornerRadius='4' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' SnapsToDevicePixels='True'>
+            <ScrollViewer x:Name='PART_ContentHost' Margin='{TemplateBinding Padding}' Focusable='False'/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style TargetType='CheckBox'>
     <Setter Property='Foreground' Value='{DynamicResource Ink}'/>
     <Setter Property='FocusVisualStyle' Value='{StaticResource FocusRing}'/>

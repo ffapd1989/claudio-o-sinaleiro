@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using File = System.IO.File;
@@ -13,6 +14,10 @@ static class Program
     static readonly string[] TitledEvents = { "PermissionRequest", "PreToolUse", "Elicitation", "Stop" };
     static readonly string OwnPath = Process.GetCurrentProcess().MainModule.FileName;
     static readonly TimeSpan SameClick = TimeSpan.FromMilliseconds(400);
+    static readonly TimeSpan TestWait = TimeSpan.FromSeconds(3);
+    const string ShowSignal = @"Local\claudio-o-sinaleiro-show";
+    const string StartupArgument = "--startup";
+    const string WelcomeArgument = "--welcome";
     static Log log;
     static int crashing;
 
@@ -37,18 +42,22 @@ static class Program
         bool first;
         using (var single = new Mutex(true, @"Local\claudio-o-sinaleiro", out first))
         {
-            if (!first) return 0;
+            if (!first)
+            {
+                if (predecessor == null && Array.IndexOf(args, StartupArgument) < 0) AskRunningCopyToShow();
+                return 0;
+            }
             log = new Log(Log.AppFolder);
             log.Write("start " + OwnPath);
             AppDomain.CurrentDomain.UnhandledException += (sender, eventArgs) => Crash(eventArgs.ExceptionObject as Exception);
-            Run();
+            Run(Array.IndexOf(args, WelcomeArgument) >= 0);
             log.Write("end");
             single.ReleaseMutex();
         }
         return 0;
     }
 
-    static void Run()
+    static void Run(bool welcomeAsked)
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.DispatcherUnhandledException += (sender, eventArgs) =>
@@ -62,24 +71,37 @@ static class Program
         var settings = UserSettings.Load(settingsPath);
         Func<Texts> texts = () => Texts.For(settings.Language);
         var standaloneExe = Versions.Current(Log.AppFolder) == null ? OwnPath : null;
-        if (firstRun && standaloneExe != null)
+        if (firstRun)
         {
-            Autostart.Set(standaloneExe, true);
+            if (standaloneExe != null) Autostart.Set(standaloneExe, true);
             settings.Save(settingsPath);
         }
+        else if (standaloneExe != null && Autostart.IsOn(standaloneExe)) Autostart.Set(standaloneExe, true);
         Updater.CleanUp(OwnPath);
         var release = standaloneExe == null ? null : Updater.ReleaseOf(Versions.Build());
         var updater = release == null ? null : new Updater(OwnPath, release, action => app.Dispatcher.BeginInvoke(action));
         var restartPending = false;
-        long lastEvent = 0;
+        LastEvent lastEvent = null;
+        Action<string> testAnswer = null;
         var state = new NoticeState(texts);
         var history = new NoticeHistory();
         var titles = new SessionTitles(SessionTitles.MachineRoots());
         var stack = new CardStack(state, () => settings, texts, SessionLink.Open);
         var server = new HookServer(HookServer.DefaultPort, (json, entrypoint) =>
         {
-            Interlocked.Exchange(ref lastEvent, DateTime.Now.Ticks);
             var hookEvent = HookEvent.Parse(json, entrypoint);
+            if (hookEvent != null && hookEvent.Session == SelfTest.Session)
+            {
+                app.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    stack.Test();
+                    var answer = testAnswer;
+                    testAnswer = null;
+                    if (answer != null) answer(null);
+                }));
+                return;
+            }
+            Volatile.Write(ref lastEvent, new LastEvent { At = DateTime.Now, Project = hookEvent == null || string.IsNullOrEmpty(hookEvent.Cwd) ? null : SessionTitles.FolderName(hookEvent.Cwd) });
             if (hookEvent == null || hookEvent.Headless) return;
             log.Write(hookEvent.Name + " " + hookEvent.Session);
             string title = null;
@@ -98,6 +120,34 @@ static class Program
         });
         server.StateChanged += () => log.Write(server.Listening ? "listening" : "port taken");
         server.Failed += error => log.Write(error);
+        Func<Connection> connection = () => Connection.Read(ClaudeHooks.SettingsPath(), ManagedSettings.Sources(System.IO.Path.GetDirectoryName(ClaudeHooks.SettingsPath())), server.Listening, Volatile.Read(ref lastEvent));
+        Action<Action<string>> test = answer =>
+        {
+            if (!server.Listening)
+            {
+                answer(texts().TestPortTaken);
+                return;
+            }
+            testAnswer = answer;
+            Action<string> fail = error =>
+            {
+                if (testAnswer != answer) return;
+                testAnswer = null;
+                answer(error);
+            };
+            Task.Run(() =>
+            {
+                var error = SelfTest.Post(HookServer.DefaultPort);
+                if (error != null) app.Dispatcher.BeginInvoke(new Action(() => fail(string.Format(texts().TestFailed, error))));
+            });
+            var wait = new DispatcherTimer { Interval = TestWait };
+            wait.Tick += (sender, eventArgs) =>
+            {
+                wait.Stop();
+                fail(texts().TestLost);
+            };
+            wait.Start();
+        };
         SettingsWindow settingsWindow = null;
         TrayIcon tray = null;
         Action openSettings = () =>
@@ -108,11 +158,7 @@ static class Program
                 {
                     stack.Restyle();
                     tray.Refresh();
-                }, stack.Preview, () =>
-                {
-                    var ticks = Interlocked.Read(ref lastEvent);
-                    return ticks == 0 ? (DateTime?)null : new DateTime(ticks);
-                }, standaloneExe, updater, () =>
+                }, stack.Preview, connection, test, false, standaloneExe, updater, () =>
                 {
                     Uninstall.Run(OwnPath, Log.AppFolder, System.IO.Path.GetDirectoryName(settingsPath));
                     log.Write("uninstalled");
@@ -145,8 +191,18 @@ static class Program
         };
         tray = new TrayIcon(server, texts, openHistory, openSettings, stack.Test, app.Shutdown);
         server.Start();
-        var hooks = ClaudeHooks.Read(ClaudeHooks.SettingsPath());
-        if (hooks.Unreadable || hooks.Installed < ClaudeHooks.Events.Length) openSettings();
+        var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal);
+        ThreadPool.RegisterWaitForSingleObject(show, (signal, timedOut) => app.Dispatcher.BeginInvoke(openSettings), null, Timeout.Infinite, false);
+        if (firstRun || welcomeAsked) new WelcomeWindow(texts, connection, test).Show();
+        else
+        {
+            var hooks = ClaudeHooks.Read(ClaudeHooks.SettingsPath());
+            if (hooks.Unreadable || hooks.Installed < ClaudeHooks.Events.Length)
+            {
+                openSettings();
+                settingsWindow.ShowSection(SettingsWindow.ConnectionSection);
+            }
+        }
         Action restartIfIdle = () =>
         {
             if (!restartPending || stack.Held > 0) return;
@@ -180,6 +236,7 @@ static class Program
             app.Shutdown();
         });
         app.Run();
+        show.Dispose();
         tray.Dispose();
         server.Dispose();
     }
@@ -196,7 +253,8 @@ static class Program
                 foreach (var notice in samples)
                     new CardWindow(notice, texts, new Look { Highlight = highlight, Icon = icon }, icon == IconSize.Small).Close();
         new HistoryWindow(samples, texts, settings.Look, () => 0, notice => { }).Close();
-        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => null, OwnPath, null, () => { }).Close();
+        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => new Connection(), answer => { }, true, OwnPath, null, () => { }).Close();
+        new WelcomeWindow(() => texts, () => new Connection(), answer => { }).Close();
         File.WriteAllText(resultPath, "ok");
         app.Shutdown();
         return 0;
@@ -225,6 +283,13 @@ static class Program
         if (log != null) log.Write(reopen ? "reopening after a crash" : "giving up after three crashes");
         Process.Start(OwnPath, reopen ? "--succeeds " + Process.GetCurrentProcess().Id : "--notify crash");
         Environment.Exit(1);
+    }
+
+    static void AskRunningCopyToShow()
+    {
+        EventWaitHandle show;
+        if (!EventWaitHandle.TryOpenExisting(ShowSignal, out show)) return;
+        using (show) show.Set();
     }
 
     static void Every(TimeSpan interval, Action action)

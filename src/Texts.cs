@@ -40,15 +40,53 @@ public sealed class Texts
     public string Language;
     public string LanguageAutomatic;
     public string StartWithWindows;
-    public string HooksTitle;
     public string HooksCount;
     public string HooksUnreadable;
+    public string HooksUnreadableHint;
     public string LastEvent;
-    public string NoEventYet;
-    public string ReinstallHooks;
-    public string HooksWritten;
-    public string HooksAlreadyRight;
+    public string LastEventFrom;
+    public string NotConnected;
+    public string NotConnectedHint;
+    public string Connect;
+    public string NeedsRepair;
+    public string NeedsRepairHint;
+    public string Repair;
+    public string Waiting;
+    public string WaitingHint;
+    public string Receiving;
+    public string NoClaudeCode;
+    public string NoClaudeCodeHint;
+    public string InstallClaudeCode;
+    public string HooksOff;
+    public string HooksOffHint;
+    public string Blocked;
+    public string BlockedHint;
+    public string PortTaken;
+    public string PortTakenHint;
+    public string OpenFile;
+    public string RemoveHooks;
     public string HooksFailed;
+    public string ShowEntries;
+    public string EntriesIntro;
+    public string Copy;
+    public string Copied;
+    public string Details;
+    public string TestHint;
+    public string TestButton;
+    public string TestArrived;
+    public string TestPortTaken;
+    public string TestFailed;
+    public string TestLost;
+    public string KeepIcon;
+    public string TaskbarSettings;
+    public string SectionWelcome;
+    public string WelcomeTitle;
+    public string WelcomeIntro;
+    public string StepConnect;
+    public string StepTest;
+    public string StepIcon;
+    public string StepIconText;
+    public string WelcomeDone;
     public string AnswersTo;
     public string AboutPhrase;
     public string Version;
@@ -86,6 +124,8 @@ public sealed class Texts
     public const string Author = "Felipe Drummond";
     public const string AuthorSite = "devensor.dev";
     public const string Repository = "https://github.com/ffapd1989/claudio-o-sinaleiro";
+    public const string ClaudeCodeSetup = "https://code.claude.com/docs/en/setup";
+    public const string TaskbarPage = "ms-settings:taskbar";
     public static readonly string[] LanguageNames = { "Português", "English", "Español" };
 
     static readonly Texts Portuguese = new Texts
@@ -125,15 +165,53 @@ public sealed class Texts
         Language = "Idioma",
         LanguageAutomatic = "Automático (Windows)",
         StartWithWindows = "Iniciar com o Windows",
-        HooksTitle = "Hooks do Claude Code",
         HooksCount = "{0} de {1} eventos no settings.json",
         HooksUnreadable = "O settings.json não é um JSON válido, e o Sinaleiro não mexe nele.",
-        LastEvent = "Último evento recebido: {0}",
-        NoEventYet = "Nenhum evento recebido desde que o Sinaleiro abriu",
-        ReinstallHooks = "Reinstalar hooks",
-        HooksWritten = "Hooks gravados. Sessões já abertas podem precisar ser reabertas.",
-        HooksAlreadyRight = "Os hooks já estavam certos, e nada mudou.",
+        HooksUnreadableHint = "Corrija o arquivo. O Sinaleiro confere de novo sozinho.",
+        LastEvent = "Último evento recebido: {0}.",
+        LastEventFrom = "Último evento recebido: {0}, da sessão em {1}.",
+        NotConnected = "O Sinaleiro ainda não está conectado ao Claude Code.",
+        NotConnectedHint = "Conectar grava as entradas de hook do Sinaleiro no settings.json do Claude Code, uma para cada evento, e não mexe no resto do arquivo. O arquivo anterior fica guardado como settings.json.bak.",
+        Connect = "Conectar ao Claude Code",
+        NeedsRepair = "A conexão com o Claude Code está incompleta.",
+        NeedsRepairHint = "Faltam entradas do Sinaleiro no settings.json, ou as que estão lá são de uma versão anterior. Reparar regrava só as entradas dele.",
+        Repair = "Reparar",
+        Waiting = "Conectado ao Claude Code. Nenhum evento chegou ainda.",
+        WaitingHint = "O primeiro evento chega quando uma sessão do Claude Code pedir algo ou terminar. Se nada chegar, reabra as sessões que já estavam abertas e confira se o Claude Code é da versão 2.1.63 ou mais nova.",
+        Receiving = "Conectado ao Claude Code e recebendo eventos.",
+        NoClaudeCode = "O Claude Code não foi encontrado neste computador.",
+        NoClaudeCodeHint = "A pasta de configuração dele ({0}) não existe. Instale o Claude Code e abra-o uma vez.",
+        InstallClaudeCode = "Como instalar o Claude Code",
+        HooksOff = "Os hooks estão desligados no Claude Code.",
+        HooksOffHint = "O settings.json tem \"disableAllHooks\": true. Enquanto essa linha estiver lá, nenhum aviso chega.",
+        Blocked = "Sua organização não deixa o Claude Code usar os hooks do Sinaleiro.",
+        BlockedHint = "As configurações gerenciadas por ela só aceitam os hooks que ela escolheu. Fale com quem administra o Claude Code na sua organização.",
+        PortTaken = "A porta 47822 está em uso por outro programa.",
+        PortTakenHint = "Sem ela, os eventos do Claude Code não chegam. O Sinaleiro tenta de novo a cada minuto.",
+        OpenFile = "Abrir arquivo",
+        RemoveHooks = "Remover hooks",
         HooksFailed = "Não deu para gravar o settings.json: {0}",
+        ShowEntries = "Ver o que será gravado",
+        EntriesIntro = "Estas entradas entram na chave \"hooks\" de {0}. Quem preferir pode copiá-las e colar no arquivo à mão.",
+        Copy = "Copiar",
+        Copied = "Copiado",
+        Details = "Detalhes",
+        TestHint = "Envia um evento de teste pela porta 47822, como o Claude Code faz, e mostra um cartão de cada tipo, com o som.",
+        TestButton = "Mostrar cartões de teste",
+        TestArrived = "O evento de teste chegou, e os cartões estão no canto da tela.",
+        TestPortTaken = "O teste não foi enviado: a porta 47822 está em uso por outro programa.",
+        TestFailed = "O teste não chegou: {0}",
+        TestLost = "O teste foi enviado, mas não chegou ao Sinaleiro.",
+        KeepIcon = "Manter o ícone à vista",
+        TaskbarSettings = "Abrir ajustes da barra de tarefas",
+        SectionWelcome = "Boas-vindas",
+        WelcomeTitle = "Boas-vindas ao Sinaleiro",
+        WelcomeIntro = "Ele mostra um cartão no canto da tela quando uma sessão do Claude Code pede permissão, faz uma pergunta ou termina o que fazia. São três passos.",
+        StepConnect = "Conecte ao Claude Code",
+        StepTest = "Veja os cartões de teste",
+        StepIcon = "Deixe o ícone à vista",
+        StepIconText = "O Sinaleiro fica na área de notificação, ao lado do relógio, e é por ali que se abrem o histórico e os ajustes. O Windows guarda ícones novos atrás da seta: arraste o do Sinaleiro para fora dela, ou ligue-o nos ajustes da barra de tarefas.",
+        WelcomeDone = "Concluir",
         AnswersTo = "O sinaleiro atende por Claudio.",
         AboutPhrase = "Mostra, em cartões no canto da tela, quando uma sessão do Claude Code pede permissão, faz uma pergunta ou termina o que fazia.",
         Version = "Versão {0}",
@@ -205,15 +283,53 @@ public sealed class Texts
         Language = "Language",
         LanguageAutomatic = "Automatic (Windows)",
         StartWithWindows = "Start with Windows",
-        HooksTitle = "Claude Code hooks",
         HooksCount = "{0} of {1} events in settings.json",
         HooksUnreadable = "settings.json is not valid JSON, and the Sinaleiro leaves it alone.",
-        LastEvent = "Last event received: {0}",
-        NoEventYet = "No event received since the Sinaleiro started",
-        ReinstallHooks = "Reinstall hooks",
-        HooksWritten = "Hooks written. Sessions already open may need to be reopened.",
-        HooksAlreadyRight = "The hooks were already right, and nothing changed.",
+        HooksUnreadableHint = "Fix the file. The Sinaleiro checks again by itself.",
+        LastEvent = "Last event received: {0}.",
+        LastEventFrom = "Last event received: {0}, from the session in {1}.",
+        NotConnected = "The Sinaleiro is not connected to Claude Code yet.",
+        NotConnectedHint = "Connecting writes the Sinaleiro's hook entries to Claude Code's settings.json, one for each event, and leaves the rest of the file alone. The previous file is kept as settings.json.bak.",
+        Connect = "Connect to Claude Code",
+        NeedsRepair = "The connection to Claude Code is incomplete.",
+        NeedsRepairHint = "Some of the Sinaleiro's entries are missing from settings.json, or the ones there come from an earlier version. Repair rewrites only its own entries.",
+        Repair = "Repair",
+        Waiting = "Connected to Claude Code. No event has arrived yet.",
+        WaitingHint = "The first event arrives when a Claude Code session asks for something or finishes. If nothing arrives, reopen the sessions that were already open and check that Claude Code is version 2.1.63 or newer.",
+        Receiving = "Connected to Claude Code and receiving events.",
+        NoClaudeCode = "Claude Code was not found on this computer.",
+        NoClaudeCodeHint = "Its configuration folder ({0}) does not exist. Install Claude Code and open it once.",
+        InstallClaudeCode = "How to install Claude Code",
+        HooksOff = "Hooks are turned off in Claude Code.",
+        HooksOffHint = "settings.json has \"disableAllHooks\": true. While that line is there, no notice arrives.",
+        Blocked = "Your organization does not let Claude Code use the Sinaleiro's hooks.",
+        BlockedHint = "Its managed settings accept only the hooks it chose. Talk to whoever administers Claude Code in your organization.",
+        PortTaken = "Port 47822 is in use by another program.",
+        PortTakenHint = "Without it, Claude Code's events do not arrive. The Sinaleiro tries again every minute.",
+        OpenFile = "Open file",
+        RemoveHooks = "Remove hooks",
         HooksFailed = "Could not write settings.json: {0}",
+        ShowEntries = "See what will be written",
+        EntriesIntro = "These entries go under the \"hooks\" key of {0}. You can also copy them and paste them into the file by hand.",
+        Copy = "Copy",
+        Copied = "Copied",
+        Details = "Details",
+        TestHint = "Sends a test event through port 47822, as Claude Code does, and shows a card of each kind, with its sound.",
+        TestButton = "Show test cards",
+        TestArrived = "The test event arrived, and the cards are in the corner of the screen.",
+        TestPortTaken = "The test was not sent: port 47822 is in use by another program.",
+        TestFailed = "The test did not arrive: {0}",
+        TestLost = "The test was sent, but it did not reach the Sinaleiro.",
+        KeepIcon = "Keep the icon in sight",
+        TaskbarSettings = "Open taskbar settings",
+        SectionWelcome = "Welcome",
+        WelcomeTitle = "Welcome to the Sinaleiro",
+        WelcomeIntro = "It shows a card in the corner of the screen when a Claude Code session asks for permission, asks a question or finishes what it was doing. There are three steps.",
+        StepConnect = "Connect to Claude Code",
+        StepTest = "See the test cards",
+        StepIcon = "Keep the icon in sight",
+        StepIconText = "The Sinaleiro lives in the notification area, beside the clock, and that is where the history and the settings open from. Windows keeps new icons behind the arrow: drag the Sinaleiro's out of it, or turn it on in the taskbar settings.",
+        WelcomeDone = "Done",
         AnswersTo = "The traffic light answers to Claudio.",
         AboutPhrase = "Shows, as cards in the corner of the screen, when a Claude Code session asks for permission, asks a question or finishes what it was doing.",
         Version = "Version {0}",
@@ -285,15 +401,53 @@ public sealed class Texts
         Language = "Idioma",
         LanguageAutomatic = "Automático (Windows)",
         StartWithWindows = "Iniciar con Windows",
-        HooksTitle = "Hooks de Claude Code",
         HooksCount = "{0} de {1} eventos en settings.json",
         HooksUnreadable = "settings.json no es un JSON válido, y el Sinaleiro no lo toca.",
-        LastEvent = "Último evento recibido: {0}",
-        NoEventYet = "Ningún evento recibido desde que se abrió el Sinaleiro",
-        ReinstallHooks = "Reinstalar hooks",
-        HooksWritten = "Hooks guardados. Puede que haya que reabrir las sesiones ya abiertas.",
-        HooksAlreadyRight = "Los hooks ya estaban bien, y no cambió nada.",
+        HooksUnreadableHint = "Corrija el archivo. El Sinaleiro vuelve a comprobarlo solo.",
+        LastEvent = "Último evento recibido: {0}.",
+        LastEventFrom = "Último evento recibido: {0}, de la sesión en {1}.",
+        NotConnected = "El Sinaleiro todavía no está conectado a Claude Code.",
+        NotConnectedHint = "Conectar escribe las entradas de hook del Sinaleiro en el settings.json de Claude Code, una por evento, y no toca el resto del archivo. El archivo anterior queda guardado como settings.json.bak.",
+        Connect = "Conectar a Claude Code",
+        NeedsRepair = "La conexión con Claude Code está incompleta.",
+        NeedsRepairHint = "Faltan entradas del Sinaleiro en settings.json, o las que hay son de una versión anterior. Reparar reescribe solo sus entradas.",
+        Repair = "Reparar",
+        Waiting = "Conectado a Claude Code. Todavía no llegó ningún evento.",
+        WaitingHint = "El primer evento llega cuando una sesión de Claude Code pide algo o termina. Si no llega nada, reabra las sesiones que ya estaban abiertas y compruebe que Claude Code sea de la versión 2.1.63 o posterior.",
+        Receiving = "Conectado a Claude Code y recibiendo eventos.",
+        NoClaudeCode = "No se encontró Claude Code en este equipo.",
+        NoClaudeCodeHint = "Su carpeta de configuración ({0}) no existe. Instale Claude Code y ábralo una vez.",
+        InstallClaudeCode = "Cómo instalar Claude Code",
+        HooksOff = "Los hooks están desactivados en Claude Code.",
+        HooksOffHint = "settings.json tiene \"disableAllHooks\": true. Mientras esa línea esté ahí, no llega ningún aviso.",
+        Blocked = "Su organización no deja que Claude Code use los hooks del Sinaleiro.",
+        BlockedHint = "Su configuración administrada solo acepta los hooks que ella eligió. Hable con quien administra Claude Code en su organización.",
+        PortTaken = "El puerto 47822 está en uso por otro programa.",
+        PortTakenHint = "Sin él, los eventos de Claude Code no llegan. El Sinaleiro lo intenta de nuevo cada minuto.",
+        OpenFile = "Abrir archivo",
+        RemoveHooks = "Quitar hooks",
         HooksFailed = "No se pudo guardar settings.json: {0}",
+        ShowEntries = "Ver lo que se escribirá",
+        EntriesIntro = "Estas entradas van en la clave \"hooks\" de {0}. También puede copiarlas y pegarlas en el archivo a mano.",
+        Copy = "Copiar",
+        Copied = "Copiado",
+        Details = "Detalles",
+        TestHint = "Envía un evento de prueba por el puerto 47822, como hace Claude Code, y muestra una tarjeta de cada tipo, con su sonido.",
+        TestButton = "Mostrar tarjetas de prueba",
+        TestArrived = "El evento de prueba llegó, y las tarjetas están en la esquina de la pantalla.",
+        TestPortTaken = "La prueba no se envió: el puerto 47822 está en uso por otro programa.",
+        TestFailed = "La prueba no llegó: {0}",
+        TestLost = "La prueba se envió, pero no llegó al Sinaleiro.",
+        KeepIcon = "Mantener el icono a la vista",
+        TaskbarSettings = "Abrir ajustes de la barra de tareas",
+        SectionWelcome = "Bienvenida",
+        WelcomeTitle = "Le damos la bienvenida al Sinaleiro",
+        WelcomeIntro = "Muestra una tarjeta en la esquina de la pantalla cuando una sesión de Claude Code pide permiso, hace una pregunta o termina lo que estaba haciendo. Son tres pasos.",
+        StepConnect = "Conecte a Claude Code",
+        StepTest = "Vea las tarjetas de prueba",
+        StepIcon = "Deje el icono a la vista",
+        StepIconText = "El Sinaleiro vive en el área de notificación, junto al reloj, y desde ahí se abren el historial y los ajustes. Windows guarda los iconos nuevos detrás de la flecha: arrastre el del Sinaleiro fuera de ella, o actívelo en los ajustes de la barra de tareas.",
+        WelcomeDone = "Listo",
         AnswersTo = "El semáforo responde al nombre de Claudio.",
         AboutPhrase = "Muestra, en tarjetas en la esquina de la pantalla, cuando una sesión de Claude Code pide permiso, hace una pregunta o termina lo que estaba haciendo.",
         Version = "Versión {0}",

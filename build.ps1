@@ -48,7 +48,7 @@ if ($Test) {
         $drawn = Join-Path $outputFolder 'pictures-test'
         Remove-Item $drawn -Recurse -ErrorAction SilentlyContinue
         Start-Process -FilePath $program -ArgumentList '--screenshot', "`"$drawn`"" -Wait
-        $missing = @('cards.png', 'history.png', 'notices.png', 'appearance.png', 'connection.png', 'general.png', 'about.png') | Where-Object { -not (Test-Path (Join-Path $drawn $_)) -or (Get-Item (Join-Path $drawn $_)).Length -eq 0 }
+        $missing = @('cards.png', 'history.png', 'notices.png', 'appearance.png', 'connection.png', 'general.png', 'about.png', 'connection-notconnected.png', 'connection-porttaken.png', 'connection-entries.png', 'welcome-window.png', 'welcome-page.png') | Where-Object { -not (Test-Path (Join-Path $drawn $_)) -or (Get-Item (Join-Path $drawn $_)).Length -eq 0 }
         if ($missing) { throw "Sinaleiro.exe --screenshot did not draw: $($missing -join ', ')" }
         Write-Host 'ok     the program draws its pictures (screenshot start)'
     }

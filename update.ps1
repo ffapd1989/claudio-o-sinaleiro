@@ -74,12 +74,12 @@ try {
         -Build { param($commit, $output) Invoke-Build -Source $Source -AppFolder $AppFolder -Commit $commit -Output $output } `
         -Register {
             param($exe)
-            $action = New-ScheduledTaskAction -Execute $exe
+            $action = New-ScheduledTaskAction -Execute $exe -Argument '--startup'
             $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
             $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero)
             Register-ScheduledTask -TaskName 'Claudio-O-Sinaleiro' -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
         } `
-        -Start { param($exe) Start-Process -FilePath $exe } `
+        -Start { param($exe) Start-Process -FilePath $exe -ArgumentList '--startup' } `
         -Notify {
             $current = Read-Text (Join-Path $AppFolder 'current.txt')
             if ($current -and (Test-Path -LiteralPath $current)) { Start-Process -FilePath $current -ArgumentList '--notify', 'update-failed' }

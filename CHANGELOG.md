@@ -6,6 +6,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-26
+
 ### Added
 
 - **Active sessions:** a left click on the icon opens a panel with every Claude Code session and its
@@ -122,7 +124,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 This version has no updater: to leave it, download a newer `Sinaleiro.exe` once and replace the file
 by hand.
 
-[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.2.0...v1.2.1

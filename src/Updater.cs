@@ -18,16 +18,26 @@ public sealed class Updater
     readonly string exe;
     readonly string current;
     readonly Action<Action> onInterface;
+    readonly Func<string> fetch;
     string download;
 
-    public Updater(string exe, string current, Action<Action> onInterface)
+    public Updater(string exe, string current, Action<Action> onInterface, Func<string> fetch = null)
     {
         this.exe = exe;
         this.current = current;
         this.onInterface = onInterface;
+        this.fetch = fetch ?? FetchLatestRelease;
     }
 
     public string Available { get; private set; }
+
+    public bool Checking { get; private set; }
+
+    public DateTime? Checked { get; private set; }
+
+    public bool CheckFailed { get; private set; }
+
+    public string CheckError { get; private set; }
 
     public event Action Found;
 
@@ -108,33 +118,47 @@ public sealed class Updater
         }
     }
 
-    public void Check()
+    public void Check(Action done = null)
     {
+        Checking = true;
         Task.Run(() =>
         {
-            string[] latest;
+            string[] latest = null;
+            string error = null;
             try
             {
-                using (var client = Client())
-                {
-                    client.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
-                    latest = LatestOf(client.DownloadString(LatestRelease));
-                }
+                latest = LatestOf(fetch());
             }
-            catch (WebException)
+            catch (WebException failure)
             {
-                return;
+                error = failure.Message;
             }
-            if (latest == null || !Newer(latest[0], current)) return;
             onInterface(() =>
             {
-                var first = Available != latest[0];
-                Available = latest[0];
-                download = latest[1];
-                var found = Found;
-                if (first && found != null) found();
+                Checking = false;
+                CheckFailed = latest == null;
+                CheckError = error;
+                if (latest != null) Checked = DateTime.Now;
+                if (latest != null && Newer(latest[0], current))
+                {
+                    var first = Available != latest[0];
+                    Available = latest[0];
+                    download = latest[1];
+                    var found = Found;
+                    if (first && found != null) found();
+                }
+                if (done != null) done();
             });
         });
+    }
+
+    static string FetchLatestRelease()
+    {
+        using (var client = Client())
+        {
+            client.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
+            return client.DownloadString(LatestRelease);
+        }
     }
 
     public void Install(Action<string> done)

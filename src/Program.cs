@@ -158,7 +158,7 @@ static class Program
                 {
                     stack.Restyle();
                     tray.Refresh();
-                }, stack.Preview, connection, test, false, standaloneExe, updater, () =>
+                }, stack.Preview, connection, test, standaloneExe, updater, () =>
                 {
                     Uninstall.Run(OwnPath, Log.AppFolder, System.IO.Path.GetDirectoryName(settingsPath));
                     log.Write("uninstalled");
@@ -223,7 +223,7 @@ static class Program
                 restartIfIdle();
             };
             updater.Check();
-            Every(TimeSpan.FromHours(6), updater.Check);
+            Every(TimeSpan.FromHours(6), () => updater.Check());
         }
         Every(TimeSpan.FromSeconds(2), () => stack.Quiet = QuietMode.IsOn());
         Every(TimeSpan.FromSeconds(60), () =>
@@ -253,7 +253,7 @@ static class Program
                 foreach (var notice in samples)
                     new CardWindow(notice, texts, new Look { Highlight = highlight, Icon = icon }, icon == IconSize.Small).Close();
         new HistoryWindow(samples, texts, settings.Look, () => 0, notice => { }).Close();
-        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => new Connection(), answer => { }, true, OwnPath, null, () => { }).Close();
+        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => new Connection(), answer => { }, OwnPath, null, () => { }).Close();
         new WelcomeWindow(() => texts, () => new Connection(), answer => { }).Close();
         File.WriteAllText(resultPath, "ok");
         app.Shutdown();

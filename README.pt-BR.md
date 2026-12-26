@@ -28,15 +28,18 @@ Windows 10 ou 11. Não precisa de administrador.
    construídas pelo GitHub a partir deste código: para conferir um download, rode
    `gh attestation verify Sinaleiro.exe -R ffapd1989/claudio-o-sinaleiro`
    ou compare-o com o `SHA256SUMS.txt` da versão.
-3. A janela de configurações abre. Clique em **Reinstalar hooks**: o Sinaleiro põe as entradas dele
+3. As boas-vindas abrem. Clique em **Conectar ao Claude Code**: o Sinaleiro põe as entradas dele
    nas configurações de usuário do Claude Code (`%USERPROFILE%\.claude\settings.json`), guarda o
-   arquivo anterior como `settings.json.bak` e não mexe em mais nada. Reabra as sessões do Claude Code
-   que já estavam abertas.
-4. **Iniciar com o Windows** já vem marcado. Daí em diante, o semáforo perto do relógio abre o
-   histórico dos últimos avisos. O botão direito leva aos ajustes e ao **Testar cartões**.
+   arquivo anterior como `settings.json.bak` e não mexe em mais nada. **Ver o que será gravado**
+   mostra as entradas antes. Reabra as sessões do Claude Code que já estavam abertas.
+4. Clique em **Mostrar cartões de teste** para ver um cartão de cada tipo, e siga o último passo para
+   deixar o semáforo à vista, perto do relógio: o Windows guarda ícones novos atrás da seta.
+5. **Iniciar com o Windows** já vem marcado. Daí em diante, o semáforo abre o histórico dos últimos
+   avisos. O botão direito leva aos ajustes e ao **Testar cartões**. Se o ícone sumir de vista, abra
+   o `Sinaleiro.exe` de novo: os ajustes abrem.
 
 Quando sai uma versão nova, uma notificação avisa; clique nela e depois em **Atualizar agora**, na seção
-Sobre.
+Sobre. **Verificar atualizações**, na mesma seção, consulta na hora.
 
 ## Do seu jeito
 
@@ -54,7 +57,7 @@ Windows 10 ou 11, com Git e VS Code.
 2. Na pasta do clone, rode `powershell -ExecutionPolicy Bypass -File install.ps1`. Ele monta o
    programa com o compilador que vem no Windows, roda os testes, abre o programa e o faz abrir no
    login. A cada 10 minutos, busca o `main` e troca para a versão nova quando nenhum cartão espera.
-3. Se a janela de configurações abrir dizendo que faltam hooks, clique em **Reinstalar hooks**.
+3. Na primeira vez, as boas-vindas abrem: clique em **Conectar ao Claude Code**.
 
 ## Desinstalar
 

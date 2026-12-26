@@ -38,6 +38,64 @@ static class UpdaterTests
         Check.Null(Updater.LatestOf(null));
     }
 
+    const string Release = "{{\"tag_name\":\"{0}\",\"assets\":[{{\"name\":\"Sinaleiro.exe\",\"browser_download_url\":\"https://x/Sinaleiro.exe\"}}]}}";
+
+    static Updater Asked(Updater updater)
+    {
+        using (var answered = new System.Threading.ManualResetEventSlim())
+        {
+            updater.Check(answered.Set);
+            Check.True(answered.Wait(5000), "the check answers");
+        }
+        Check.True(!updater.Checking, "not checking after the answer");
+        return updater;
+    }
+
+    [Case("update: a check says the copy is up to date, or offers the newer release once")]
+    static void CheckAnswers()
+    {
+        var latest = "v1.2.0";
+        var announced = 0;
+        var checkingWhileAsking = false;
+        Updater updater = null;
+        updater = new Updater("Sinaleiro.exe", "v1.2.0", action => action(), () =>
+        {
+            checkingWhileAsking = updater.Checking;
+            return string.Format(Release, latest);
+        });
+        updater.Found += () => announced++;
+        Check.Null(updater.Checked);
+        Asked(updater);
+        Check.True(checkingWhileAsking, "checking while the answer is on its way");
+        Check.True(updater.Checked != null && !updater.CheckFailed, "up to date");
+        Check.Null(updater.Available);
+        latest = "v1.3.0";
+        Asked(updater);
+        Asked(updater);
+        Check.Equal("v1.3.0", updater.Available);
+        Check.Equal(1, announced);
+    }
+
+    [Case("update: a check that fails says why and keeps what the last one found")]
+    static void CheckFails()
+    {
+        Func<string> answer = () => string.Format(Release, "v1.3.0");
+        var updater = Asked(new Updater("Sinaleiro.exe", "v1.2.0", action => action(), () => answer()));
+        var checkedAt = updater.Checked;
+        answer = () => { throw new System.Net.WebException("offline"); };
+        Asked(updater);
+        Check.True(updater.CheckFailed, "failed");
+        Check.Equal("offline", updater.CheckError);
+        Check.Equal("v1.3.0", updater.Available);
+        Check.Equal(checkedAt, updater.Checked);
+        answer = () => "<html>rate limited</html>";
+        Asked(updater);
+        Check.True(updater.CheckFailed, "an answer that is not a release fails");
+        Check.Null(updater.CheckError);
+        answer = () => string.Format(Release, "v1.3.0");
+        Check.True(!Asked(updater).CheckFailed, "a later check clears the failure");
+    }
+
     static string NewFolder()
     {
         var folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-update-" + Guid.NewGuid().ToString("N"));

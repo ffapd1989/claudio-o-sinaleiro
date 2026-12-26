@@ -3,7 +3,8 @@
 Until now the Sinaleiro never touched Claude Code's settings: the hook entries went in by hand. That
 works for whoever wrote the program, but a person who downloads the executable would have to find the
 spec, copy twelve JSON entries into `settings.json` and get every one right. So the settings window
-shows whether the entries are there and has a Reinstall hooks button that writes them.
+shows whether the entries are there and has a button that writes them (Connect to Claude Code, or
+Repair when some are missing).
 
 The button writes only the Sinaleiro's own entries, only when one is missing or wrong, and keeps the
 previous file as `settings.json.bak`. It never runs by itself: the program only reads the file to show

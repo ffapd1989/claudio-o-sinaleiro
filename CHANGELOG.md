@@ -6,7 +6,23 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Welcome:** the first start shows three steps: connect to Claude Code, see the test cards and keep
+  the icon in sight next to the clock.
+- **Check for updates** in About, on a downloaded copy. It also says how long ago the last check ran,
+  or why it failed.
+- Starting `Sinaleiro.exe` while it already runs opens its settings, for when the icon is out of
+  sight. General has a button to Windows' taskbar settings, where the icon can be kept visible.
+
 ### Changed
+
+- **Connection** says in one sentence whether Claude Code's events arrive, with one button for the
+  next step: Connect to Claude Code, Repair or Open file, in place of Reinstall hooks. It tells apart
+  hooks turned off, hooks blocked by an organization, Claude Code not installed and a taken port,
+  shows the entries before writing them, with a Copy button, and has Remove hooks.
+- **Show test cards** in the settings sends a real event through the port, so it proves the
+  connection and not only the drawing.
 
 - Releases are built by GitHub from the published source and carry a checksum file and a build
   attestation. The READMEs say how to check a download.

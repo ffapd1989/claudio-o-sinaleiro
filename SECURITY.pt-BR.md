@@ -11,5 +11,5 @@ projeto de uma pessoa só.
 
 Vale saber: o programa só escuta em `127.0.0.1`, responde a todo pedido com um `{}` vazio, nunca
 aprova nem nega nada pelo Claude Code e só grava nas configurações do Claude Code quando o usuário
-clica em Reinstalar hooks ou Desinstalar. A release só baixa versão nova quando o usuário clica em
+clica em Conectar ao Claude Code, Reparar, Remover hooks ou Desinstalar. A release só baixa versão nova quando o usuário clica em
 Atualizar agora, e confere que o arquivo baixado traz a versão oferecida.

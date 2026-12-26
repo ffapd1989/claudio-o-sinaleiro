@@ -11,5 +11,5 @@ this is a one-person project.
 
 Worth knowing: the program listens only on `127.0.0.1`, answers every request with an empty `{}`,
 never approves or denies anything for Claude Code, and writes Claude Code's settings only when the
-user clicks Reinstall hooks or Uninstall. A release build downloads a new version only when the user
+user clicks Connect to Claude Code, Repair, Remove hooks or Uninstall. A release build downloads a new version only when the user
 clicks Update now, and checks that the download carries the version offered.

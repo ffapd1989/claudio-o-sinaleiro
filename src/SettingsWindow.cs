@@ -17,7 +17,6 @@ public sealed class SettingsWindow : Window
     public const int AboutSection = 4;
     public const int ConnectionSection = 2;
     const int LookSection = 1;
-    const string WelcomeSymbol = "\uE80F";
     const double ChoiceWidth = 220;
     const double ValueWidth = 84;
     const double ValueGap = 12;
@@ -41,7 +40,6 @@ public sealed class SettingsWindow : Window
     readonly DispatcherTimer saveWhenSliderRests = new DispatcherTimer { Interval = SliderRest };
     readonly Func<Connection> connection;
     readonly Action<Action<string>> test;
-    readonly bool welcome;
     readonly string standaloneExe;
     readonly Updater updater;
     readonly Action uninstall;
@@ -52,8 +50,10 @@ public sealed class SettingsWindow : Window
     string updateState;
     TextBlock updateText;
     Button updateButton;
+    TextBlock checkText;
+    Button checkButton;
 
-    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Action<bool> preview, Func<Connection> connection, Action<Action<string>> test, bool welcome, string standaloneExe, Updater updater, Action uninstall)
+    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Action<bool> preview, Func<Connection> connection, Action<Action<string>> test, string standaloneExe, Updater updater, Action uninstall)
     {
         this.settings = settings;
         this.path = path;
@@ -62,7 +62,6 @@ public sealed class SettingsWindow : Window
         this.preview = preview;
         this.connection = connection;
         this.test = test;
-        this.welcome = welcome;
         this.standaloneExe = standaloneExe;
         this.updater = updater;
         this.uninstall = uninstall;
@@ -103,15 +102,8 @@ public sealed class SettingsWindow : Window
     {
         var current = texts();
         connectionPanels.Clear();
-        var names = new List<string> { current.SectionNotices, current.SectionLook, current.SectionConnection, current.SectionGeneral, current.SectionAbout };
-        var bodies = new List<FrameworkElement> { Notices(current), LookSettings(current), Connection(current), General(current), About(current) };
-        var symbols = SectionSymbols.ToList();
-        if (welcome)
-        {
-            names.Insert(0, current.SectionWelcome);
-            bodies.Insert(0, Welcome.Steps(current, NewConnectionPanel(), test, Close));
-            symbols.Insert(0, WelcomeSymbol);
-        }
+        var names = new[] { current.SectionNotices, current.SectionLook, current.SectionConnection, current.SectionGeneral, current.SectionAbout };
+        var bodies = new[] { Notices(current), LookSettings(current), Connection(current), General(current), About(current) };
         ShowUpdate();
 
         var title = new TextBlock { FontFamily = TitleFont, FontSize = 26, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 18) };
@@ -124,10 +116,10 @@ public sealed class SettingsWindow : Window
         var navigation = new ListBox { Margin = new Thickness(10, 18, 6, 10) };
         navigation.SetResourceReference(StyleProperty, SettingsTheme.Navigation);
         AutomationProperties.SetName(navigation, Texts.Name);
-        for (var index = 0; index < names.Count; index++)
+        for (var index = 0; index < names.Length; index++)
         {
             var label = new StackPanel { Orientation = Orientation.Horizontal };
-            label.Children.Add(new TextBlock { Text = symbols[index], FontFamily = SymbolFont, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 14, 0) });
+            label.Children.Add(new TextBlock { Text = SectionSymbols[index], FontFamily = SymbolFont, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 14, 0) });
             label.Children.Add(new TextBlock { Text = names[index], VerticalAlignment = VerticalAlignment.Center });
             var item = new ListBoxItem { Content = label };
             AutomationProperties.SetName(item, names[index]);
@@ -140,7 +132,7 @@ public sealed class SettingsWindow : Window
             title.Text = names[section];
             body.Content = bodies[section];
             scroll.ScrollToTop();
-            preview(section == LookSection + Shift);
+            preview(section == LookSection);
         };
         navigation.SelectedIndex = section;
 
@@ -153,17 +145,9 @@ public sealed class SettingsWindow : Window
         Content = layout;
     }
 
-    int Shift { get { return welcome ? 1 : 0; } }
-
     public void ShowSection(int index)
     {
-        section = index + Shift;
-        Build();
-    }
-
-    public void ShowWelcome()
-    {
-        section = 0;
+        section = index;
         Build();
     }
 
@@ -205,7 +189,8 @@ public sealed class SettingsWindow : Window
 
     FrameworkElement Connection(Texts current)
     {
-        var status = NewConnectionPanel();
+        var status = new ConnectionPanel(texts, connection);
+        connectionPanels.Add(status);
         status.Margin = new Thickness(16, 14, 16, 16);
         var testing = TestBlock(current, test);
         testing.Margin = new Thickness(16, 12, 16, 14);
@@ -214,13 +199,6 @@ public sealed class SettingsWindow : Window
         var apart = Card(testing);
         apart.Margin = new Thickness(0, 12, 0, 0);
         panel.Children.Add(apart);
-        return panel;
-    }
-
-    ConnectionPanel NewConnectionPanel()
-    {
-        var panel = new ConnectionPanel(texts, connection);
-        connectionPanels.Add(panel);
         return panel;
     }
 
@@ -290,6 +268,17 @@ public sealed class SettingsWindow : Window
         panel.Children.Add(Centered(new TextBlock { Text = Texts.Name, FontFamily = TitleFont, FontSize = 22, FontWeight = FontWeights.SemiBold }));
         panel.Children.Add(Centered(Quiet(new TextBlock { Text = current.AnswersTo, Margin = new Thickness(0, 2, 0, 0) })));
         panel.Children.Add(Centered(Quiet(new TextBlock { Text = string.Format(current.Version, Versions.Build()), Margin = new Thickness(0, 2, 0, 0) })));
+        checkText = Quiet(new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxWidth = 420, Margin = new Thickness(0, 10, 0, 0) });
+        AutomationProperties.SetLiveSetting(checkText, AutomationLiveSetting.Polite);
+        checkButton = new Button { Content = current.CheckForUpdates, Margin = new Thickness(0, 8, 0, 0) };
+        checkButton.Click += (sender, args) =>
+        {
+            updater.Check(ShowUpdate);
+            ShowUpdate();
+        };
+        if (standaloneExe == null) panel.Children.Add(Centered(Quiet(new TextBlock { Text = current.UpdatesByItself, Margin = new Thickness(0, 10, 0, 0) })));
+        panel.Children.Add(Centered(checkText));
+        panel.Children.Add(Centered(checkButton));
         updateText = new TextBlock { FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxWidth = 420, Margin = new Thickness(0, 10, 0, 0) };
         updateButton = new Button { Content = current.UpdateNow, Margin = new Thickness(0, 8, 0, 0) };
         updateButton.SetResourceReference(StyleProperty, SettingsTheme.AccentButton);
@@ -426,11 +415,20 @@ public sealed class SettingsWindow : Window
     {
         if (updateText == null) return;
         var current = texts();
-        var visible = updater != null && updater.Available != null;
-        updateText.Visibility = updateButton.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (!visible) return;
-        updateText.Text = updateState ?? string.Format(current.UpdateAvailable, updater.Available);
-        updateButton.Visibility = updateState == null ? Visibility.Visible : Visibility.Collapsed;
+        var found = updater != null && updater.Available != null;
+        updateText.Visibility = Shown(found);
+        updateButton.Visibility = Shown(found && updateState == null);
+        if (found) updateText.Text = updateState ?? string.Format(current.UpdateAvailable, updater.Available);
+        var asks = updater != null && !found;
+        checkButton.Visibility = Shown(asks);
+        checkButton.IsEnabled = asks && !updater.Checking;
+        checkText.Text = !asks ? "" : updater.Checking ? current.UpdateChecking : updater.CheckFailed ? string.Format(current.UpdateCheckFailed, updater.CheckError ?? current.UpdateUnexpected) : updater.Checked == null ? "" : string.Format(current.UpToDate, Age.Since(updater.Checked.Value, DateTime.Now, current));
+        checkText.Visibility = Shown(checkText.Text.Length > 0);
+    }
+
+    static Visibility Shown(bool visible)
+    {
+        return visible ? Visibility.Visible : Visibility.Collapsed;
     }
 
     static FrameworkElement Centered(FrameworkElement element)

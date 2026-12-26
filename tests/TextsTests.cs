@@ -32,7 +32,7 @@ static class TextsTests
                 var value = (string)field.GetValue(texts);
                 Check.True(!string.IsNullOrEmpty(value), locale + " " + field.Name);
             }
-            foreach (var withNumber in new[] { texts.AgeMinutes, texts.AgeHours, texts.FileEdit, texts.MoreQuestions, texts.HooksCount, texts.LastEvent, texts.HooksFailed, texts.Version, texts.MadeBy, texts.UpdateAvailable, texts.UpdateBalloon, texts.UpdateFailed, texts.LastEventFrom, texts.NoClaudeCodeHint, texts.EntriesIntro, texts.TestFailed })
+            foreach (var withNumber in new[] { texts.AgeMinutes, texts.AgeHours, texts.FileEdit, texts.MoreQuestions, texts.HooksCount, texts.LastEvent, texts.HooksFailed, texts.Version, texts.MadeBy, texts.UpdateAvailable, texts.UpdateBalloon, texts.UpdateFailed, texts.LastEventFrom, texts.NoClaudeCodeHint, texts.EntriesIntro, texts.TestFailed, texts.UpToDate, texts.UpdateCheckFailed })
                 Check.True(withNumber.Contains("{0}"), locale + " placeholder in " + withNumber);
             Check.True(texts.LastEventFrom.Contains("{1}"), locale + " session placeholder");
             Check.Equal(6, texts.SoundNames.Length);

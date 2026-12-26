@@ -18,11 +18,20 @@ What the Sinaleiro does not do, or does only partly, and why.
   which tab is open.
 - **Do not disturb turned on by hand is not detected.** Windows offers no documented way to read it.
   Full screen, games and presentation mode are detected.
-- **Hook entries need a Claude Code that has `http` hooks**, and sessions open before the entries were
-  written may need to be reopened.
-- **One settings file.** The status and the Reinstall hooks button use Claude Code's user settings
+- **Hook entries need Claude Code 2.1.63 or newer**, the first with `http` hooks, and sessions open
+  before the entries were written may need to be reopened. An older Claude Code is not detected: the
+  Connection section stays on "no event has arrived yet".
+- **One settings file.** The connection status and its buttons use Claude Code's user settings
   (`%CLAUDE_CONFIG_DIR%` or `%USERPROFILE%\.claude`). Entries in project or managed settings work, but
   are not counted.
+- **Blocked hooks are detected only in part.** The Sinaleiro reads `allowManagedHooksOnly` and
+  `allowedHttpHookUrls` from Claude Code's managed settings. It does not read
+  `strictPluginOnlyCustomization`, nor a project's own settings, so with those the Connection section
+  may say connected while no notice arrives. A `httpHookAllowedEnvVars` list without
+  `CLAUDE_CODE_ENTRYPOINT` lets the events through without saying where the session runs, and then
+  headless runs show cards too.
+- **Check for updates may fail on a shared network.** GitHub answers 60 such requests per hour for
+  each address, and the About section says so when the limit is reached.
 - **With the Sinaleiro closed**, each event leaves a non-blocking hook error in the session history,
   and a terminal session may print it.
 - **Port 47822 is fixed.** If another program holds it, the Sinaleiro says so on its icon and tries

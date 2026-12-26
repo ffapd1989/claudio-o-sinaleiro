@@ -27,14 +27,18 @@ Windows 10 or 11. No administrator rights needed.
    **Run anyway**. Releases after v1.3.0 are built by GitHub from this source: to check a download,
    run `gh attestation verify Sinaleiro.exe -R ffapd1989/claudio-o-sinaleiro`
    or compare it with the release's `SHA256SUMS.txt`.
-3. The settings window opens. Click **Reinstall hooks**: the Sinaleiro adds its entries to Claude
+3. The welcome opens. Click **Connect to Claude Code**: the Sinaleiro adds its entries to Claude
    Code's user settings (`%USERPROFILE%\.claude\settings.json`), keeps the previous file as
-   `settings.json.bak` and touches nothing else. Reopen the Claude Code sessions that were already
-   open.
-4. **Start with Windows** comes checked. From then on, the traffic light next to the clock opens the
-   history of recent notices; right-click it for the settings and **Test cards**.
+   `settings.json.bak` and touches nothing else. **See what will be written** shows the entries
+   first. Reopen the Claude Code sessions that were already open.
+4. Click **Show test cards** to see one card of each kind, and follow the last step to keep the
+   traffic light in sight next to the clock: Windows hides new icons behind the arrow.
+5. **Start with Windows** comes checked. From then on, the traffic light opens the history of recent
+   notices; right-click it for the settings and **Test cards**. If the icon is out of sight, run
+   `Sinaleiro.exe` again: the settings open.
 
 When a new release is out, a notification says so; click it, then **Update now** in the About section.
+**Check for updates**, in the same section, asks at once.
 
 ## Make it yours
 
@@ -52,7 +56,7 @@ Windows 10 or 11, with Git and VS Code.
    with the compiler that ships with Windows, runs the tests, starts it and makes it start at
    sign-in. Every 10 minutes it fetches `main` and switches to the new version once no card is
    waiting.
-3. If the settings window opens saying hooks are missing, click **Reinstall hooks**.
+3. The welcome opens the first time: click **Connect to Claude Code**.
 
 ## Uninstall
 

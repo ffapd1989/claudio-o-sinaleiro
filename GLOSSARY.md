@@ -91,6 +91,16 @@ The entries in Claude Code's user settings that send each session event to the S
 event of the spec's table, 12 in all.
 _Avoid_: integration, webhook
 
+**Connection** (pt: conexão):
+Whether Claude Code's events reach the Sinaleiro: the hook entries are in place, nothing turns them
+off or blocks them, and the port is listening.
+_Avoid_: installation, integration
+
+**Welcome** (pt: boas-vindas):
+The window of the first start on a Windows account, with three steps: connect, see the test cards,
+keep the icon in sight.
+_Avoid_: onboarding, wizard, setup
+
 **Standalone copy** (pt: cópia avulsa):
 A `Sinaleiro.exe` downloaded from a release and run from wherever it was saved. It offers Start with
 Windows and installs new releases on a click.

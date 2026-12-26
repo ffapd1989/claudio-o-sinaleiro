@@ -28,15 +28,21 @@ Windows 10 u 11. No hace falta ser administrador.
    las construye GitHub a partir de este código: para comprobar una descarga, ejecute
    `gh attestation verify Sinaleiro.exe -R ffapd1989/claudio-o-sinaleiro`
    o compárela con el `SHA256SUMS.txt` de la versión.
-3. Se abre la ventana de configuración. Haga clic en **Reinstalar hooks**: el Sinaleiro agrega sus
+3. Se abre la bienvenida. Haga clic en **Conectar a Claude Code**: el Sinaleiro agrega sus
    entradas a la configuración de usuario de Claude Code (`%USERPROFILE%\.claude\settings.json`),
-   guarda el archivo anterior como `settings.json.bak` y no toca nada más. Vuelva a abrir las sesiones
-   de Claude Code que ya estaban abiertas.
-4. **Iniciar con Windows** viene marcado. Desde entonces, el semáforo junto al reloj abre el
-   historial de los últimos avisos; con el botón derecho se llega a los ajustes y a **Probar tarjetas**.
+   guarda el archivo anterior como `settings.json.bak` y no toca nada más. **Ver lo que se
+   escribirá** muestra antes las entradas. Vuelva a abrir las sesiones de Claude Code que ya estaban
+   abiertas.
+4. Haga clic en **Mostrar tarjetas de prueba** para ver una tarjeta de cada tipo, y siga el último
+   paso para dejar el semáforo a la vista, junto al reloj: Windows guarda los iconos nuevos detrás de
+   la flecha.
+5. **Iniciar con Windows** viene marcado. Desde entonces, el semáforo abre el historial de los
+   últimos avisos; con el botón derecho se llega a los ajustes y a **Probar tarjetas**. Si pierde de
+   vista el icono, abra `Sinaleiro.exe` otra vez: se abren los ajustes.
 
 Cuando sale una versión nueva, una notificación lo avisa; haga clic en ella y luego en **Actualizar
-ahora**, en la sección Acerca de.
+ahora**, en la sección Acerca de. **Buscar actualizaciones**, en la misma sección, consulta al
+momento.
 
 ## A su manera
 
@@ -56,7 +62,7 @@ Windows 10 u 11, con Git y VS Code.
    programa con el compilador que trae Windows, ejecuta las pruebas, lo abre y hace que se abra al
    iniciar sesión. Cada 10 minutos busca `main` y cambia a la nueva versión cuando ninguna tarjeta
    espera.
-3. Si la ventana de configuración se abre diciendo que faltan hooks, haga clic en **Reinstalar hooks**.
+3. La primera vez se abre la bienvenida: haga clic en **Conectar a Claude Code**.
 
 ## Desinstalar
 

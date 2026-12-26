@@ -79,7 +79,6 @@ public sealed class Texts
     public string TestLost;
     public string KeepIcon;
     public string TaskbarSettings;
-    public string SectionWelcome;
     public string WelcomeTitle;
     public string WelcomeIntro;
     public string StepConnect;
@@ -98,6 +97,12 @@ public sealed class Texts
     public string UpdateDownloading;
     public string UpdateReady;
     public string UpdateFailed;
+    public string CheckForUpdates;
+    public string UpdateChecking;
+    public string UpToDate;
+    public string UpdateCheckFailed;
+    public string UpdateUnexpected;
+    public string UpdatesByItself;
     public string Uninstall;
     public string UninstallConfirm;
     public string Snooze;
@@ -204,7 +209,6 @@ public sealed class Texts
         TestLost = "O teste foi enviado, mas não chegou ao Sinaleiro.",
         KeepIcon = "Manter o ícone à vista",
         TaskbarSettings = "Abrir ajustes da barra de tarefas",
-        SectionWelcome = "Boas-vindas",
         WelcomeTitle = "Boas-vindas ao Sinaleiro",
         WelcomeIntro = "Ele mostra um cartão no canto da tela quando uma sessão do Claude Code pede permissão, faz uma pergunta ou termina o que fazia. São três passos.",
         StepConnect = "Conecte ao Claude Code",
@@ -223,6 +227,12 @@ public sealed class Texts
         UpdateDownloading = "Baixando…",
         UpdateReady = "Pronto. A versão nova abre assim que nenhum cartão estiver esperando.",
         UpdateFailed = "Não deu para atualizar: {0}",
+        CheckForUpdates = "Verificar atualizações",
+        UpdateChecking = "Verificando…",
+        UpToDate = "Você está na versão mais recente. Verificado {0}.",
+        UpdateCheckFailed = "Não deu para verificar: {0}",
+        UpdateUnexpected = "o GitHub deu uma resposta inesperada.",
+        UpdatesByItself = "Esta cópia se atualiza sozinha, a cada 10 minutos.",
         Uninstall = "Desinstalar…",
         UninstallConfirm = "Desinstalar o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha.",
         Snooze = "Lembrar de novo em…",
@@ -322,7 +332,6 @@ public sealed class Texts
         TestLost = "The test was sent, but it did not reach the Sinaleiro.",
         KeepIcon = "Keep the icon in sight",
         TaskbarSettings = "Open taskbar settings",
-        SectionWelcome = "Welcome",
         WelcomeTitle = "Welcome to the Sinaleiro",
         WelcomeIntro = "It shows a card in the corner of the screen when a Claude Code session asks for permission, asks a question or finishes what it was doing. There are three steps.",
         StepConnect = "Connect to Claude Code",
@@ -341,6 +350,12 @@ public sealed class Texts
         UpdateDownloading = "Downloading…",
         UpdateReady = "Done. The new version opens as soon as no card is waiting.",
         UpdateFailed = "Could not update: {0}",
+        CheckForUpdates = "Check for updates",
+        UpdateChecking = "Checking…",
+        UpToDate = "You have the latest version. Checked {0}.",
+        UpdateCheckFailed = "Could not check: {0}",
+        UpdateUnexpected = "GitHub gave an unexpected answer.",
+        UpdatesByItself = "This copy updates by itself, every 10 minutes.",
         Uninstall = "Uninstall…",
         UninstallConfirm = "Uninstall the Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes.",
         Snooze = "Remind me again in…",
@@ -440,7 +455,6 @@ public sealed class Texts
         TestLost = "La prueba se envió, pero no llegó al Sinaleiro.",
         KeepIcon = "Mantener el icono a la vista",
         TaskbarSettings = "Abrir ajustes de la barra de tareas",
-        SectionWelcome = "Bienvenida",
         WelcomeTitle = "Le damos la bienvenida al Sinaleiro",
         WelcomeIntro = "Muestra una tarjeta en la esquina de la pantalla cuando una sesión de Claude Code pide permiso, hace una pregunta o termina lo que estaba haciendo. Son tres pasos.",
         StepConnect = "Conecte a Claude Code",
@@ -459,6 +473,12 @@ public sealed class Texts
         UpdateDownloading = "Descargando…",
         UpdateReady = "Listo. La nueva versión se abre en cuanto ninguna tarjeta esté esperando.",
         UpdateFailed = "No se pudo actualizar: {0}",
+        CheckForUpdates = "Buscar actualizaciones",
+        UpdateChecking = "Comprobando…",
+        UpToDate = "Tiene la versión más reciente. Comprobado {0}.",
+        UpdateCheckFailed = "No se pudo comprobar: {0}",
+        UpdateUnexpected = "GitHub dio una respuesta inesperada.",
+        UpdatesByItself = "Esta copia se actualiza sola, cada 10 minutos.",
         Uninstall = "Desinstalar…",
         UninstallConfirm = "¿Desinstalar el Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra.",
         Snooze = "Recordar de nuevo en…",

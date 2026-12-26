@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -14,7 +16,8 @@ using FileStream = System.IO.FileStream;
 public static class Screenshots
 {
     public static readonly string[] Files = { "cards.png", "history.png", "notices.png", "appearance.png", "connection.png", "general.png", "about.png" };
-    public static readonly string[] WelcomeFiles = { "welcome-window.png", "welcome-page.png" };
+    public static readonly string[] AboutFiles = { "about-check-failed.png", "about-update.png", "about-installed.png" };
+    public const string WelcomeFile = "welcome-window.png";
     public const string EntriesFile = "connection-entries.png";
 
     const double Scale = 1.5;
@@ -22,6 +25,9 @@ public static class Screenshots
     const double CardSpacing = 10;
     const string PlaceholderProfile = @"C:\Users\you\.claude";
     const string PlaceholderExe = @"C:\Tools\Sinaleiro.exe";
+    const string RunningRelease = "v1.3.0";
+    const string NewerRelease = "v1.4.0";
+    const string SampleFailure = "The remote server returned an error: (403) Forbidden.";
     static readonly Color DarkDesktop = Color.FromRgb(0x23, 0x27, 0x2F);
     static readonly Color LightDesktop = Color.FromRgb(0xDD, 0xE1, 0xE8);
 
@@ -55,7 +61,14 @@ public static class Screenshots
 
         var shown = new Connection { State = ConnectionState.Receiving, Installed = ClaudeHooks.Events.Length, Present = true, FileExists = true, Last = new LastEvent { At = DateTime.Now, Project = "demo" } };
         var settingsPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-screenshot-settings.json");
-        var window = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, false, PlaceholderExe, null, () => { });
+        var latest = RunningRelease;
+        var updater = new Updater(PlaceholderExe, RunningRelease, action => action(), () =>
+        {
+            if (latest == null) throw new WebException(SampleFailure);
+            return "{\"tag_name\":\"" + latest + "\",\"assets\":[{\"name\":\"Sinaleiro.exe\",\"browser_download_url\":\"https://example.invalid/Sinaleiro.exe\"}]}";
+        });
+        Ask(updater);
+        var window = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, PlaceholderExe, updater, () => { });
         SettingsTheme.Paint(window, light, false);
         for (var section = 0; section < SettingsWindow.SectionCount; section++)
         {
@@ -73,18 +86,34 @@ public static class Screenshots
         var entries = Descendants((DependencyObject)window.Content).OfType<Hyperlink>().First();
         entries.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent));
         DrawWindow(window, System.IO.Path.Combine(folder, EntriesFile));
+        foreach (var answer in new[] { null, NewerRelease })
+        {
+            latest = answer;
+            Ask(updater);
+            window.ShowSection(SettingsWindow.AboutSection);
+            DrawWindow(window, System.IO.Path.Combine(folder, AboutFiles[answer == null ? 0 : 1]));
+        }
         window.Close();
 
-        var firstPage = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, true, PlaceholderExe, null, () => { });
-        SettingsTheme.Paint(firstPage, light, false);
-        firstPage.ShowWelcome();
-        DrawWindow(firstPage, System.IO.Path.Combine(folder, WelcomeFiles[1]));
-        firstPage.Close();
+        var installed = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, null, null, () => { });
+        SettingsTheme.Paint(installed, light, false);
+        installed.ShowSection(SettingsWindow.AboutSection);
+        DrawWindow(installed, System.IO.Path.Combine(folder, AboutFiles[2]));
+        installed.Close();
 
         var welcome = new WelcomeWindow(() => texts, () => shown, answer => { });
         SettingsTheme.Paint(welcome, light, false);
-        DrawWindow(welcome, System.IO.Path.Combine(folder, WelcomeFiles[0]));
+        DrawWindow(welcome, System.IO.Path.Combine(folder, WelcomeFile));
         welcome.Close();
+    }
+
+    static void Ask(Updater updater)
+    {
+        using (var answered = new ManualResetEventSlim())
+        {
+            updater.Check(answered.Set);
+            answered.Wait();
+        }
     }
 
     static IEnumerable<DependencyObject> Descendants(DependencyObject parent)

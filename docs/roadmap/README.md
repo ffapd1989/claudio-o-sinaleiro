@@ -8,7 +8,6 @@ building. `docs/spec/notices.md` stays the source of truth for what the program 
 
 | # | Package | Size |
 | --- | --- | --- |
-| 05 | [First run and connection](05-first-run-and-connection.md) | medium |
 | 08 | [Plan card, stopped card, risk mark](08-plan-stopped-risk.md) | medium |
 | 10 | [Sessions panel and history](10-sessions-panel-and-history.md) | large |
 | 11 | [Launch kit](11-launch-kit.md) | medium |
@@ -19,8 +18,8 @@ building. `docs/spec/notices.md` stays the source of truth for what the program 
 Size: small is one working session, medium is two to four, large is more. The numbers only name the
 packages; the order is the table's, from the top down.
 
-The launch comes as soon as the program shows what Claude Code's own notification does not: a first
-run that explains itself (05), the card for a session that stopped (08) and the sessions panel (10).
+The launch comes as soon as the program shows what Claude Code's own notification does not: the card
+for a session that stopped (08) and the sessions panel (10).
 What sits below the launch waits for it, and may change places with what the first users ask for.
 
 One package at a time. Each builds on the ones above it, most of them edit the same files (`Texts`,

@@ -46,8 +46,9 @@ This repository is public. In every change:
   the rules.
 - The default sounds are the tones synthesized by `synthSound` in the same plugin file (Knock =
   knock, Chime = chime, Ping = ping, Alarm = alarm, Bubble = bubble).
-- The program writes to Claude Code's settings only when the user clicks Reinstall hooks or
-  Uninstall, and then only its own hook entries, with a backup (spec, "Hook entries"; ADR 0002).
+- The program writes to Claude Code's settings only when the user clicks Connect to Claude Code,
+  Repair, Remove hooks or Uninstall, and then only its own hook entries, with a backup (spec, "Hook
+  entries"; ADR 0002).
 - The release asset is always named `Sinaleiro.exe`: the updater and links outside the repository
   depend on that name.
 - The plugin listens on port 47821 with hooks of its own. The two programs do not depend on each
@@ -68,8 +69,8 @@ This repository is public. In every change:
   fake sessions. A `claude -p` session is dropped as headless, unless it inherits the VS Code
   entrypoint (see the spec).
 - A visible change is checked with a screenshot, on a display scaled above 100%.
-- `out\Sinaleiro.exe --screenshot <folder>` draws the cards, the history and each settings section into
-  image files at 150%, from placeholder samples, without the running program or the port
+- `out\Sinaleiro.exe --screenshot <folder>` draws the cards, the history, each settings section, each
+  connection state, each update status and the welcome into image files at 150%, from placeholder samples, without the running program or the port
   (`src/Screenshots.cs`); `--language pt|en|es` and `--theme dark|light` choose the variant. A new
   screen is added there. `powershell -File build.ps1 -Pictures` runs it and replaces
   `docs\screenshot.png`, the picture in the READMEs.
@@ -91,8 +92,9 @@ This repository is public. In every change:
   colors set in `SettingsWindow`. The window's background stays opaque: over Windows 11's translucent
   backdrop (Mica), WPF draws text without ClearType outside the cards and with wrong colors inside
   them.
-- To see the settings window as a new user does (hooks missing), start `out\Sinaleiro.exe` with
-  `CLAUDE_CONFIG_DIR` pointing to an empty folder: the window opens by itself.
+- To see the settings window with hooks missing, start `out\Sinaleiro.exe` with `CLAUDE_CONFIG_DIR`
+  pointing to an empty folder: the window opens by itself on Connection. The welcome opens only while
+  the Sinaleiro has no settings file of its own; `out\Sinaleiro.exe --welcome` shows it again.
 - A release: `powershell -File release.ps1 vX.Y.Z` from a clean clone whose `main` is pushed and
   green on GitHub. It only pushes the tag; `.github/workflows/release.yml` builds, tests, attests
   and publishes `Sinaleiro.exe` (ADR 0006). Only the maintainer asks for a release. It refuses a

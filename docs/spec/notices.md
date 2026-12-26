@@ -83,6 +83,8 @@ The Sinaleiro:
 - listens only on `127.0.0.1`, accepts only `POST` on that path with
   `content-type: application/json`, and answers `200` with `{}` before any work. The empty answer
   approves and denies nothing;
+- takes an event of the session `sinaleiro-test` as its own test: it shows the test cards and nothing
+  else (see "Connection");
 - drops events from headless runs (the header starts with `sdk-`). An event without the header
   counts as a watched session. A `claude -p` started from inside a VS Code session inherits
   `CLAUDE_CODE_ENTRYPOINT=claude-vscode` from it, so it is not recognized as headless and its
@@ -325,30 +327,95 @@ A list on the left leads to five sections; each change applies at once.
 **Appearance**: theme, highlight, glow, icon, font, text size, lines, width and minimum height of the
 cards (see "Appearance" under "The card").
 
-**Connection**, under the heading Claude Code hooks: how many of the 12 events of the table above
-have the Sinaleiro's entry in Claude Code's user settings, the path of that file, how long ago the
-last event arrived (or that none arrived since the program started), and the **Reinstall hooks**
-button (see "Hook entries"). The status refreshes every 2 seconds while the window is open.
+**Connection**: whether Claude Code's events reach the Sinaleiro, what to do when they do not, and
+the test cards (see "Connection" below).
 
 **General**:
 
 - **Language**: Automatic (Windows), Português, English or Español (see "Language");
 - **Start with Windows**, only on a standalone copy (see "Installation and updates"). Checked, the
   program starts at sign-in from where it is. Unchecking it takes the program out of the sign-in;
+- **Keep the icon in sight**, with a button that opens the taskbar page of Windows' settings, where
+  the icon can be taken out of the overflow. Windows 11 keeps a new icon there, and a program cannot
+  pin its own;
 - at the end and apart from the rest, **Uninstall…** (see "Uninstall").
 
 **About**: the icon, the name, the line that names the traffic light (Claudio), the version and build
-date, the offer of a new release when there is one (see "Updates of a standalone copy"), one sentence
+date, the update status (see "Updates of a standalone copy"), one sentence
 on what the program does, the repository link, "Made by Felipe Drummond · devensor.dev" and, below,
 the Porto Alegre skyline (the Guaíba bridge, the Gasômetro, the Santa Cruz building, the Cathedral
 and the Dores church) drawn in lines, with no shading, `#006699` in the light theme and `#4AA3C7` in
 the dark one, and "made in Porto Alegre" under it.
 
-When the program starts and the hook entries are missing, or the file cannot be read, the settings
-window opens by itself.
+The first start on a Windows account opens the welcome (see "Welcome"). On a later start with hook
+entries missing, or with a file that cannot be read, the settings window opens by itself on
+Connection.
 
-Settings live in `%APPDATA%\claudio-o-sinaleiro\settings.json`, one per Windows user. A second
-Sinaleiro started in the same Windows session closes itself.
+Settings live in `%APPDATA%\claudio-o-sinaleiro\settings.json`, one per Windows user. The first
+start writes that file.
+
+Only one Sinaleiro runs in a Windows session. Starting the executable while one runs closes the new
+one and makes the running one open its settings window: that is the way to the settings when the
+icon is out of sight. A start at sign-in and a version taking over from another open nothing. The
+sign-in start is told by the `--startup` argument, which the Start with Windows value and the
+installed copy's sign-in task carry, and the takeover by `--succeeds`.
+
+### Welcome
+
+The first start on a Windows account (the Sinaleiro has no settings file yet) opens a window of its
+own with three numbered steps:
+
+1. **Connect to Claude Code**: the status and the buttons of the Connection section;
+2. **See the test cards**: the test of the Connection section;
+3. **Keep the icon in sight**: where the icon lives, why Windows hides it, and the button that opens
+   the taskbar page of Windows' settings.
+
+**Done** closes it, and so does the window's close button at any step. It does not come back: a user
+who already has a settings file never sees it.
+
+### Connection
+
+The section says in one sentence whether Claude Code's events reach the Sinaleiro, with a dot beside
+it: green when connected, yellow when the next step is the user's, red otherwise. Each state has at
+most one main button. The first row of this table that applies is the state:
+
+| State | When | Main button |
+| --- | --- | --- |
+| Settings cannot be read | Claude Code's user settings are not a JSON object, or their `hooks` is not an object | Open file |
+| Claude Code not found | the folder of that file does not exist | How to install Claude Code, which opens its setup page |
+| Blocked by the organization | Claude Code's managed settings turn on `allowManagedHooksOnly`, or list `allowedHttpHookUrls` and no pattern there or in the user's own list matches the Sinaleiro's address | none; the hint says whom to ask |
+| Not connected | no entry in the file points to the Sinaleiro's address | Connect to Claude Code |
+| Needs repair | fewer than the 12 events count as installed (see "Hook entries") | Repair |
+| Hooks turned off | the file has `"disableAllHooks": true` | Open file |
+| Port taken | the Sinaleiro is not listening | none; it tries again every minute |
+| Connected, events arriving | an event arrived since the program started | none; it says how long ago the last event arrived and the folder of the session that sent it |
+| Connected, no event yet | none of the above | none; the hint says to reopen sessions that were already open, and that `http` hooks need Claude Code 2.1.63 or newer |
+
+An event from a headless run counts as arrived, and the Sinaleiro's own test does not. The status
+refreshes every 2 seconds while the window is open.
+
+The managed settings are read from `managed-settings.json` and `managed-settings.d\*.json` in
+`%ProgramFiles%\ClaudeCode`, from `remote-settings.json` beside the user settings, and from the
+`Settings` value of `HKLM\SOFTWARE\Policies\ClaudeCode`, or of the same key under `HKCU` when none of
+the others exists. Claude Code skips in silence an `http` hook whose address is not allowed (measured
+on 2.1.355), so without this state the window would say connected while no notice arrived.
+
+Below the status:
+
+- **See what will be written**, while not connected or in need of repair, shows the entries and the
+  file they go into, with **Copy** for a user who prefers to paste them by hand;
+- **Open file**, when the file exists, opens Claude Code's user settings in the program Windows uses
+  for `.json` files, or in Notepad when there is none;
+- **Remove hooks**, when the file has an entry of the Sinaleiro, removes them and leaves the program
+  installed (see "Hook entries");
+- **Details** shows how many of the 12 events are installed and the path of the file.
+
+A second card has **Show test cards**. It posts a test event to the Sinaleiro's own port, as Claude
+Code does, and the sample cards of each kind, with their sounds, show when that event arrives: the
+test proves the listener, and not only the drawing. With the port taken the test is not sent, and the
+window says so; it also says when the event could not be sent, with the reason, or did not arrive
+within 3 seconds. **Test cards** in the icon's menu shows the same cards without going through the
+port.
 
 ### Hook entries
 
@@ -357,16 +424,20 @@ The file is Claude Code's user settings: `settings.json` in `%CLAUDE_CONFIG_DIR%
 fires for it (no matcher or `*`; on `PreToolUse`, also a matcher that lists `AskUserQuestion`) and
 holds an `http` entry to the Sinaleiro's address with the entrypoint header and its allowed variable.
 
-**Reinstall hooks** reads the file and, for each event:
+**Connect to Claude Code** and **Repair** read the file and, for each event:
 
 - an entry to the Sinaleiro's address that is wrong is replaced in place by the right one;
 - an event with no entry gets a group of its own at the end of its list;
 - everything else stays as it was: other hooks, other keys, the order of the groups.
 
-It writes only when something changed. Before writing, it keeps the previous file as
+**Remove hooks** takes the Sinaleiro's entries out, along with any group or event they leave empty,
+and leaves everything else as it was. Uninstall does the same (see "Uninstall").
+
+Each of them writes only when something changed. Before writing, it keeps the previous file as
 `settings.json.bak`; the new file is indented with two spaces, in UTF-8 without a byte order mark. A
 file that is not a JSON object, or whose `hooks` is not an object, is never rewritten: the window
-says so. Sessions already open may need to be reopened to send the events.
+says so. Sessions already open may need to be reopened to send the events. No button restores the
+`.bak`: every write replaces it, so after a second write it no longer holds the user's original.
 
 ## Language
 
@@ -384,8 +455,8 @@ administrator rights.
 **Standalone copy.** `Sinaleiro.exe` from the repository's Releases page, run from wherever it was
 saved. It is not signed, so Windows SmartScreen asks for confirmation the first time ("More info",
 then "Run anyway"). It offers new releases (see below). The first time it
-runs on a Windows account (no settings file yet), it turns Start with Windows on; while the hook
-entries are missing, its settings window opens by itself at start.
+runs on a Windows account (no settings file yet), it turns Start with Windows on and shows the
+welcome.
 
 **Installed copy.** One command, run from a clone of the repository:
 
@@ -398,7 +469,8 @@ entries are missing, its settings window opens by itself at start.
 
 A copy counts as installed when the installation's version pointer
 (`%LOCALAPPDATA%\claudio-o-sinaleiro\current.txt`) exists. Its settings window does not offer Start
-with Windows: the installation already starts it at sign-in.
+with Windows: the installation already starts it at sign-in. Its first start shows the welcome too,
+and its About section says "This copy updates by itself, every 10 minutes".
 
 ### Updates of a standalone copy
 
@@ -417,6 +489,14 @@ Nothing is downloaded before that click. Then the program:
 A failure (no network, a folder without write permission) shows "Could not update" with the reason,
 and the old version keeps running. Builds that are not releases (installed copies, development
 builds) never ask GitHub.
+
+While no newer release is known, the About section of such a copy has **Check for updates**, which
+asks GitHub at once. The button is off and the line above it says "Checking…" until the answer
+comes. Then the line says "You have the latest version", with how long ago GitHub last answered, or
+"Could not check", with the reason: no network, GitHub's limit of 60 such requests per hour for each
+address, or an answer that is not a release with `Sinaleiro.exe`. The automatic checks write the same
+line, so a check that failed at start is told there. When a newer release is found, the offer takes
+the place of the button.
 
 ### Uninstall
 
@@ -480,15 +560,43 @@ an installed copy.
 | Language label | Idioma | Language | Idioma |
 | Language list | Automático (Windows) · Português · English · Español | Automatic (Windows) · Português · English · Español | Automático (Windows) · Português · English · Español |
 | Start with Windows | Iniciar com o Windows | Start with Windows | Iniciar con Windows |
-| Hooks heading | Hooks do Claude Code | Claude Code hooks | Hooks de Claude Code |
+| Icon row and its button | Manter o ícone à vista · Abrir ajustes da barra de tarefas | Keep the icon in sight · Open taskbar settings | Mantener el icono a la vista · Abrir ajustes de la barra de tareas |
 | Hooks count | {n} de 12 eventos no settings.json | {n} of 12 events in settings.json | {n} de 12 eventos en settings.json |
 | Settings file unreadable | O settings.json não é um JSON válido, e o Sinaleiro não mexe nele. | settings.json is not valid JSON, and the Sinaleiro leaves it alone. | settings.json no es un JSON válido, y el Sinaleiro no lo toca. |
-| Last event | Último evento recebido: {idade} | Last event received: {age} | Último evento recibido: {edad} |
-| No event yet | Nenhum evento recebido desde que o Sinaleiro abriu | No event received since the Sinaleiro started | Ningún evento recibido desde que se abrió el Sinaleiro |
-| Reinstall button | Reinstalar hooks | Reinstall hooks | Reinstalar hooks |
-| Hooks written | Hooks gravados. Sessões já abertas podem precisar ser reabertas. | Hooks written. Sessions already open may need to be reopened. | Hooks guardados. Puede que haya que reabrir las sesiones ya abiertas. |
-| Hooks already right | Os hooks já estavam certos, e nada mudou. | The hooks were already right, and nothing changed. | Los hooks ya estaban bien, y no cambió nada. |
+| Settings file unreadable, hint | Corrija o arquivo. O Sinaleiro confere de novo sozinho. | Fix the file. The Sinaleiro checks again by itself. | Corrija el archivo. El Sinaleiro vuelve a comprobarlo solo. |
+| Last event | Último evento recebido: {idade}. | Last event received: {age}. | Último evento recibido: {edad}. |
+| Last event, with its session | Último evento recebido: {idade}, da sessão em {pasta}. | Last event received: {age}, from the session in {folder}. | Último evento recibido: {edad}, de la sesión en {carpeta}. |
+| Not connected | O Sinaleiro ainda não está conectado ao Claude Code. | The Sinaleiro is not connected to Claude Code yet. | El Sinaleiro todavía no está conectado a Claude Code. |
+| Not connected, hint | Conectar grava as entradas de hook do Sinaleiro no settings.json do Claude Code, uma para cada evento, e não mexe no resto do arquivo. O arquivo anterior fica guardado como settings.json.bak. | Connecting writes the Sinaleiro's hook entries to Claude Code's settings.json, one for each event, and leaves the rest of the file alone. The previous file is kept as settings.json.bak. | Conectar escribe las entradas de hook del Sinaleiro en el settings.json de Claude Code, una por evento, y no toca el resto del archivo. El archivo anterior queda guardado como settings.json.bak. |
+| Needs repair | A conexão com o Claude Code está incompleta. | The connection to Claude Code is incomplete. | La conexión con Claude Code está incompleta. |
+| Needs repair, hint | Faltam entradas do Sinaleiro no settings.json, ou as que estão lá são de uma versão anterior. Reparar regrava só as entradas dele. | Some of the Sinaleiro's entries are missing from settings.json, or the ones there come from an earlier version. Repair rewrites only its own entries. | Faltan entradas del Sinaleiro en settings.json, o las que hay son de una versión anterior. Reparar reescribe solo sus entradas. |
+| Connected, no event yet | Conectado ao Claude Code. Nenhum evento chegou ainda. | Connected to Claude Code. No event has arrived yet. | Conectado a Claude Code. Todavía no llegó ningún evento. |
+| Connected, no event yet, hint | O primeiro evento chega quando uma sessão do Claude Code pedir algo ou terminar. Se nada chegar, reabra as sessões que já estavam abertas e confira se o Claude Code é da versão 2.1.63 ou mais nova. | The first event arrives when a Claude Code session asks for something or finishes. If nothing arrives, reopen the sessions that were already open and check that Claude Code is version 2.1.63 or newer. | El primer evento llega cuando una sesión de Claude Code pide algo o termina. Si no llega nada, reabra las sesiones que ya estaban abiertas y compruebe que Claude Code sea de la versión 2.1.63 o posterior. |
+| Connected, events arriving | Conectado ao Claude Code e recebendo eventos. | Connected to Claude Code and receiving events. | Conectado a Claude Code y recibiendo eventos. |
+| Claude Code not found | O Claude Code não foi encontrado neste computador. | Claude Code was not found on this computer. | No se encontró Claude Code en este equipo. |
+| Claude Code not found, hint | A pasta de configuração dele ({pasta}) não existe. Instale o Claude Code e abra-o uma vez. | Its configuration folder ({folder}) does not exist. Install Claude Code and open it once. | Su carpeta de configuración ({carpeta}) no existe. Instale Claude Code y ábralo una vez. |
+| Hooks turned off | Os hooks estão desligados no Claude Code. | Hooks are turned off in Claude Code. | Los hooks están desactivados en Claude Code. |
+| Hooks turned off, hint | O settings.json tem "disableAllHooks": true. Enquanto essa linha estiver lá, nenhum aviso chega. | settings.json has "disableAllHooks": true. While that line is there, no notice arrives. | settings.json tiene "disableAllHooks": true. Mientras esa línea esté ahí, no llega ningún aviso. |
+| Blocked by the organization | Sua organização não deixa o Claude Code usar os hooks do Sinaleiro. | Your organization does not let Claude Code use the Sinaleiro's hooks. | Su organización no deja que Claude Code use los hooks del Sinaleiro. |
+| Blocked by the organization, hint | As configurações gerenciadas por ela só aceitam os hooks que ela escolheu. Fale com quem administra o Claude Code na sua organização. | Its managed settings accept only the hooks it chose. Talk to whoever administers Claude Code in your organization. | Su configuración administrada solo acepta los hooks que ella eligió. Hable con quien administra Claude Code en su organización. |
+| Port taken | A porta 47822 está em uso por outro programa. | Port 47822 is in use by another program. | El puerto 47822 está en uso por otro programa. |
+| Port taken, hint | Sem ela, os eventos do Claude Code não chegam. O Sinaleiro tenta de novo a cada minuto. | Without it, Claude Code's events do not arrive. The Sinaleiro tries again every minute. | Sin él, los eventos de Claude Code no llegan. El Sinaleiro lo intenta de nuevo cada minuto. |
+| Connection buttons | Conectar ao Claude Code · Reparar · Como instalar o Claude Code · Abrir arquivo · Remover hooks | Connect to Claude Code · Repair · How to install Claude Code · Open file · Remove hooks | Conectar a Claude Code · Reparar · Cómo instalar Claude Code · Abrir archivo · Quitar hooks |
+| Connection links | Ver o que será gravado · Detalhes | See what will be written · Details | Ver lo que se escribirá · Detalles |
+| Entries introduction | Estas entradas entram na chave "hooks" de {arquivo}. Quem preferir pode copiá-las e colar no arquivo à mão. | These entries go under the "hooks" key of {file}. You can also copy them and paste them into the file by hand. | Estas entradas van en la clave "hooks" de {archivo}. También puede copiarlas y pegarlas en el archivo a mano. |
+| Copy button, before and after | Copiar / Copiado | Copy / Copied | Copiar / Copiado |
 | Hooks not written | Não deu para gravar o settings.json: {erro} | Could not write settings.json: {error} | No se pudo guardar settings.json: {error} |
+| Test hint | Envia um evento de teste pela porta 47822, como o Claude Code faz, e mostra um cartão de cada tipo, com o som. | Sends a test event through port 47822, as Claude Code does, and shows a card of each kind, with its sound. | Envía un evento de prueba por el puerto 47822, como hace Claude Code, y muestra una tarjeta de cada tipo, con su sonido. |
+| Test button | Mostrar cartões de teste | Show test cards | Mostrar tarjetas de prueba |
+| Test arrived | O evento de teste chegou, e os cartões estão no canto da tela. | The test event arrived, and the cards are in the corner of the screen. | El evento de prueba llegó, y las tarjetas están en la esquina de la pantalla. |
+| Test not sent | O teste não foi enviado: a porta 47822 está em uso por outro programa. | The test was not sent: port 47822 is in use by another program. | La prueba no se envió: el puerto 47822 está en uso por otro programa. |
+| Test failed | O teste não chegou: {erro} | The test did not arrive: {error} | La prueba no llegó: {error} |
+| Test lost | O teste foi enviado, mas não chegou ao Sinaleiro. | The test was sent, but it did not reach the Sinaleiro. | La prueba se envió, pero no llegó al Sinaleiro. |
+| Welcome title | Boas-vindas ao Sinaleiro | Welcome to the Sinaleiro | Le damos la bienvenida al Sinaleiro |
+| Welcome introduction | Ele mostra um cartão no canto da tela quando uma sessão do Claude Code pede permissão, faz uma pergunta ou termina o que fazia. São três passos. | It shows a card in the corner of the screen when a Claude Code session asks for permission, asks a question or finishes what it was doing. There are three steps. | Muestra una tarjeta en la esquina de la pantalla cuando una sesión de Claude Code pide permiso, hace una pregunta o termina lo que estaba haciendo. Son tres pasos. |
+| Welcome steps | Conecte ao Claude Code · Veja os cartões de teste · Deixe o ícone à vista | Connect to Claude Code · See the test cards · Keep the icon in sight | Conecte a Claude Code · Vea las tarjetas de prueba · Deje el icono a la vista |
+| Welcome, the icon step | O Sinaleiro fica na área de notificação, ao lado do relógio, e é por ali que se abrem o histórico e os ajustes. O Windows guarda ícones novos atrás da seta: arraste o do Sinaleiro para fora dela, ou ligue-o nos ajustes da barra de tarefas. | The Sinaleiro lives in the notification area, beside the clock, and that is where the history and the settings open from. Windows keeps new icons behind the arrow: drag the Sinaleiro's out of it, or turn it on in the taskbar settings. | El Sinaleiro vive en el área de notificación, junto al reloj, y desde ahí se abren el historial y los ajustes. Windows guarda los iconos nuevos detrás de la flecha: arrastre el del Sinaleiro fuera de ella, o actívelo en los ajustes de la barra de tareas. |
+| Welcome's last button | Concluir | Done | Listo |
 | Traffic light's name | O sinaleiro atende por Claudio. | The traffic light answers to Claudio. | El semáforo responde al nombre de Claudio. |
 | About sentence | Mostra, em cartões no canto da tela, quando uma sessão do Claude Code pede permissão, faz uma pergunta ou termina o que fazia. | Shows, as cards in the corner of the screen, when a Claude Code session asks for permission, asks a question or finishes what it was doing. | Muestra, en tarjetas en la esquina de la pantalla, cuando una sesión de Claude Code pide permiso, hace una pregunta o termina lo que estaba haciendo. |
 | Version | Versão {versão} | Version {version} | Versión {versión} |
@@ -500,6 +608,12 @@ an installed copy.
 | Downloading | Baixando… | Downloading… | Descargando… |
 | Update ready | Pronto. A versão nova abre assim que nenhum cartão estiver esperando. | Done. The new version opens as soon as no card is waiting. | Listo. La nueva versión se abre en cuanto ninguna tarjeta esté esperando. |
 | Update failed | Não deu para atualizar: {erro} | Could not update: {error} | No se pudo actualizar: {error} |
+| Check button | Verificar atualizações | Check for updates | Buscar actualizaciones |
+| Checking | Verificando… | Checking… | Comprobando… |
+| Up to date | Você está na versão mais recente. Verificado {idade}. | You have the latest version. Checked {age}. | Tiene la versión más reciente. Comprobado {edad}. |
+| Check failed | Não deu para verificar: {erro} | Could not check: {error} | No se pudo comprobar: {error} |
+| Check failed, answer not understood | o GitHub deu uma resposta inesperada. | GitHub gave an unexpected answer. | GitHub dio una respuesta inesperada. |
+| Installed copy's updates | Esta cópia se atualiza sozinha, a cada 10 minutos. | This copy updates by itself, every 10 minutes. | Esta copia se actualiza sola, cada 10 minutos. |
 | Uninstall button | Desinstalar… | Uninstall… | Desinstalar… |
 | Uninstall confirmation | Desinstalar o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha. | Uninstall the Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes. | ¿Desinstalar el Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra. |
 

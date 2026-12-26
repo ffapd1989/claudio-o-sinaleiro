@@ -9,8 +9,7 @@ settings.
   show.
 - The stack limit (4) and the reminder times (3, 5, 10, 15 minutes) are fixed.
 - No setting can be put back to its default, and settings do not travel between machines.
-- A standalone copy checks for releases on its own schedule and shows nothing about what a release
-  brings.
+- A standalone copy offers a new release and shows nothing about what it brings.
 
 ## Scope
 
@@ -23,8 +22,8 @@ settings.
 - **Preview inside the window**, drawn with the card's own component, so the effect of a change is
   seen without looking for the sample cards on screen.
 - **Export and import** the settings as one file.
-- **Updates**, on a standalone copy: Check now, and the notes of the release offered, taken from the
-  release the updater already asks GitHub about.
+- **Updates**, on a standalone copy: the notes of the release offered, taken from the release the
+  updater already asks GitHub about. Check for updates is already in About.
 - **About**: Report a problem (opens the bug form (`.github/ISSUE_TEMPLATE/bug.yml`, fields `version` and `windows`) with the version and the Windows
   version filled in through the address, sending nothing by itself), What's new (the changelog),
   license and privacy.
@@ -55,6 +54,5 @@ settings.
   broken file, for restoring a section and for the stack limit.
 - Screenshots of the stack in each corner at 150%, of the preview, of the Updates block with a
   release offered, and the maintainer's confirmation on a second monitor.
-- Check now with no network shows the reason and changes nothing.
 - The spec's "Appearance", "The stack", "Remind me again", "History", "Settings" and "Updates of a
   standalone copy" sections, `PRIVACY.md` and `LIMITS.md` say the new behavior.

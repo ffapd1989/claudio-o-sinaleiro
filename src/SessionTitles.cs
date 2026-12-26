@@ -54,7 +54,7 @@ public sealed class SessionTitles
         string title;
         lock (guard) title = ReadTitle(transcript, session);
         if (!string.IsNullOrEmpty(title)) return title;
-        var folder = FolderName(cwd);
+        var folder = ProjectName(cwd);
         return folder.Length > 0 ? folder : Fallback;
     }
 
@@ -66,6 +66,14 @@ public sealed class SessionTitles
             Seen state;
             return transcript != null && seen.TryGetValue(transcript, out state) && state.StartingFolder != null ? state.StartingFolder : cwd;
         }
+    }
+
+    public static string ProjectName(string cwd)
+    {
+        var parts = (cwd ?? "").Split(new[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
+        for (var at = 1; at + 2 < parts.Length; at++)
+            if (parts[at].Equals(".claude", StringComparison.OrdinalIgnoreCase) && parts[at + 1].Equals("worktrees", StringComparison.OrdinalIgnoreCase)) return parts[at - 1];
+        return FolderName(cwd);
     }
 
     public static string FolderName(string cwd)

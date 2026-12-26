@@ -79,6 +79,19 @@ static class SessionTitlesTests
         Check.Equal(@"C:\work\demo", titles.FolderOf(null, @"C:\work\demo", "f3"));
     }
 
+    [Case("a session in a Claude Code worktree belongs to the project the worktree is of")]
+    static void WorktreeProject()
+    {
+        Check.Equal("demo", SessionTitles.ProjectName(@"C:\work\demo\.claude\worktrees\pinned-panel"));
+        Check.Equal("demo", SessionTitles.ProjectName(@"C:\work\demo\.claude\worktrees\pinned-panel\src"));
+        Check.Equal("demo", SessionTitles.ProjectName("/home/you/demo/.Claude/Worktrees/fix"));
+        Check.Equal("src", SessionTitles.ProjectName(@"C:\work\demo\src"));
+        Check.Equal("", SessionTitles.ProjectName(null));
+        var done = new NoticeState(() => Texts.For(Locale.En)).Apply(HookEvent.Parse("{\"hook_event_name\":\"Stop\",\"session_id\":\"w1\",\"cwd\":\"C:\\\\work\\\\demo\\\\.claude\\\\worktrees\\\\fix\"}", null), DateTime.Now, null, key => false);
+        Check.Equal("demo", done.Project);
+        Check.Equal("demo", new SessionTitles(new string[0]).Of(null, @"C:\work\demo\.claude\worktrees\fix", "w1"));
+    }
+
     [Case("no title falls back to the folder")]
     static void FolderFallback()
     {

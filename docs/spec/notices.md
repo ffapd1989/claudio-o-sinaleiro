@@ -98,6 +98,9 @@ The Sinaleiro:
   with `-` in place of every character that is not a letter or a digit. The event's own `cwd` follows
   the session's `cd` commands, often out of the project, and counts only while the history does not
   say;
+- names the project after that folder. A session inside a Claude Code worktree
+  (`<project>\.claude\worktrees\<name>`) is named after the project the worktree is of, not after
+  the worktree;
 - with the port taken by another program, stays deaf, says so on the icon and tries again every 60
   seconds.
 

@@ -53,7 +53,7 @@ public sealed class Sessions
         if (title != null || row.Cwd == null)
         {
             row.Cwd = hookEvent.Cwd;
-            row.Project = SessionTitles.FolderName(hookEvent.Cwd);
+            row.Project = SessionTitles.ProjectName(hookEvent.Cwd);
         }
         switch (hookEvent.Name)
         {

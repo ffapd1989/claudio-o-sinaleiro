@@ -117,7 +117,7 @@ static class Program
                 }));
                 return;
             }
-            Volatile.Write(ref lastEvent, new LastEvent { At = DateTime.Now, Project = hookEvent == null || string.IsNullOrEmpty(hookEvent.Cwd) ? null : SessionTitles.FolderName(hookEvent.Cwd) });
+            Volatile.Write(ref lastEvent, new LastEvent { At = DateTime.Now, Project = hookEvent == null || string.IsNullOrEmpty(hookEvent.Cwd) ? null : SessionTitles.ProjectName(hookEvent.Cwd) });
             if (hookEvent == null || hookEvent.Headless) return;
             log.Write(hookEvent.Name + " " + hookEvent.Session);
             string title = null;

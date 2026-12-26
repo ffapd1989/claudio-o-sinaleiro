@@ -143,7 +143,7 @@ public sealed class NoticeState
             Tool = tool,
             Mark = mark,
             Cwd = hookEvent.Cwd,
-            Project = SessionTitles.FolderName(hookEvent.Cwd),
+            Project = SessionTitles.ProjectName(hookEvent.Cwd),
             Title = title,
             Kind = kind,
             Detail = Detail.From(hookEvent, texts()),

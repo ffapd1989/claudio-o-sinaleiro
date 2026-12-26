@@ -25,6 +25,10 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 - **History:** search, filters by kind and by project, and Clear history. It is now a tab of the same
   panel.
 
+### Fixed
+
+- A session in a Claude Code worktree shows its project's name, not the worktree's.
+
 ## [1.4.0] - 2026-12-26
 
 ### Added

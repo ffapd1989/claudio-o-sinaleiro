@@ -49,7 +49,7 @@ public sealed class WelcomeWindow : Window
             Step(2, current.StepTest, SettingsWindow.TestBlock(current, test)),
             Step(3, current.StepIcon, icon)));
         page.Children.Add(finish);
-        Content = new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+        Content = new TitleBar(this).Over(new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false }, current);
 
         clock.Tick += (sender, args) => status.Refresh();
         clock.Start();

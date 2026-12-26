@@ -46,6 +46,7 @@ public sealed class SettingsWindow : Window
     readonly Action uninstall;
     readonly DispatcherTimer clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
     readonly List<ConnectionPanel> connectionPanels = new List<ConnectionPanel>();
+    readonly TitleBar titleBar;
     int section;
     bool volumeMoved;
     string updateState;
@@ -79,6 +80,7 @@ public sealed class SettingsWindow : Window
         UseLayoutRounding = true;
         using (var stream = TrayIcon.OpenIcon()) Icon = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         SettingsTheme.Apply(this);
+        titleBar = new TitleBar(this);
         Build();
         clock.Tick += (sender, args) =>
         {
@@ -144,7 +146,7 @@ public sealed class SettingsWindow : Window
         Grid.SetColumn(scroll, 1);
         layout.Children.Add(navigation);
         layout.Children.Add(scroll);
-        Content = layout;
+        Content = titleBar.Over(layout, current);
     }
 
     public void ShowSection(int index)

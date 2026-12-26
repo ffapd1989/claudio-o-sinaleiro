@@ -8,8 +8,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ### Changed
 
-- Window mode has a title bar of its own, in the panel's colors and flush with the rest of the
-  window, in place of the Windows one.
+- Window mode, the settings and the welcome have a title bar of their own, in the window's colors
+  and flush with the rest of it, in place of the Windows one.
 
 ## [1.6.0] - 2026-12-26
 

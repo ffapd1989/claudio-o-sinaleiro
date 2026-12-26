@@ -462,8 +462,9 @@ for the user (see "Active sessions"), the tooltip says how many, and the traffic
 the lamps of what they ask: the yellow one for a permission, the orange one for a question. The other
 lamps go dark until no session waits.
 
-The settings window follows Windows: light or dark with Windows' app theme, the Windows accent color
-on its controls and a dark title bar in the dark theme. Its background is opaque, so its text uses
+The settings window follows Windows: light or dark with Windows' app theme and the Windows accent
+color on its controls. Its title bar is the Sinaleiro's own, as window mode's is (see "Window
+mode"), in the window's colors, and so is the welcome's, which has no Maximize. Its background is opaque, so its text uses
 ClearType when Windows has it on, as the cards' does. It changes with Windows while open, and in a
 high contrast theme it uses that theme's colors. It carries the program's icon, can be resized down to a minimum size and
 scrolls when its content is taller than the window, which never opens taller than the screen's work
@@ -741,7 +742,7 @@ an installed copy.
 | Panel layouts | Por projeto · Por estado · Lista · Sessões e histórico juntos | By project · By state · List · Sessions and history together | Por proyecto · Por estado · Lista · Sesiones e historial juntos |
 | Window mode row | Modo janela: as sessões numa janela comum, no lugar dos cartões | Window mode: the sessions in a regular window, in place of the cards | Modo ventana: las sesiones en una ventana común, en lugar de las tarjetas |
 | Window mode, the panel's button | Abrir em modo janela · Sair do modo janela | Open in window mode · Leave window mode | Abrir en modo ventana · Salir del modo ventana |
-| Window mode, title bar buttons | Minimizar · Maximizar · Restaurar · Fechar | Minimize · Maximize · Restore · Close | Minimizar · Maximizar · Restaurar · Cerrar |
+| Title bar buttons | Minimizar · Maximizar · Restaurar · Fechar | Minimize · Maximize · Restore · Close | Minimizar · Maximizar · Restaurar · Cerrar |
 | Window mode, above the others | Sempre no topo | Always on top | Siempre encima |
 | Window mode, own size | Customizar também o modo janela · Tamanho da letra no modo janela · Aplicar também aos cartões do Histórico | Customize the window mode too · Text size in window mode · Apply to the History cards too | Personalizar también el modo ventana · Tamaño de la letra en modo ventana · Aplicar también a las tarjetas del Historial |
 | Icon's click row | O clique no ícone abre | A click on the icon opens | El clic en el icono abre |

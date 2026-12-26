@@ -49,8 +49,8 @@ Sobre. **Verificar atualizações**, na mesma seção, consulta na hora.
 - **Lembrar de novo**: passe o mouse no cartão, clique no relógio do canto de baixo e escolha 3, 5, 10 ou 15 minutos.
 - **Sessões ativas**: todas as sessões do Claude Code e o que cada uma faz (esperando você,
   trabalhando, parada ou ociosa), agrupadas por projeto ou por estado. O clique leva à sessão.
-- **Painel fixo**: as sessões numa janela comum, que você posiciona e encaixa como qualquer outra,
-  no lugar dos cartões. Fechado ou minimizado, os cartões voltam.
+- **Modo janela**: o mesmo painel numa janela comum que fica aberta, que você posiciona e encaixa
+  como qualquer outra, no lugar dos cartões. Fechada ou minimizada, os cartões voltam.
 - **Histórico**: os últimos 50 avisos, ainda clicáveis, com busca e filtros, guardados só na memória.
 
 ## Instalar pelo código, com atualização automática

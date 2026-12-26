@@ -127,6 +127,8 @@ public sealed class Texts
     public string PinnedPanel;
     public string PinnedPanelRow;
     public string AlwaysOnTop;
+    public string OpenInWindowMode;
+    public string LeaveWindowMode;
     public string CustomizePinned;
     public string PinnedTextSize;
     public string PinnedHistoryToo;
@@ -268,11 +270,13 @@ public sealed class Texts
         SessionsTitle = "Sessões ativas",
         GoToNext = "Ir para a que espera há mais tempo",
         IconClick = "O clique no ícone abre",
-        PinnedPanel = "Painel fixo",
-        PinnedPanelRow = "Painel fixo: as sessões numa janela comum, no lugar dos cartões",
+        PinnedPanel = "Modo janela",
+        PinnedPanelRow = "Modo janela: as sessões numa janela comum, no lugar dos cartões",
         AlwaysOnTop = "Sempre no topo",
-        CustomizePinned = "Customizar também o painel fixo",
-        PinnedTextSize = "Tamanho da letra do painel fixo",
+        OpenInWindowMode = "Abrir em modo janela",
+        LeaveWindowMode = "Sair do modo janela",
+        CustomizePinned = "Customizar também o modo janela",
+        PinnedTextSize = "Tamanho da letra no modo janela",
         PinnedHistoryToo = "Aplicar também aos cartões do Histórico",
         SearchHistory = "Buscar no histórico",
         AllProjects = "Todos os projetos",
@@ -414,11 +418,13 @@ public sealed class Texts
         SessionsTitle = "Active sessions",
         GoToNext = "Go to the one waiting the longest",
         IconClick = "A click on the icon opens",
-        PinnedPanel = "Pinned panel",
-        PinnedPanelRow = "Pinned panel: the sessions in a regular window, in place of the cards",
+        PinnedPanel = "Window mode",
+        PinnedPanelRow = "Window mode: the sessions in a regular window, in place of the cards",
         AlwaysOnTop = "Always on top",
-        CustomizePinned = "Customize the pinned panel too",
-        PinnedTextSize = "Text size of the pinned panel",
+        OpenInWindowMode = "Open in window mode",
+        LeaveWindowMode = "Leave window mode",
+        CustomizePinned = "Customize the window mode too",
+        PinnedTextSize = "Text size in window mode",
         PinnedHistoryToo = "Apply to the History cards too",
         SearchHistory = "Search the history",
         AllProjects = "All projects",
@@ -560,11 +566,13 @@ public sealed class Texts
         SessionsTitle = "Sesiones activas",
         GoToNext = "Ir a la que más tiempo lleva esperando",
         IconClick = "El clic en el icono abre",
-        PinnedPanel = "Panel anclado",
-        PinnedPanelRow = "Panel anclado: las sesiones en una ventana común, en lugar de las tarjetas",
+        PinnedPanel = "Modo ventana",
+        PinnedPanelRow = "Modo ventana: las sesiones en una ventana común, en lugar de las tarjetas",
         AlwaysOnTop = "Siempre encima",
-        CustomizePinned = "Personalizar también el panel anclado",
-        PinnedTextSize = "Tamaño de la letra del panel anclado",
+        OpenInWindowMode = "Abrir en modo ventana",
+        LeaveWindowMode = "Salir del modo ventana",
+        CustomizePinned = "Personalizar también el modo ventana",
+        PinnedTextSize = "Tamaño de la letra en modo ventana",
         PinnedHistoryToo = "Aplicar también a las tarjetas del Historial",
         SearchHistory = "Buscar en el historial",
         AllProjects = "Todos los proyectos",

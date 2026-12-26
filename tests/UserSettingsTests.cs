@@ -113,6 +113,20 @@ static class UserSettingsTests
         Check.Equal(System.Windows.WindowState.Normal, pinned.State);
         Check.Equal(0, pinned.Width);
     }
+    [Case("the panel's own place starts unset and survives save and load")]
+    static void PanelPlaceRoundTrip()
+    {
+        var path = NewPath();
+        Check.Equal(0, UserSettings.Load(path).PanelPlace.Width);
+        var settings = UserSettings.Defaults();
+        settings.PanelPlace = new WindowPlace { Left = 2400, Top = -300, Width = 420, Height = 610 };
+        settings.Pinned.Left = 10;
+        settings.Save(path);
+        var loaded = UserSettings.Load(path);
+        Check.Equal("2400,-300,420,610", loaded.PanelPlace.Left + "," + loaded.PanelPlace.Top + "," + loaded.PanelPlace.Width + "," + loaded.PanelPlace.Height);
+        Check.Equal(10, loaded.Pinned.Left);
+    }
+
     [Case("the pinned panel takes the cards' text size until it is given its own, for its rows and, if asked, its history cards")]
     static void PinnedPanelTextSize()
     {

@@ -29,7 +29,7 @@ disk and are gone when the program closes.
 ## What it writes
 
 - `%APPDATA%\claudio-o-sinaleiro\settings.json`: your choices of sound, expiry, kinds shown,
-  appearance and language, and where the pinned panel sits on the screen.
+  appearance and language, and where the panel and its window sit on the screen.
 - `%LOCALAPPDATA%\claudio-o-sinaleiro\sinaleiro.log`: start, stop, event names and session ids. Never
   the command, question, answer or title shown on a card.
 - Claude Code's `settings.json`, only when you click Connect to Claude Code, Repair, Remove hooks or

@@ -174,10 +174,11 @@ static class Program
             stack.Forget(notice);
         };
         Action<SessionRow> openSession = row => SessionLink.Open(new Notice { Session = row.Session, Cwd = row.Cwd, FromVsCode = row.FromVsCode });
-        var savePinnedPlace = new DispatcherTimer { Interval = PinnedPanelRest };
-        savePinnedPlace.Tick += (sender, eventArgs) =>
+        Action toggleWindowMode = null;
+        var savePlaces = new DispatcherTimer { Interval = PinnedPanelRest };
+        savePlaces.Tick += (sender, eventArgs) =>
         {
-            savePinnedPlace.Stop();
+            savePlaces.Stop();
             settings.Save(settingsPath);
         };
         Action coverCards = () => stack.Covered = pinned != null && pinned.WindowState != WindowState.Minimized;
@@ -197,12 +198,12 @@ static class Program
             {
                 if (panel != null) panel.Close();
                 pinnedBuiltWith = builtWith;
-                pinned = new PanelWindow(now => sessions.Rows(now, SilentSession), sessions.Waited, history, texts(), settings.Look, settings.Panel, onHistory, () => 0, openNotice, openSession, settings.Pinned, () =>
+                pinned = new PanelWindow(now => sessions.Rows(now, SilentSession), sessions.Waited, history, texts(), settings.Look, settings.Panel, onHistory, () => 0, openNotice, openSession, settings.Pinned, settings.Pinned, () =>
                 {
                     coverCards();
-                    savePinnedPlace.Stop();
-                    savePinnedPlace.Start();
-                });
+                    savePlaces.Stop();
+                    savePlaces.Start();
+                }, () => toggleWindowMode());
                 pinned.Closed += (sender, eventArgs) =>
                 {
                     pinned = null;
@@ -271,7 +272,11 @@ static class Program
                 panel.Show(onHistory);
                 return;
             }
-            panel = new PanelWindow(now => sessions.Rows(now, SilentSession), sessions.Waited, history, texts(), settings.Look, settings.Panel, onHistory, () => stack.WidthInUse, openNotice, openSession, null, null);
+            panel = new PanelWindow(now => sessions.Rows(now, SilentSession), sessions.Waited, history, texts(), settings.Look, settings.Panel, onHistory, () => stack.WidthInUse, openNotice, openSession, settings.PanelPlace, null, () =>
+            {
+                savePlaces.Stop();
+                savePlaces.Start();
+            }, () => toggleWindowMode());
             panel.Closed += (sender, eventArgs) =>
             {
                 panel = null;
@@ -279,6 +284,19 @@ static class Program
             };
             panel.Show();
             panel.Activate();
+        };
+        toggleWindowMode = () =>
+        {
+            var shown = pinned ?? panel;
+            var onHistory = shown != null && shown.OnHistory;
+            settings.Pinned.On = !settings.Pinned.On;
+            settings.Pinned.Closed = false;
+            var firstTime = settings.Pinned.Width == 0;
+            if (settings.Pinned.On && firstTime && panel != null) panel.GivePlaceTo(settings.Pinned);
+            settings.Save(settingsPath);
+            followPinnedSetting();
+            openPanel(onHistory);
+            if (settingsWindow != null) settingsWindow.Build();
         };
         tray = new TrayIcon(server, texts, () =>
         {
@@ -361,7 +379,7 @@ static class Program
         foreach (var notice in samples) history.Add(notice);
         foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout)))
             foreach (var pinned in new[] { null, new PinnedPanel() })
-                new PanelWindow(now => new[] { new SessionRow { Session = "smoke", Title = "smoke", Project = "smoke", Since = now, Answered = samples[2] } }, now => TimeSpan.Zero, history, texts, settings.Look, layout, false, () => 0, notice => { }, row => { }, pinned, () => { }).Close();
+                new PanelWindow(now => new[] { new SessionRow { Session = "smoke", Title = "smoke", Project = "smoke", Since = now, Answered = samples[2] } }, now => TimeSpan.Zero, history, texts, settings.Look, layout, false, () => 0, notice => { }, row => { }, pinned ?? new WindowPlace(), pinned, () => { }, () => { }).Close();
         new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => new Connection(), answer => { }, OwnPath, null, null, () => { }).Close();
         new WelcomeWindow(() => texts, () => new Connection(), answer => { }).Close();
         File.WriteAllText(resultPath, "ok");

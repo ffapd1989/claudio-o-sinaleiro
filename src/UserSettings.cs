@@ -12,7 +12,15 @@ public sealed class KindSettings
     public TimeSpan? Expiry;
 }
 
-public sealed class PinnedPanel
+public class WindowPlace
+{
+    public int Left;
+    public int Top;
+    public int Width;
+    public int Height;
+}
+
+public sealed class PinnedPanel : WindowPlace
 {
     public bool On;
     public bool Closed;
@@ -21,10 +29,6 @@ public sealed class PinnedPanel
     public bool HistoryToo;
     public int TextPercent = Look.NormalText;
     public System.Windows.WindowState State;
-    public int Left;
-    public int Top;
-    public int Width;
-    public int Height;
 
     public int TextPercentFor(Look cards)
     {
@@ -56,6 +60,7 @@ public sealed class UserSettings
     public PanelLayout Panel;
     public bool IconOpensHistory;
     public PinnedPanel Pinned = new PinnedPanel();
+    public WindowPlace PanelPlace = new WindowPlace();
     public Look Look = new Look();
 
     public KindSettings Of(NoticeKind kind)
@@ -113,6 +118,8 @@ public sealed class UserSettings
         object opensHistory;
         if (fields.TryGetValue("iconOpensHistory", out opensHistory) && opensHistory is bool) settings.IconOpensHistory = (bool)opensHistory;
         ReadPinned(fields, settings.Pinned);
+        object panelPlace;
+        if (fields.TryGetValue("panelPlace", out panelPlace) && panelPlace is IDictionary<string, object>) ReadPlace((IDictionary<string, object>)panelPlace, settings.PanelPlace);
         object language;
         Locale locale;
         if (fields.TryGetValue("language", out language) && language is string && Enum.TryParse((string)language, true, out locale) && Enum.IsDefined(typeof(Locale), locale)) settings.Language = locale;
@@ -133,6 +140,7 @@ public sealed class UserSettings
             { "panel", Panel.ToString() },
             { "iconOpensHistory", IconOpensHistory },
             { "pinnedPanel", Write(Pinned) },
+            { "panelPlace", WritePlace(PanelPlace) },
         });
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, json);
@@ -185,10 +193,15 @@ public sealed class UserSettings
         target.HistoryToo = Flag(pinned, "historyToo");
         target.TextPercent = Number(pinned, "textPercent", Look.NormalText, Look.LargestText, target.TextPercent);
         target.State = Choice(pinned, "state", target.State);
-        target.Left = Number(pinned, "left", int.MinValue, int.MaxValue, 0);
-        target.Top = Number(pinned, "top", int.MinValue, int.MaxValue, 0);
-        target.Width = Number(pinned, "width", 0, int.MaxValue, 0);
-        target.Height = Number(pinned, "height", 0, int.MaxValue, 0);
+        ReadPlace(pinned, target);
+    }
+
+    static void ReadPlace(IDictionary<string, object> fields, WindowPlace target)
+    {
+        target.Left = Number(fields, "left", int.MinValue, int.MaxValue, 0);
+        target.Top = Number(fields, "top", int.MinValue, int.MaxValue, 0);
+        target.Width = Number(fields, "width", 0, int.MaxValue, 0);
+        target.Height = Number(fields, "height", 0, int.MaxValue, 0);
     }
 
     static bool Flag(IDictionary<string, object> fields, string name)
@@ -211,19 +224,25 @@ public sealed class UserSettings
 
     static Dictionary<string, object> Write(PinnedPanel pinned)
     {
+        var written = WritePlace(pinned);
+        written["on"] = pinned.On;
+        written["closed"] = pinned.Closed;
+        written["onTop"] = pinned.OnTop;
+        written["ownText"] = pinned.OwnText;
+        written["historyToo"] = pinned.HistoryToo;
+        written["textPercent"] = pinned.TextPercent;
+        written["state"] = pinned.State.ToString();
+        return written;
+    }
+
+    static Dictionary<string, object> WritePlace(WindowPlace place)
+    {
         return new Dictionary<string, object>
         {
-            { "on", pinned.On },
-            { "closed", pinned.Closed },
-            { "onTop", pinned.OnTop },
-            { "ownText", pinned.OwnText },
-            { "historyToo", pinned.HistoryToo },
-            { "textPercent", pinned.TextPercent },
-            { "state", pinned.State.ToString() },
-            { "left", pinned.Left },
-            { "top", pinned.Top },
-            { "width", pinned.Width },
-            { "height", pinned.Height },
+            { "left", place.Left },
+            { "top", place.Top },
+            { "width", place.Width },
+            { "height", place.Height },
         };
     }
 

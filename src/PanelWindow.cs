@@ -10,6 +10,7 @@ using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shell;
 using System.Windows.Threading;
 
 public sealed class PanelWindow : Window
@@ -22,6 +23,14 @@ public sealed class PanelWindow : Window
     const double PinnedHeight = 640;
     const double NarrowestPinned = 320;
     const double ShortestPinned = 220;
+    const double NarrowestPanel = 300;
+    const double ShortestPanel = 140;
+    const double ResizeEdge = 6;
+    const int EnterSizeMove = 0x0231;
+    const int ExitSizeMove = 0x0232;
+    const string OpenAsWindowSymbol = "\uE718";
+    const string BackToPanelSymbol = "\uE77A";
+    static readonly FontFamily Symbols = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     const int NoZOrder = 0x0004;
     const int NoActivate = 0x0010;
     const string SearchSymbol = "\uE721";
@@ -56,10 +65,13 @@ public sealed class PanelWindow : Window
     readonly Func<double> widthBesideCards;
     readonly Action<Notice> onNotice;
     readonly Action<SessionRow> onSession;
+    readonly WindowPlace place;
     readonly PinnedPanel pinned;
-    readonly Action pinnedChanged;
+    readonly Action placeChanged;
+    readonly Action toggleMode;
     readonly PanelColors colors;
-    readonly DockPanel bar = new DockPanel();
+    readonly DockPanel bar = new DockPanel { Background = Brushes.Transparent };
+    readonly StackPanel list = new StackPanel();
     readonly StackPanel sessionList = new StackPanel { Margin = new Thickness(0, 0, ScrollBarRoom, 0) };
     readonly StackPanel historyPart = new StackPanel { Margin = new Thickness(0, 0, ScrollBarRoom, 0) };
     readonly StackPanel filters = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
@@ -71,11 +83,12 @@ public sealed class PanelWindow : Window
     bool onHistory;
     bool closing;
     bool restored;
+    bool freed;
     bool filling;
     string sessionsShown;
     int historyShown = -1;
 
-    public PanelWindow(Func<DateTime, IList<SessionRow>> sessions, Func<DateTime, TimeSpan> waited, NoticeHistory history, Texts texts, Look look, PanelLayout layout, bool onHistory, Func<double> widthBesideCards, Action<Notice> onNotice, Action<SessionRow> onSession, PinnedPanel pinned, Action pinnedChanged)
+    public PanelWindow(Func<DateTime, IList<SessionRow>> sessions, Func<DateTime, TimeSpan> waited, NoticeHistory history, Texts texts, Look look, PanelLayout layout, bool onHistory, Func<double> widthBesideCards, Action<Notice> onNotice, Action<SessionRow> onSession, WindowPlace place, PinnedPanel pinned, Action placeChanged, Action toggleMode)
     {
         this.sessions = sessions;
         this.waited = waited;
@@ -87,8 +100,10 @@ public sealed class PanelWindow : Window
         this.widthBesideCards = widthBesideCards;
         this.onNotice = onNotice;
         this.onSession = onSession;
+        this.place = place;
         this.pinned = pinned;
-        this.pinnedChanged = pinnedChanged;
+        this.placeChanged = placeChanged;
+        this.toggleMode = toggleMode;
         colors = new PanelColors(look.IsLight());
         if (pinned == null)
         {
@@ -98,8 +113,15 @@ public sealed class PanelWindow : Window
             Background = Brushes.Transparent;
             Topmost = true;
             ShowInTaskbar = false;
-            ResizeMode = ResizeMode.NoResize;
-            SizeToContent = SizeToContent.WidthAndHeight;
+            MinWidth = NarrowestPanel;
+            MinHeight = ShortestPanel;
+            freed = HasPlace();
+            WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 0, GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(0), ResizeBorderThickness = new Thickness(ResizeEdge), UseAeroCaptionButtons = false });
+            SourceInitialized += (sender, args) =>
+            {
+                Restore();
+                HwndSource.FromHwnd(new WindowInteropHelper(this).Handle).AddHook(FollowTheUser);
+            };
         }
         else
         {
@@ -140,7 +162,7 @@ public sealed class PanelWindow : Window
             Refresh();
         };
         var looking = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-        var symbol = new TextBlock { Text = SearchSymbol, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13, Foreground = colors.Quiet, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 8, 0) };
+        var symbol = new TextBlock { Text = SearchSymbol, FontFamily = Symbols, FontSize = 13, Foreground = colors.Quiet, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 8, 0) };
         looking.Children.Add(symbol);
         looking.Children.Add(search);
         var kindRow = new WrapPanel { Margin = new Thickness(4, 0, 0, 8) };
@@ -155,8 +177,7 @@ public sealed class PanelWindow : Window
         historyPart.Children.Add(filters);
         historyPart.Children.Add(cards);
 
-        var list = new StackPanel();
-        if (pinned == null) list.Width = look.Width + ScrollBarRoom;
+        LayOut();
         list.Children.Add(sessionList);
         list.Children.Add(historyPart);
         var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
@@ -165,7 +186,7 @@ public sealed class PanelWindow : Window
         RenderOptions.SetClearTypeHint(layers, ClearTypeHint.Enabled);
         layers.Children.Add(bar);
         layers.Children.Add(scroll);
-        Content = new Border
+        var frame = new Border
         {
             CornerRadius = new CornerRadius(pinned == null ? 16 : 0),
             BorderThickness = new Thickness(pinned == null ? 1 : 0),
@@ -173,6 +194,13 @@ public sealed class PanelWindow : Window
             BorderBrush = colors.Edge,
             Padding = new Thickness(Inset, Inset, Inset - ScrollBarRoom, Inset - 4),
             Child = layers,
+        };
+        Content = frame;
+        MouseLeftButtonDown += (sender, args) =>
+        {
+            if (pinned != null || (args.OriginalSource != bar && args.OriginalSource != frame)) return;
+            if (args.ClickCount == 1) DragMove();
+            else if (args.OriginalSource == bar) BackToTheCorner();
         };
 
         Show(onHistory);
@@ -202,13 +230,18 @@ public sealed class PanelWindow : Window
             DockPanel.SetDock(close, Dock.Right);
             bar.Children.Add(close);
         }
-        else
+        var mode = new Button { Content = pinned == null ? OpenAsWindowSymbol : BackToPanelSymbol, FontFamily = Symbols, FontSize = 13, Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = pinned == null ? texts.OpenInWindowMode : texts.LeaveWindowMode };
+        AutomationProperties.SetName(mode, (string)mode.ToolTip);
+        mode.Click += (sender, args) => toggleMode();
+        DockPanel.SetDock(mode, Dock.Right);
+        bar.Children.Add(mode);
+        if (pinned != null)
         {
             var onTop = new CheckBox { Content = texts.AlwaysOnTop, IsChecked = pinned.OnTop, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
             onTop.Click += (sender, args) =>
             {
                 pinned.OnTop = Topmost = onTop.IsChecked == true;
-                pinnedChanged();
+                placeChanged();
             };
             DockPanel.SetDock(onTop, Dock.Right);
             bar.Children.Add(onTop);
@@ -224,9 +257,14 @@ public sealed class PanelWindow : Window
         Refresh();
     }
 
+    public void GivePlaceTo(WindowPlace target)
+    {
+        Measure(target);
+    }
+
     public void Place()
     {
-        if (pinned != null) return;
+        if (pinned != null || freed) return;
         var area = SystemParameters.WorkArea;
         MaxHeight = area.Height * ShareOfTheScreen;
         Left = area.Right - Gutter - widthBesideCards() - ActualWidth;
@@ -244,11 +282,11 @@ public sealed class PanelWindow : Window
     {
         Paint();
         restored = true;
-        var state = pinned.State;
+        var state = pinned == null ? WindowState.Normal : pinned.State;
         if (HasPlace())
         {
             var handle = new WindowInteropHelper(this).Handle;
-            var saved = new[] { pinned.Left, pinned.Top, pinned.Width, pinned.Height };
+            var saved = new[] { place.Left, place.Top, place.Width, place.Height };
             const int onceToReachTheMonitorAndOnceInItsScale = 2;
             for (var time = 0; time < onceToReachTheMonitorAndOnceInItsScale; time++) SetWindowPos(handle, IntPtr.Zero, saved[0], saved[1], saved[2], saved[3], NoZOrder | NoActivate);
         }
@@ -257,24 +295,58 @@ public sealed class PanelWindow : Window
 
     bool HasPlace()
     {
-        var place = new ScreenRect { Left = pinned.Left, Top = pinned.Top, Right = pinned.Left + pinned.Width, Bottom = pinned.Top + pinned.Height };
-        return pinned.Width > 0 && pinned.Height > 0 && MonitorFromRect(ref place, 0) != IntPtr.Zero;
+        var saved = new ScreenRect { Left = place.Left, Top = place.Top, Right = place.Left + place.Width, Bottom = place.Top + place.Height };
+        return place.Width > 0 && place.Height > 0 && MonitorFromRect(ref saved, 0) != IntPtr.Zero;
+    }
+
+    void LayOut()
+    {
+        list.Width = pinned != null || freed ? double.NaN : look.Width + ScrollBarRoom;
+        if (pinned != null) return;
+        SizeToContent = freed ? SizeToContent.Manual : SizeToContent.WidthAndHeight;
+        if (freed) MaxHeight = double.PositiveInfinity;
+    }
+
+    IntPtr FollowTheUser(IntPtr handle, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message == EnterSizeMove && !freed)
+        {
+            freed = true;
+            LayOut();
+            ShowCards();
+        }
+        if (message == ExitSizeMove) Remember();
+        return IntPtr.Zero;
+    }
+
+    void BackToTheCorner()
+    {
+        freed = false;
+        place.Width = 0;
+        place.Height = 0;
+        LayOut();
+        ShowCards();
+        Place();
+        placeChanged();
+    }
+
+    void Measure(WindowPlace target)
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        ScreenRect at;
+        if (IsIconic(handle) || IsZoomed(handle) || !GetWindowRect(handle, out at)) return;
+        target.Left = at.Left;
+        target.Top = at.Top;
+        target.Width = at.Right - at.Left;
+        target.Height = at.Bottom - at.Top;
     }
 
     void Remember()
     {
-        var handle = new WindowInteropHelper(this).Handle;
         if (!restored || closing) return;
-        ScreenRect place;
-        if (!IsIconic(handle) && !IsZoomed(handle) && GetWindowRect(handle, out place))
-        {
-            pinned.Left = place.Left;
-            pinned.Top = place.Top;
-            pinned.Width = place.Right - place.Left;
-            pinned.Height = place.Bottom - place.Top;
-        }
-        pinned.State = WindowState;
-        pinnedChanged();
+        Measure(place);
+        if (pinned != null) pinned.State = WindowState;
+        placeChanged();
     }
 
     FrameworkElement Tab(string name, bool chosen, bool underlined, bool leadsToHistory)
@@ -337,7 +409,7 @@ public sealed class PanelWindow : Window
         {
             var clicked = notice;
             var card = new CardView(notice, texts, cardLook, colors.Light, false) { Margin = new Thickness(0, 0, 0, 8) };
-            if (pinned != null) card.Width = double.NaN;
+            if (pinned != null || freed) card.Width = double.NaN;
             if (notice.FromVsCode)
                 card.Clicked += () =>
                 {

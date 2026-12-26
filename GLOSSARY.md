@@ -90,10 +90,10 @@ _Avoid_: deadline, timeout, duration
 The panel that lists every watched session the Sinaleiro heard from, with the state of each.
 _Avoid_: dashboard, monitor, Now
 
-**Pinned panel** (pt: painel fixo):
-A regular Windows window with the active sessions and the history, which the user keeps open. While
-it is in sight, it stands in for the cards.
-_Avoid_: fixed panel, dock, dashboard
+**Window mode** (pt: modo janela):
+The panel of active sessions and history kept open as a regular Windows window, instead of closing
+at a click elsewhere. While the window is in sight, it stands in for the cards. In code, `Pinned`.
+_Avoid_: pinned panel, permanent window, dock, dashboard
 
 **Waiting for you** (pt: esperando você):
 The state of a session with a permission or a question that Claude Code has not said was answered.

@@ -13,6 +13,10 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ### Changed
 
+- **Window mode** is the new name of the pinned panel, and the panel can now turn into it: a button
+  on its bar opens it as a window that stays, and the same button brings the panel back.
+- The panel that opens from the icon can be dragged and resized, and opens again where it was left.
+  A double click on its bar sends it back to the corner.
 - The icon's menu has the panel's look: dark or light with the cards, a symbol beside each entry,
   rounded corners, and a first line that says what the icon tells.
 - The Porto Alegre skyline in About is drawn in dark gray or in white, with the theme.

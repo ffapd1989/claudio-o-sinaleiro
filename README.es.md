@@ -53,8 +53,8 @@ momento.
   minutos.
 - **Sesiones activas**: todas las sesiones de Claude Code y lo que hace cada una (esperándole,
   trabajando, detenida o inactiva), agrupadas por proyecto o por estado. El clic lleva a la sesión.
-- **Panel anclado**: las sesiones en una ventana común, que usted coloca y ajusta como cualquier
-  otra, en lugar de las tarjetas. Cerrado o minimizado, las tarjetas vuelven.
+- **Modo ventana**: el mismo panel en una ventana común que queda abierta, que usted coloca y
+  ajusta como cualquier otra, en lugar de las tarjetas. Cerrada o minimizada, las tarjetas vuelven.
 - **Historial**: los últimos 50 avisos, todavía con clic, con búsqueda y filtros, guardados solo en
   memoria.
 

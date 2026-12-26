@@ -296,6 +296,12 @@ dark, `#0369a1` on light), not the Windows accent color.
 - The foot says how long sessions waited for the user since the program started: the sum of the time
   each one spent waiting.
 - The panel refreshes every 2 seconds while open. Esc, the "×" or a click anywhere else closes it.
+- The panel can be dragged by its bar, or by any empty part of it, and resized by its edges. From
+  then on it opens where it was left and at that size, with its rows and cards as wide as it is,
+  instead of in the corner at the size of its content. A double click on its bar sends it back to
+  the corner. A place that is on no screen anymore gives way to the corner too.
+- A button on the bar, **Open in window mode**, turns the panel into a regular window that stays
+  open (see "Window mode").
 
 **Sessions panel**, in the General section of the settings, chooses how the sessions are laid out:
 
@@ -316,21 +322,30 @@ running lists it in `background_tasks`, and the `Stop` after its report lists no
 handing its report back fires `UserPromptSubmit`; and `SessionStart` does not arrive through an
 `http` hook, so the panel needs no hook entry of its own and cannot take the title from that event.
 
-## Pinned panel
+## Window mode
 
-**Pinned panel**, in the General section of the settings or in the icon's menu, turns on a regular
-Windows window with the sessions and the history, for keeping them in sight all day. It has a title
-bar, shows on the taskbar and in Alt+Tab, can be resized, minimized and maximized, and fits Windows'
-Snap and tools such as FancyZones like any other window. It lays the sessions out as **Sessions
-panel** says, with the same tabs.
+The panel has two forms. As it opens from the icon it is passing: it closes at a click anywhere
+else. In window mode it is a regular Windows window that stays open, for keeping the sessions in
+sight all day: it has a title bar, shows on the taskbar and in Alt+Tab, can be resized, minimized
+and maximized, and fits Windows' Snap and tools such as FancyZones like any other window. It lays
+the sessions out as **Sessions panel** says, with the same tabs.
 
-- While the pinned panel is open and not minimized, the cards stay off the screen. A notice still
+Three things turn window mode on and off, and they are always in step: the button on the panel's
+bar (**Open in window mode**, and **Leave window mode** once in it), **Window mode** in the General
+section of the settings, and **Window mode** in the icon's menu. Leaving by the button opens the
+passing panel in its place.
+
+The two forms keep a place and a size each. The first time the button turns window mode on, the
+window opens where the panel is; after that it opens where the window was last left, and the
+passing panel keeps opening in its own place.
+
+- While the window is open and not minimized, the cards stay off the screen. A notice still
   plays its sound when it arrives, enters the history and counts its expiry from then, as if its
   card were on screen, and the icon keeps telling what waits.
-- With the pinned panel closed or minimized, the cards come back at once, without sound: the pending
+- With the window closed or minimized, the cards come back at once, without sound: the pending
   notices and the done ones whose expiry has not run out. This is the safety rule: a notice is never
   left with neither a panel nor a card to show it.
-- A pinned panel behind another window, or on another virtual desktop, still counts as in sight: the
+- A window behind another one, or on another virtual desktop, still counts as in sight: the
   sound and the icon are what tell then. **Always on top**, on the bar that holds the tabs or the
   title, keeps it above the other windows.
 - The test cards and the Appearance samples show regardless, and while one of them is on screen the
@@ -339,18 +354,18 @@ panel** says, with the same tabs.
   lines.
 - The row of a session that finished its turn carries the start of its last answer, in up to three
   lines, until the session moves on (a new prompt, an interruption, its end).
-- Its text is the size of the cards' until **Customize the pinned panel too**, in the Appearance
-  section of the settings, is checked. Then **Text size of the pinned panel**, from 100% to 200%,
-  starts at the cards' size and changes the session rows of the pinned panel alone, and **Apply to
-  the History cards too** takes the cards of its History tab along. Unchecked again, the panel
-  follows the cards. The corner panel always follows the cards.
+- Its text is the size of the cards' until **Customize the window mode too**, in the Appearance
+  section of the settings, is checked. Then **Text size in window mode**, from 100% to 200%,
+  starts at the cards' size and changes the session rows of the window alone, and **Apply to
+  the History cards too** takes the cards of its History tab along. Unchecked again, the window
+  follows the cards. The passing panel always follows the cards.
 - The rows and the history cards take the window's width. Clicking one leads to the session, as "The
   click" says, and leaves the panel open.
-- With the setting on, a left click on the icon brings the pinned panel to the front on the tab it
+- In window mode, a left click on the icon brings the window to the front on the tab it
   was showing, opening it again if it was closed and restoring it if it was minimized. **Active
-  sessions** and **History** in the menu bring it on their tab. The corner panel does not open.
-- Closing the window leaves the setting on: the cards come back, and the icon brings the panel back.
-  Turning the setting off closes the window.
+  sessions** and **History** in the menu bring it on their tab. The passing panel does not open.
+- Closing the window leaves window mode on: the cards come back, and the icon brings the window
+  back. Leaving window mode closes it.
 - The window remembers its place, its size, whether it was minimized or maximized and whether it was
   closed, and comes back the same way at the next start. A place that is on no screen anymore gives
   way to the middle of the primary monitor.
@@ -378,8 +393,8 @@ Each kind has its own: never, 5 s, 10 s, 15 s, 30 s, 1 min, 2 min or 5 min. It s
 when the card enters the screen. With the mouse over the card, the count stops and resumes when the
 mouse leaves.
 
-While the pinned panel keeps the cards off the screen, the count starts when the notice arrives (see
-"Pinned panel").
+While window mode keeps the cards off the screen, the count starts when the notice arrives (see
+"Window mode").
 
 "Never" holds even for a session that died without saying so (terminal killed, VS Code frozen):
 its card stays until clicked. The Stream Deck plugin drops a pending notice after two hours; the
@@ -430,8 +445,8 @@ on the icon does. Then:
 - **Active sessions** opens the panel of sessions. A left click on the icon opens it too, unless
   the settings say History (see "Active sessions").
 - **History** opens the same panel on the history (see "History").
-- **Pinned panel** turns the pinned panel on or off, with a check mark while it is on (see "Pinned
-  panel").
+- **Window mode** turns window mode on or off, with a check mark while it is on (see "Window
+  mode").
 - **Settings…** opens the settings window.
 - **Test cards** shows a sample card of each kind, with its sound.
 - **Quit** closes the program until the next sign-in.
@@ -457,8 +472,8 @@ A list on the left leads to five sections; each change applies at once.
   new volume: the permission's or, if it is None, the question's, then the done's.
 
 **Appearance**: theme, highlight, glow, icon, font, text size, lines, width and minimum height of the
-cards (see "Appearance" under "The card"), and, apart from them, the pinned panel's own text size
-(see "Pinned panel").
+cards (see "Appearance" under "The card"), and, apart from them, the window mode's own text size
+(see "Window mode").
 
 **Connection**: whether Claude Code's events reach the Sinaleiro, what to do when they do not, and
 the test cards (see "Connection" below).
@@ -467,7 +482,7 @@ the test cards (see "Connection" below).
 
 - **Language**: Automatic (Windows), Português, English or Español (see "Language");
 - **Sessions panel**: how the active sessions are laid out (see "Active sessions");
-- **Pinned panel**: the sessions in a regular window, in place of the cards (see "Pinned panel");
+- **Window mode**: the sessions in a regular window, in place of the cards (see "Window mode");
 - **A click on the icon opens**: Active sessions, the default, or History;
 - **Start with Windows**, only on a standalone copy (see "Installation and updates"). Checked, the
   program starts at sign-in from where it is. Unchecking it takes the program out of the sign-in;
@@ -488,7 +503,7 @@ entries missing, or with a file that cannot be read, the settings window opens b
 Connection.
 
 Settings live in `%APPDATA%\claudio-o-sinaleiro\settings.json`, one per Windows user. The first
-start writes that file. The pinned panel's place and size are kept there too.
+start writes that file. The places and sizes of the panel and of its window are kept there too.
 
 Only one Sinaleiro runs in a Windows session. Starting the executable while one runs closes the new
 one and makes the running one open its settings window: that is the way to the settings when the
@@ -679,7 +694,7 @@ an installed copy.
 | Age in hours | há {n} h | {n} h ago | hace {n} h |
 | File edit | Editar {arquivo} | Edit {file} | Editar {archivo} |
 | More questions | +1 pergunta / +{n} perguntas | +1 question / +{n} questions | +1 pregunta / +{n} preguntas |
-| Menu | Sessões ativas · Histórico · Painel fixo · Ajustes… · Testar cartões · Sair | Active sessions · History · Pinned panel · Settings… · Test cards · Quit | Sesiones activas · Historial · Panel anclado · Ajustes… · Probar tarjetas · Salir |
+| Menu | Sessões ativas · Histórico · Modo janela · Ajustes… · Testar cartões · Sair | Active sessions · History · Window mode · Settings… · Test cards · Quit | Sesiones activas · Historial · Modo ventana · Ajustes… · Probar tarjetas · Salir |
 | Clock's tooltip | Lembrar de novo em… | Remind me again in… | Recordar de nuevo en… |
 | Empty history | Nenhum aviso desde que o Sinaleiro abriu. | No notice since the Sinaleiro started. | Ningún aviso desde que se abrió el Sinaleiro. |
 | History search | Buscar no histórico | Search the history | Buscar en el historial |
@@ -718,9 +733,10 @@ an installed copy.
 | Start with Windows | Iniciar com o Windows | Start with Windows | Iniciar con Windows |
 | Panel layout row | Painel de sessões | Sessions panel | Panel de sesiones |
 | Panel layouts | Por projeto · Por estado · Lista · Sessões e histórico juntos | By project · By state · List · Sessions and history together | Por proyecto · Por estado · Lista · Sesiones e historial juntos |
-| Pinned panel row | Painel fixo: as sessões numa janela comum, no lugar dos cartões | Pinned panel: the sessions in a regular window, in place of the cards | Panel anclado: las sesiones en una ventana común, en lugar de las tarjetas |
-| Pinned panel, above the others | Sempre no topo | Always on top | Siempre encima |
-| Pinned panel, own size | Customizar também o painel fixo · Tamanho da letra do painel fixo · Aplicar também aos cartões do Histórico | Customize the pinned panel too · Text size of the pinned panel · Apply to the History cards too | Personalizar también el panel anclado · Tamaño de la letra del panel anclado · Aplicar también a las tarjetas del Historial |
+| Window mode row | Modo janela: as sessões numa janela comum, no lugar dos cartões | Window mode: the sessions in a regular window, in place of the cards | Modo ventana: las sesiones en una ventana común, en lugar de las tarjetas |
+| Window mode, the panel's button | Abrir em modo janela · Sair do modo janela | Open in window mode · Leave window mode | Abrir en modo ventana · Salir del modo ventana |
+| Window mode, above the others | Sempre no topo | Always on top | Siempre encima |
+| Window mode, own size | Customizar também o modo janela · Tamanho da letra no modo janela · Aplicar também aos cartões do Histórico | Customize the window mode too · Text size in window mode · Apply to the History cards too | Personalizar también el modo ventana · Tamaño de la letra en modo ventana · Aplicar también a las tarjetas del Historial |
 | Icon's click row | O clique no ícone abre | A click on the icon opens | El clic en el icono abre |
 | Icon row and its button | Manter o ícone à vista · Abrir ajustes da barra de tarefas | Keep the icon in sight · Open taskbar settings | Mantener el icono a la vista · Abrir ajustes de la barra de tareas |
 | Hooks count | {n} de 12 eventos no settings.json | {n} of 12 events in settings.json | {n} de 12 eventos en settings.json |

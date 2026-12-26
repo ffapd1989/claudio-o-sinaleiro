@@ -90,13 +90,13 @@ public static class Screenshots
             menu.Fill(texts, TrayState.Question, string.Format(texts.TooltipWaiting, 2), true, light);
             using (var picture = menu.Picture()) picture.Save(System.IO.Path.Combine(folder, MenuFile), System.Drawing.Imaging.ImageFormat.Png);
         }
-        Func<PanelLayout, bool, PanelWindow> panel = (layout, onHistory) => new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, look, layout, onHistory, () => 0, notice => { }, row => { }, null, null);
+        Func<PanelLayout, bool, PanelWindow> panel = (layout, onHistory) => new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, look, layout, onHistory, () => 0, notice => { }, row => { }, new WindowPlace(), null, () => { }, () => { });
         foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout))) DrawPanel(panel(layout, false), desktop, System.IO.Path.Combine(folder, SessionsFile(layout)));
         DrawPanel(panel(PanelLayout.ByProject, true), desktop, System.IO.Path.Combine(folder, Files[1]));
         var filtered = panel(PanelLayout.ByProject, true);
         Descendants((DependencyObject)filtered.Content).OfType<TextBox>().First().Text = "pagination";
         DrawPanel(filtered, desktop, System.IO.Path.Combine(folder, FilteredHistoryFile));
-        DrawPanel(new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, new Look { Theme = theme, TextPercent = LargeText }, PanelLayout.ByProject, false, () => 0, notice => { }, row => { }, null, null), desktop, System.IO.Path.Combine(folder, LargeSessionsFile));
+        DrawPanel(new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, new Look { Theme = theme, TextPercent = LargeText }, PanelLayout.ByProject, false, () => 0, notice => { }, row => { }, new WindowPlace(), null, () => { }, () => { }), desktop, System.IO.Path.Combine(folder, LargeSessionsFile));
         var pinnedSessions = SampleSessions();
         pinnedSessions[0].Asked = new NoticeState(() => texts).Apply(Sample("PermissionRequest", "demo", "Bash", new Dictionary<string, object> { { "command", LongCommand }, { "description", LongExplanation } }, null, null).Item1, DateTime.Now, pinnedSessions[0].Title, key => false);
         pinnedSessions[1].Asked = notices[1];
@@ -104,7 +104,7 @@ public static class Screenshots
         var pinnedPictures = new[] { Tuple.Create(PinnedSessionsFile, false, new PinnedPanel()), Tuple.Create(PinnedHistoryFile, true, new PinnedPanel()), Tuple.Create(LargePinnedFile, false, new PinnedPanel { OwnText = true, TextPercent = LargeText }) };
         foreach (var picture in pinnedPictures)
         {
-            var pinned = new PanelWindow(now => pinnedSessions, now => TimeSpan.FromMinutes(47), history, texts, look, PanelLayout.ByProject, picture.Item2, () => 0, notice => { }, row => { }, picture.Item3, () => { });
+            var pinned = new PanelWindow(now => pinnedSessions, now => TimeSpan.FromMinutes(47), history, texts, look, PanelLayout.ByProject, picture.Item2, () => 0, notice => { }, row => { }, picture.Item3, picture.Item3, () => { }, () => { });
             DrawWindow(pinned, System.IO.Path.Combine(folder, picture.Item1));
             pinned.Close();
         }

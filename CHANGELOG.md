@@ -6,6 +6,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
 - **Welcome:** the first start shows three steps: connect to Claude Code, see the test cards and keep
@@ -23,7 +25,6 @@ What changed in each release of the Sinaleiro, newest first. The format follows
   shows the entries before writing them, with a Copy button, and has Remove hooks.
 - **Show test cards** in the settings sends a real event through the port, so it proves the
   connection and not only the drawing.
-
 - Releases are built by GitHub from the published source and carry a checksum file and a build
   attestation. The READMEs say how to check a download.
 
@@ -94,7 +95,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 This version has no updater: to leave it, download a newer `Sinaleiro.exe` once and replace the file
 by hand.
 
-[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.1.0...v1.2.0

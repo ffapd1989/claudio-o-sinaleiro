@@ -246,6 +246,8 @@ from the notice's arrival.
 A left click on the notification area icon, or **Active sessions** in its menu, opens a panel in the
 corner of the screen with every watched session the Sinaleiro heard from: its title, its project,
 its state and how long it has been in that state. With cards on screen, the panel opens beside them.
+**A click on the icon opens**, in the General section of the settings, makes the left click open the
+History instead.
 
 | State | When |
 | --- | --- |
@@ -263,8 +265,12 @@ Waiting for you wins over the other three.
   a session killed without `SessionEnd` never says goodbye. Headless runs are not listed.
 - The title and the project are the cards' (see "How a notice arrives"), read again at each prompt
   of the session.
+- The row of a waiting session carries what it asks, as its card does: the detail of the oldest
+  request the session still has open, in up to two lines of text, one of command and one of gray.
 - Clicking the row of a VS Code session leads to it, as "The click" says, and closes the panel. A
   terminal session's row does nothing.
+- While a VS Code session waits, a button above the rows leads to the one that has waited the
+  longest.
 - The foot says how long sessions waited for the user since the program started: the sum of the time
   each one spent waiting.
 - The panel refreshes every 2 seconds while open. Esc, the "×" or a click anywhere else closes it.
@@ -352,14 +358,17 @@ Windows notification. "Quit" in the menu and ending it in Task Manager do not co
 
 The notification area icon has a menu:
 
-- **Active sessions** opens the panel of sessions. A left click on the icon opens it too (see
-  "Active sessions").
+- **Active sessions** opens the panel of sessions. A left click on the icon opens it too, unless
+  the settings say History (see "Active sessions").
 - **History** opens the same panel on the history (see "History").
 - **Settings…** opens the settings window.
 - **Test cards** shows a sample card of each kind, with its sound.
 - **Quit** closes the program until the next sign-in.
 
-The icon's tooltip says whether the Sinaleiro is listening or the port is taken.
+The icon's tooltip says whether the Sinaleiro is listening or the port is taken. While sessions wait
+for the user (see "Active sessions"), the tooltip says how many, and the traffic light keeps lit only
+the lamps of what they ask: the yellow one for a permission, the orange one for a question. The other
+lamps go dark until no session waits.
 
 The settings window follows Windows: light or dark with Windows' app theme, the Windows accent color
 on its controls and a dark title bar in the dark theme. Its background is opaque, so its text uses
@@ -386,6 +395,7 @@ the test cards (see "Connection" below).
 
 - **Language**: Automatic (Windows), Português, English or Español (see "Language");
 - **Sessions panel**: how the active sessions are laid out (see "Active sessions");
+- **A click on the icon opens**: Active sessions, the default, or History;
 - **Start with Windows**, only on a standalone copy (see "Installation and updates"). Checked, the
   program starts at sign-in from where it is. Unchecking it takes the program out of the sign-in;
 - **Keep the icon in sight**, with a button that opens the taskbar page of Windows' settings, where
@@ -598,9 +608,11 @@ an installed copy.
 | Session states | Esperando você · Parada · Trabalhando · Ociosa | Waiting for you · Stopped · Working · Idle | Esperándole · Detenida · Trabajando · Inactiva |
 | Session states, as groups | Esperando você · Paradas · Trabalhando · Ociosas | Waiting for you · Stopped · Working · Idle | Esperándole · Detenidas · Trabajando · Inactivas |
 | No session | Nenhuma sessão por enquanto. Uma sessão que já estava aberta aparece no próximo evento dela. | No session yet. A session that was already open shows at its next event. | Ninguna sesión por ahora. Una sesión que ya estaba abierta aparece en su próximo evento. |
+| Button to the longest wait | Ir para a que espera há mais tempo | Go to the one waiting the longest | Ir a la que más tiempo lleva esperando |
 | Time waited | Espera por você desde que o Sinaleiro abriu: {tempo} | Time waiting for you since the Sinaleiro started: {time} | Espera por usted desde que se abrió el Sinaleiro: {tiempo} |
 | Tooltip, listening | Sinaleiro: ligado | Sinaleiro: on | Sinaleiro: encendido |
 | Tooltip, port taken | Sinaleiro: porta 47822 ocupada por outro programa | Sinaleiro: port 47822 is in use by another program | Sinaleiro: puerto 47822 en uso por otro programa |
+| Tooltip, sessions waiting | Sinaleiro: {n} esperando você | Sinaleiro: {n} waiting for you | Sinaleiro: {n} esperándole |
 | Settings rows | Permissão · Pergunta · Concluído | Permission · Question · Done | Permiso · Pregunta · Listo |
 | Settings columns | Mostrar · Som · Expira em | Show · Sound · Expires after | Mostrar · Sonido · Caduca tras |
 | Play button | Ouvir | Play | Escuchar |
@@ -624,6 +636,7 @@ an installed copy.
 | Start with Windows | Iniciar com o Windows | Start with Windows | Iniciar con Windows |
 | Panel layout row | Painel de sessões | Sessions panel | Panel de sesiones |
 | Panel layouts | Por projeto · Por estado · Lista · Sessões e histórico juntos | By project · By state · List · Sessions and history together | Por proyecto · Por estado · Lista · Sesiones e historial juntos |
+| Icon's click row | O clique no ícone abre | A click on the icon opens | El clic en el icono abre |
 | Icon row and its button | Manter o ícone à vista · Abrir ajustes da barra de tarefas | Keep the icon in sight · Open taskbar settings | Mantener el icono a la vista · Abrir ajustes de la barra de tareas |
 | Hooks count | {n} de 12 eventos no settings.json | {n} of 12 events in settings.json | {n} de 12 eventos en settings.json |
 | Settings file unreadable | O settings.json não é um JSON válido, e o Sinaleiro não mexe nele. | settings.json is not valid JSON, and the Sinaleiro leaves it alone. | settings.json no es un JSON válido, y el Sinaleiro no lo toca. |

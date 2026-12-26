@@ -19,6 +19,7 @@ public sealed class Texts
     public string MenuQuit;
     public string TooltipListening;
     public string TooltipPortTaken;
+    public string TooltipWaiting;
     public string RowPermission;
     public string RowQuestion;
     public string RowDone;
@@ -161,6 +162,7 @@ public sealed class Texts
         MenuTest = "Testar cartões",
         MenuQuit = "Sair",
         TooltipListening = "Sinaleiro: ligado",
+        TooltipWaiting = "Sinaleiro: {0} esperando você",
         TooltipPortTaken = "Sinaleiro: porta 47822 ocupada por outro programa",
         RowPermission = "Permissão",
         RowQuestion = "Pergunta",
@@ -297,6 +299,7 @@ public sealed class Texts
         MenuTest = "Test cards",
         MenuQuit = "Quit",
         TooltipListening = "Sinaleiro: on",
+        TooltipWaiting = "Sinaleiro: {0} waiting for you",
         TooltipPortTaken = "Sinaleiro: port 47822 is in use by another program",
         RowPermission = "Permission",
         RowQuestion = "Question",
@@ -433,6 +436,7 @@ public sealed class Texts
         MenuTest = "Probar tarjetas",
         MenuQuit = "Salir",
         TooltipListening = "Sinaleiro: encendido",
+        TooltipWaiting = "Sinaleiro: {0} esperándole",
         TooltipPortTaken = "Sinaleiro: puerto 47822 en uso por otro programa",
         RowPermission = "Permiso",
         RowQuestion = "Pregunta",

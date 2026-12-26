@@ -87,6 +87,12 @@ static class Program
         var state = new NoticeState(texts);
         var history = new NoticeHistory();
         var sessions = new Sessions(texts);
+        TrayIcon tray = null;
+        Action showWaiting = () =>
+        {
+            var waiting = sessions.Rows(DateTime.Now, SilentSession).Where(row => row.State == SessionState.Waiting).ToList();
+            tray.ShowWaiting(waiting.Count, waiting.Any(row => row.Asked.Kind == NoticeKind.Permission), waiting.Any(row => row.Asked.Kind == NoticeKind.Question));
+        };
         var titles = new SessionTitles(SessionTitles.MachineRoots());
         var stack = new CardStack(state, () => settings, texts, SessionLink.Open);
         var server = new HookServer(HookServer.DefaultPort, (json, entrypoint) =>
@@ -116,6 +122,7 @@ static class Program
             {
                 if (testCrash) throw new InvalidOperationException("test crash");
                 sessions.Apply(hookEvent, DateTime.Now, title);
+                showWaiting();
                 var raised = state.Apply(hookEvent, DateTime.Now, title, stack.OnScreen);
                 if (raised != null && settings.Of(raised.Kind).Show) history.Add(raised);
                 stack.Sync();
@@ -152,7 +159,6 @@ static class Program
             wait.Start();
         };
         SettingsWindow settingsWindow = null;
-        TrayIcon tray = null;
         Action openSettings = () =>
         {
             if (settingsWindow == null)
@@ -197,7 +203,7 @@ static class Program
             panel.Show();
             panel.Activate();
         };
-        tray = new TrayIcon(server, texts, () => openPanel(false), () => openPanel(true), openSettings, stack.Test, app.Shutdown);
+        tray = new TrayIcon(server, texts, () => openPanel(settings.IconOpensHistory), () => openPanel(false), () => openPanel(true), openSettings, stack.Test, app.Shutdown);
         server.Start();
         var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal);
         ThreadPool.RegisterWaitForSingleObject(show, (signal, timedOut) => app.Dispatcher.BeginInvoke(openSettings), null, Timeout.Infinite, false);
@@ -236,6 +242,7 @@ static class Program
         Every(TimeSpan.FromSeconds(2), () => stack.Quiet = QuietMode.IsOn());
         Every(TimeSpan.FromSeconds(60), () =>
         {
+            showWaiting();
             restartIfIdle();
             var current = Versions.Current(Log.AppFolder);
             if (!Versions.ShouldSwitch(current, OwnPath, stack.Held, File.Exists)) return;

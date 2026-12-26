@@ -19,6 +19,8 @@ public static class Screenshots
     public static readonly string[] AboutFiles = { "about-check-failed.png", "about-update.png", "about-installed.png" };
     public const string WelcomeFile = "welcome-window.png";
     public const string EntriesFile = "connection-entries.png";
+    public const string IconFile = "icon-waiting.png";
+    const int IconPictureSize = 48;
     public const string FilteredHistoryFile = "history-filtered.png";
     public const string EmptySessionsFile = "sessions-empty.png";
 
@@ -60,6 +62,20 @@ public static class Screenshots
         var history = new NoticeHistory();
         foreach (var notice in notices) history.Add(notice);
         IList<SessionRow> sessions = SampleSessions();
+        sessions[0].Asked = notices[0];
+        sessions[1].Asked = notices[1];
+        using (var stream = TrayIcon.OpenIcon())
+        using (var whole = new System.Drawing.Icon(stream, IconPictureSize, IconPictureSize))
+        using (var strip = new System.Drawing.Bitmap(IconPictureSize * 4, IconPictureSize))
+        using (var graphics = System.Drawing.Graphics.FromImage(strip))
+        {
+            graphics.Clear(System.Drawing.Color.FromArgb(light ? 0xF3 : 0x20, light ? 0xF3 : 0x20, light ? 0xF3 : 0x20));
+            graphics.DrawIcon(whole, 0, 0);
+            var states = new[] { Tuple.Create(true, false), Tuple.Create(false, true), Tuple.Create(true, true) };
+            for (var state = 0; state < states.Length; state++)
+                using (var lamps = TrayIcon.WithLamps(whole, states[state].Item1, states[state].Item2)) graphics.DrawImage(lamps, IconPictureSize * (state + 1), 0);
+            strip.Save(System.IO.Path.Combine(folder, IconFile), System.Drawing.Imaging.ImageFormat.Png);
+        }
         Func<PanelLayout, bool, PanelWindow> panel = (layout, onHistory) => new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, look, layout, onHistory, () => 0, notice => { }, row => { });
         foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout))) DrawPanel(panel(layout, false), desktop, System.IO.Path.Combine(folder, SessionsFile(layout)));
         DrawPanel(panel(PanelLayout.ByProject, true), desktop, System.IO.Path.Combine(folder, Files[1]));

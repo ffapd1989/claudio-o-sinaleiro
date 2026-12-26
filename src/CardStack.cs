@@ -27,6 +27,7 @@ public sealed class CardStack
     readonly List<Notice> samples = new List<Notice>();
     readonly MoreLabel more = new MoreLabel();
     bool quiet;
+    bool covered;
 
     public CardStack(NoticeState state, Func<UserSettings> settings, Func<Texts> texts, Action<Notice> onClick)
     {
@@ -65,6 +66,17 @@ public sealed class CardStack
         }
     }
 
+    public bool Covered
+    {
+        get { return covered; }
+        set
+        {
+            if (covered == value) return;
+            covered = value;
+            Sync();
+        }
+    }
+
     public bool OnScreen(string key)
     {
         return cards.ContainsKey(key);
@@ -100,10 +112,20 @@ public sealed class CardStack
             expiry.Start(DateTime.Now);
             expiries[notice.Key] = expiry;
         }
+        var hidden = covered && samples.Count == 0;
+        foreach (var held in cards)
+        {
+            if (hidden) held.Value.Hide();
+            else if (!held.Value.IsVisible)
+            {
+                held.Value.Show();
+                fresh.Add(held.Key);
+            }
+        }
         Layout(fresh);
-        more.Show(selection.Hidden, current.Look.IsLight());
+        more.Show(hidden ? 0 : selection.Hidden, current.Look.IsLight());
         PlaceMore();
-        foreach (var key in fresh) cards[key].Enter();
+        if (!hidden) foreach (var key in fresh) cards[key].Enter();
         var urgent = StackRules.MostUrgent(entered);
         if (urgent != null) Sounds.Play(current.Of(urgent.Value).Sound, current.Volume);
     }
@@ -164,7 +186,7 @@ public sealed class CardStack
     double HeightOf(Notice notice, Look look)
     {
         CardWindow card;
-        return cards.TryGetValue(notice.Key, out card) && card.Notice.Id == notice.Id ? card.CardHeight : CardView.HeightOf(notice, texts(), look);
+        return cards.TryGetValue(notice.Key, out card) && card.IsVisible && card.Notice.Id == notice.Id ? card.CardHeight : CardView.HeightOf(notice, texts(), look);
     }
 
     CardWindow Create(Notice notice)
@@ -188,7 +210,6 @@ public sealed class CardStack
         var area = SystemParameters.WorkArea;
         card.Left = area.Right - Gutter - look.Width - CardWindow.Shadow;
         card.Top = area.Bottom;
-        card.Show();
         return card;
     }
 
@@ -214,7 +235,8 @@ public sealed class CardStack
 
     void Drop(string key)
     {
-        cards[key].Leave();
+        if (cards[key].IsVisible) cards[key].Leave();
+        else cards[key].Close();
         cards.Remove(key);
         expiries.Remove(key);
     }

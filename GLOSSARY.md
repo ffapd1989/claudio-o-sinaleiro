@@ -90,6 +90,11 @@ _Avoid_: deadline, timeout, duration
 The panel that lists every watched session the Sinaleiro heard from, with the state of each.
 _Avoid_: dashboard, monitor, Now
 
+**Pinned panel** (pt: painel fixo):
+A regular Windows window with the active sessions and the history, which the user keeps open. While
+it is in sight, it stands in for the cards.
+_Avoid_: fixed panel, dock, dashboard
+
 **Waiting for you** (pt: esperando você):
 The state of a session with a permission or a question that Claude Code has not said was answered.
 It follows the events, not the card.

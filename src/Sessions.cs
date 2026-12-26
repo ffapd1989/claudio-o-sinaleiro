@@ -15,6 +15,7 @@ public sealed class SessionRow
     public DateTime LastEvent;
     public bool FromVsCode;
     public Notice Asked;
+    public Notice Answered;
 }
 
 public sealed class Sessions
@@ -62,6 +63,7 @@ public sealed class Sessions
             case "SubagentStop": break;
             default: activity[session] = SessionState.Working; break;
         }
+        row.Answered = asked.All.LastOrDefault(notice => notice.Session == session && notice.Kind == NoticeKind.Done);
         row.Asked = asked.All.Where(notice => notice.Session == session && notice.Kind != NoticeKind.Done).OrderBy(notice => notice.Arrival).FirstOrDefault();
         Move(row, row.Asked != null ? SessionState.Waiting : activity[session], now);
     }

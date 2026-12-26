@@ -191,6 +191,19 @@ static class SessionsTests
         Check.Null(Sessions.Next(sessions.Rows(T0.AddMinutes(7), Long)));
     }
 
+    [Case("sessions: a session that finished carries its last answer until it moves on")]
+    static void LastAnswer()
+    {
+        var sessions = New();
+        On(sessions, 0, Event("UserPromptSubmit", "s1"));
+        Check.Null(Only(sessions, 0).Answered);
+        On(sessions, 1, Event("Stop", "s1", more: ",\"last_assistant_message\":\"All done.\""));
+        Check.Equal("All done.", Only(sessions, 1).Answered.Detail.Text);
+        On(sessions, 2, Event("PermissionRequest", "s1", "Bash"));
+        Check.Equal("All done.", Only(sessions, 2).Answered.Detail.Text);
+        On(sessions, 3, Event("UserPromptSubmit", "s1"));
+        Check.Null(Only(sessions, 3).Answered);
+    }
     [Case("sessions: a duration reads in minutes, then in hours and minutes")]
     static void Lasted()
     {

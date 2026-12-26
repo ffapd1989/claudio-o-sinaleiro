@@ -264,7 +264,8 @@ Waiting for you wins over the other three.
   next event; the empty panel says so. It leaves on `SessionEnd`, or after 4 hours without an event:
   a session killed without `SessionEnd` never says goodbye. Headless runs are not listed.
 - The title and the project are the cards' (see "How a notice arrives"), read again at each prompt
-  of the session.
+  of the session. The rows use the cards' font and grow with the cards' text size (see
+  "Appearance").
 - The row of a waiting session carries what it asks, as its card does: the detail of the oldest
   request the session still has open, in up to two lines of text, one of command and one of gray.
 - Clicking the row of a VS Code session leads to it, as "The click" says, and closes the panel. A
@@ -293,6 +294,40 @@ running lists it in `background_tasks`, and the `Stop` after its report lists no
 handing its report back fires `UserPromptSubmit`; and `SessionStart` does not arrive through an
 `http` hook, so the panel needs no hook entry of its own and cannot take the title from that event.
 
+## Pinned panel
+
+**Pinned panel**, in the General section of the settings or in the icon's menu, turns on a regular
+Windows window with the sessions and the history, for keeping them in sight all day. It has a title
+bar, shows on the taskbar and in Alt+Tab, can be resized, minimized and maximized, and fits Windows'
+Snap and tools such as FancyZones like any other window. It lays the sessions out as **Sessions
+panel** says, with the same tabs.
+
+- While the pinned panel is open and not minimized, the cards stay off the screen. A notice still
+  plays its sound when it arrives, enters the history and counts its expiry from then, as if its
+  card were on screen, and the icon keeps telling what waits.
+- With the pinned panel closed or minimized, the cards come back at once, without sound: the pending
+  notices and the done ones whose expiry has not run out. This is the safety rule: a notice is never
+  left with neither a panel nor a card to show it.
+- A pinned panel behind another window, or on another virtual desktop, still counts as in sight: the
+  sound and the icon are what tell then. **Always on top**, at the top of the panel, keeps it above
+  the other windows.
+- The test cards and the Appearance samples show regardless, and while one of them is on screen the
+  other cards show too.
+- The row of a waiting session carries its whole request: the detail of "The card", with no limit of
+  lines.
+- The row of a session that finished its turn carries the start of its last answer, in up to three
+  lines, until the session moves on (a new prompt, an interruption, its end).
+- The rows and the history cards take the window's width. Clicking one leads to the session, as "The
+  click" says, and leaves the panel open.
+- With the setting on, a left click on the icon brings the pinned panel to the front on the tab it
+  was showing, opening it again if it was closed and restoring it if it was minimized. **Active
+  sessions** and **History** in the menu bring it on their tab. The corner panel does not open.
+- Closing the window leaves the setting on: the cards come back, and the icon brings the panel back.
+  Turning the setting off closes the window.
+- The window remembers its place, its size, whether it was minimized or maximized and whether it was
+  closed, and comes back the same way at the next start. A place that is on no screen anymore gives
+  way to the middle of the primary monitor.
+
 ## History
 
 The History tab of the panel, or **History** in the icon's menu, shows the last 50 notices, newest
@@ -315,6 +350,9 @@ first, as the same cards, without glow or pulse.
 Each kind has its own: never, 5 s, 10 s, 15 s, 30 s, 1 min, 2 min or 5 min. It starts counting
 when the card enters the screen. With the mouse over the card, the count stops and resumes when the
 mouse leaves.
+
+While the pinned panel keeps the cards off the screen, the count starts when the notice arrives (see
+"Pinned panel").
 
 "Never" holds even for a session that died without saying so (terminal killed, VS Code frozen):
 its card stays until clicked. The Stream Deck plugin drops a pending notice after two hours; the
@@ -361,6 +399,8 @@ The notification area icon has a menu:
 - **Active sessions** opens the panel of sessions. A left click on the icon opens it too, unless
   the settings say History (see "Active sessions").
 - **History** opens the same panel on the history (see "History").
+- **Pinned panel** turns the pinned panel on or off, with a check mark while it is on (see "Pinned
+  panel").
 - **Settings…** opens the settings window.
 - **Test cards** shows a sample card of each kind, with its sound.
 - **Quit** closes the program until the next sign-in.
@@ -395,6 +435,7 @@ the test cards (see "Connection" below).
 
 - **Language**: Automatic (Windows), Português, English or Español (see "Language");
 - **Sessions panel**: how the active sessions are laid out (see "Active sessions");
+- **Pinned panel**: the sessions in a regular window, in place of the cards (see "Pinned panel");
 - **A click on the icon opens**: Active sessions, the default, or History;
 - **Start with Windows**, only on a standalone copy (see "Installation and updates"). Checked, the
   program starts at sign-in from where it is. Unchecking it takes the program out of the sign-in;
@@ -415,7 +456,7 @@ entries missing, or with a file that cannot be read, the settings window opens b
 Connection.
 
 Settings live in `%APPDATA%\claudio-o-sinaleiro\settings.json`, one per Windows user. The first
-start writes that file.
+start writes that file. The pinned panel's place and size are kept there too.
 
 Only one Sinaleiro runs in a Windows session. Starting the executable while one runs closes the new
 one and makes the running one open its settings window: that is the way to the settings when the
@@ -597,7 +638,7 @@ an installed copy.
 | Age in hours | há {n} h | {n} h ago | hace {n} h |
 | File edit | Editar {arquivo} | Edit {file} | Editar {archivo} |
 | More questions | +1 pergunta / +{n} perguntas | +1 question / +{n} questions | +1 pregunta / +{n} preguntas |
-| Menu | Sessões ativas · Histórico · Ajustes… · Testar cartões · Sair | Active sessions · History · Settings… · Test cards · Quit | Sesiones activas · Historial · Ajustes… · Probar tarjetas · Salir |
+| Menu | Sessões ativas · Histórico · Painel fixo · Ajustes… · Testar cartões · Sair | Active sessions · History · Pinned panel · Settings… · Test cards · Quit | Sesiones activas · Historial · Panel anclado · Ajustes… · Probar tarjetas · Salir |
 | Clock's tooltip | Lembrar de novo em… | Remind me again in… | Recordar de nuevo en… |
 | Empty history | Nenhum aviso desde que o Sinaleiro abriu. | No notice since the Sinaleiro started. | Ningún aviso desde que se abrió el Sinaleiro. |
 | History search | Buscar no histórico | Search the history | Buscar en el historial |
@@ -636,6 +677,8 @@ an installed copy.
 | Start with Windows | Iniciar com o Windows | Start with Windows | Iniciar con Windows |
 | Panel layout row | Painel de sessões | Sessions panel | Panel de sesiones |
 | Panel layouts | Por projeto · Por estado · Lista · Sessões e histórico juntos | By project · By state · List · Sessions and history together | Por proyecto · Por estado · Lista · Sesiones e historial juntos |
+| Pinned panel row | Painel fixo: as sessões numa janela comum, no lugar dos cartões | Pinned panel: the sessions in a regular window, in place of the cards | Panel anclado: las sesiones en una ventana común, en lugar de las tarjetas |
+| Pinned panel, above the others | Sempre no topo | Always on top | Siempre encima |
 | Icon's click row | O clique no ícone abre | A click on the icon opens | El clic en el icono abre |
 | Icon row and its button | Manter o ícone à vista · Abrir ajustes da barra de tarefas | Keep the icon in sight · Open taskbar settings | Mantener el icono a la vista · Abrir ajustes de la barra de tareas |
 | Hooks count | {n} de 12 eventos no settings.json | {n} of 12 events in settings.json | {n} de 12 eventos en settings.json |

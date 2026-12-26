@@ -121,6 +121,9 @@ public sealed class Texts
     public string SessionsEmpty;
     public string GoToNext;
     public string IconClick;
+    public string PinnedPanel;
+    public string PinnedPanelRow;
+    public string AlwaysOnTop;
     public string TimeWaited;
     public string SectionLook;
     public string Theme;
@@ -256,6 +259,9 @@ public sealed class Texts
         SessionsTitle = "Sessões ativas",
         GoToNext = "Ir para a que espera há mais tempo",
         IconClick = "O clique no ícone abre",
+        PinnedPanel = "Painel fixo",
+        PinnedPanelRow = "Painel fixo: as sessões numa janela comum, no lugar dos cartões",
+        AlwaysOnTop = "Sempre no topo",
         SearchHistory = "Buscar no histórico",
         AllProjects = "Todos os projetos",
         ClearHistory = "Limpar histórico",
@@ -393,6 +399,9 @@ public sealed class Texts
         SessionsTitle = "Active sessions",
         GoToNext = "Go to the one waiting the longest",
         IconClick = "A click on the icon opens",
+        PinnedPanel = "Pinned panel",
+        PinnedPanelRow = "Pinned panel: the sessions in a regular window, in place of the cards",
+        AlwaysOnTop = "Always on top",
         SearchHistory = "Search the history",
         AllProjects = "All projects",
         ClearHistory = "Clear history",
@@ -530,6 +539,9 @@ public sealed class Texts
         SessionsTitle = "Sesiones activas",
         GoToNext = "Ir a la que más tiempo lleva esperando",
         IconClick = "El clic en el icono abre",
+        PinnedPanel = "Panel anclado",
+        PinnedPanelRow = "Panel anclado: las sesiones en una ventana común, en lugar de las tarjetas",
+        AlwaysOnTop = "Siempre encima",
         SearchHistory = "Buscar en el historial",
         AllProjects = "Todos los proyectos",
         ClearHistory = "Borrar historial",

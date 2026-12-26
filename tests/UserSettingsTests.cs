@@ -93,6 +93,26 @@ static class UserSettingsTests
         }
     }
 
+    [Case("the pinned panel starts off and unplaced, and its switch, state and place survive save and load")]
+    static void PinnedPanelRoundTrip()
+    {
+        var path = NewPath();
+        var fresh = UserSettings.Load(path).Pinned;
+        Check.True(!fresh.On && !fresh.Closed && !fresh.OnTop, "off");
+        Check.Equal(0, fresh.Width);
+        var settings = UserSettings.Defaults();
+        settings.Pinned = new PinnedPanel { On = true, Closed = true, OnTop = true, State = System.Windows.WindowState.Minimized, Left = -1920, Top = 40, Width = 480, Height = 900 };
+        settings.Save(path);
+        var pinned = UserSettings.Load(path).Pinned;
+        Check.True(pinned.On && pinned.Closed && pinned.OnTop, "on, closed, on top");
+        Check.Equal(System.Windows.WindowState.Minimized, pinned.State);
+        Check.Equal("-1920,40,480,900", pinned.Left + "," + pinned.Top + "," + pinned.Width + "," + pinned.Height);
+        File.WriteAllText(path, "{\"pinnedPanel\":{\"on\":\"yes\",\"state\":\"Sideways\",\"width\":-3}}");
+        pinned = UserSettings.Load(path).Pinned;
+        Check.True(!pinned.On, "a wrong switch stays off");
+        Check.Equal(System.Windows.WindowState.Normal, pinned.State);
+        Check.Equal(0, pinned.Width);
+    }
     [Case("the look starts as the original card: dark, border, glow, large icon, 3 lines, 384 wide")]
     static void DefaultLook()
     {

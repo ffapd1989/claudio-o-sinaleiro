@@ -23,6 +23,12 @@ public static class Screenshots
     const int IconPictureSize = 48;
     public const string FilteredHistoryFile = "history-filtered.png";
     public const string EmptySessionsFile = "sessions-empty.png";
+    public const string LargeSessionsFile = "sessions-large.png";
+    public const string PinnedSessionsFile = "pinned-sessions.png";
+    public const string PinnedHistoryFile = "pinned-history.png";
+    const int LargeText = 150;
+    const string LongCommand = "git log --oneline --since=\"2 weeks ago\" -- src tests | head -40 && npm test -- --watch=false --reporter=dot";
+    const string LongExplanation = "List the commits that touched the checkout in the last two weeks, then run the unit tests once";
 
     const double Scale = 1.5;
     const double Margin = 28;
@@ -76,12 +82,23 @@ public static class Screenshots
                 using (var lamps = TrayIcon.WithLamps(whole, states[state].Item1, states[state].Item2)) graphics.DrawImage(lamps, IconPictureSize * (state + 1), 0);
             strip.Save(System.IO.Path.Combine(folder, IconFile), System.Drawing.Imaging.ImageFormat.Png);
         }
-        Func<PanelLayout, bool, PanelWindow> panel = (layout, onHistory) => new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, look, layout, onHistory, () => 0, notice => { }, row => { });
+        Func<PanelLayout, bool, PanelWindow> panel = (layout, onHistory) => new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, look, layout, onHistory, () => 0, notice => { }, row => { }, null, null);
         foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout))) DrawPanel(panel(layout, false), desktop, System.IO.Path.Combine(folder, SessionsFile(layout)));
         DrawPanel(panel(PanelLayout.ByProject, true), desktop, System.IO.Path.Combine(folder, Files[1]));
         var filtered = panel(PanelLayout.ByProject, true);
         Descendants((DependencyObject)filtered.Content).OfType<TextBox>().First().Text = "pagination";
         DrawPanel(filtered, desktop, System.IO.Path.Combine(folder, FilteredHistoryFile));
+        DrawPanel(new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, new Look { Theme = theme, TextPercent = LargeText }, PanelLayout.ByProject, false, () => 0, notice => { }, row => { }, null, null), desktop, System.IO.Path.Combine(folder, LargeSessionsFile));
+        var pinnedSessions = SampleSessions();
+        pinnedSessions[0].Asked = new NoticeState(() => texts).Apply(Sample("PermissionRequest", "demo", "Bash", new Dictionary<string, object> { { "command", LongCommand }, { "description", LongExplanation } }, null, null).Item1, DateTime.Now, pinnedSessions[0].Title, key => false);
+        pinnedSessions[1].Asked = notices[1];
+        pinnedSessions[5].Answered = notices[2];
+        foreach (var onHistory in new[] { false, true })
+        {
+            var pinned = new PanelWindow(now => pinnedSessions, now => TimeSpan.FromMinutes(47), history, texts, look, PanelLayout.ByProject, onHistory, () => 0, notice => { }, row => { }, new PinnedPanel(), () => { });
+            DrawWindow(pinned, System.IO.Path.Combine(folder, onHistory ? PinnedHistoryFile : PinnedSessionsFile));
+            pinned.Close();
+        }
         sessions = new SessionRow[0];
         DrawPanel(panel(PanelLayout.ByProject, false), desktop, System.IO.Path.Combine(folder, EmptySessionsFile));
 

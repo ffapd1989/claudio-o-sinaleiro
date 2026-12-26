@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 public sealed class PanelWindow : Window
@@ -15,6 +18,12 @@ public sealed class PanelWindow : Window
     const double Inset = 12;
     const double ScrollBarRoom = 8;
     const double ShareOfTheScreen = 0.7;
+    const double PinnedWidth = 440;
+    const double PinnedHeight = 640;
+    const double NarrowestPinned = 320;
+    const double ShortestPinned = 220;
+    const int NoZOrder = 0x0004;
+    const int NoActivate = 0x0010;
     const string SearchSymbol = "\uE721";
     const string ThinScrollBar =
         "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ScrollBar'>" +
@@ -22,6 +31,21 @@ public sealed class PanelWindow : Window
         "<Track x:Name='PART_Track' IsDirectionReversed='True'><Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType='Thumb'>" +
         "<Border CornerRadius='3' Background='#80808894'/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track>" +
         "</ControlTemplate></Setter.Value></Setter></Style>";
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct ScreenRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr handle, out ScreenRect place);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr handle, IntPtr after, int left, int top, int width, int height, int flags);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromRect(ref ScreenRect place, int fallback);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr handle);
+    [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr handle);
 
     readonly Func<DateTime, IList<SessionRow>> sessions;
     readonly Func<DateTime, TimeSpan> waited;
@@ -32,6 +56,8 @@ public sealed class PanelWindow : Window
     readonly Func<double> widthBesideCards;
     readonly Action<Notice> onNotice;
     readonly Action<SessionRow> onSession;
+    readonly PinnedPanel pinned;
+    readonly Action pinnedChanged;
     readonly PanelColors colors;
     readonly DockPanel top = new DockPanel { Margin = new Thickness(4, 0, ScrollBarRoom, 10) };
     readonly StackPanel sessionList = new StackPanel { Margin = new Thickness(0, 0, ScrollBarRoom, 0) };
@@ -44,11 +70,12 @@ public sealed class PanelWindow : Window
     readonly DispatcherTimer clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
     bool onHistory;
     bool closing;
+    bool restored;
     bool filling;
     string sessionsShown;
     int historyShown = -1;
 
-    public PanelWindow(Func<DateTime, IList<SessionRow>> sessions, Func<DateTime, TimeSpan> waited, NoticeHistory history, Texts texts, Look look, PanelLayout layout, bool onHistory, Func<double> widthBesideCards, Action<Notice> onNotice, Action<SessionRow> onSession)
+    public PanelWindow(Func<DateTime, IList<SessionRow>> sessions, Func<DateTime, TimeSpan> waited, NoticeHistory history, Texts texts, Look look, PanelLayout layout, bool onHistory, Func<double> widthBesideCards, Action<Notice> onNotice, Action<SessionRow> onSession, PinnedPanel pinned, Action pinnedChanged)
     {
         this.sessions = sessions;
         this.waited = waited;
@@ -60,15 +87,47 @@ public sealed class PanelWindow : Window
         this.widthBesideCards = widthBesideCards;
         this.onNotice = onNotice;
         this.onSession = onSession;
+        this.pinned = pinned;
+        this.pinnedChanged = pinnedChanged;
         colors = new PanelColors(look.IsLight());
-        Title = texts.SessionsTitle;
-        WindowStyle = WindowStyle.None;
-        AllowsTransparency = true;
-        Background = Brushes.Transparent;
-        Topmost = true;
-        ShowInTaskbar = false;
-        ResizeMode = ResizeMode.NoResize;
-        SizeToContent = SizeToContent.WidthAndHeight;
+        var surface = new SolidColorBrush(colors.Light ? Color.FromRgb(0xE9, 0xEC, 0xF1) : Color.FromRgb(0x1D, 0x21, 0x28));
+        if (pinned == null)
+        {
+            Title = texts.SessionsTitle;
+            WindowStyle = WindowStyle.None;
+            AllowsTransparency = true;
+            Background = Brushes.Transparent;
+            Topmost = true;
+            ShowInTaskbar = false;
+            ResizeMode = ResizeMode.NoResize;
+            SizeToContent = SizeToContent.WidthAndHeight;
+        }
+        else
+        {
+            Title = Texts.Name;
+            Background = surface;
+            Topmost = pinned.OnTop;
+            ShowActivated = false;
+            MinWidth = NarrowestPinned;
+            MinHeight = ShortestPinned;
+            if (!HasPlace())
+            {
+                Width = PinnedWidth;
+                Height = PinnedHeight;
+                WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
+            using (var stream = TrayIcon.OpenIcon()) Icon = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            SourceInitialized += (sender, args) => Restore();
+            LocationChanged += (sender, args) => Remember();
+            SizeChanged += (sender, args) => Remember();
+            StateChanged += (sender, args) => Remember();
+        }
+        var textScale = look.Scaled(1);
+        if (textScale != 1)
+        {
+            sessionList.LayoutTransform = new ScaleTransform(textScale, textScale);
+            TextOptions.SetTextFormattingMode(sessionList, TextFormattingMode.Ideal);
+        }
         FontFamily = look.TextFont;
         Foreground = colors.Ink;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
@@ -103,7 +162,8 @@ public sealed class PanelWindow : Window
         historyPart.Children.Add(filters);
         historyPart.Children.Add(cards);
 
-        var list = new StackPanel { Width = look.Width + ScrollBarRoom };
+        var list = new StackPanel();
+        if (pinned == null) list.Width = look.Width + ScrollBarRoom;
         list.Children.Add(sessionList);
         list.Children.Add(historyPart);
         var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
@@ -115,9 +175,9 @@ public sealed class PanelWindow : Window
         layers.Children.Add(scroll);
         Content = new Border
         {
-            CornerRadius = new CornerRadius(16),
-            BorderThickness = new Thickness(1),
-            Background = new SolidColorBrush(colors.Light ? Color.FromRgb(0xE9, 0xEC, 0xF1) : Color.FromRgb(0x1D, 0x21, 0x28)),
+            CornerRadius = new CornerRadius(pinned == null ? 16 : 0),
+            BorderThickness = new Thickness(pinned == null ? 1 : 0),
+            Background = surface,
             BorderBrush = new SolidColorBrush(colors.Light ? Color.FromRgb(0xCB, 0xD0, 0xD8) : Color.FromRgb(0x36, 0x3C, 0x46)),
             Padding = new Thickness(Inset, Inset, Inset - ScrollBarRoom, Inset - 4),
             Child = layers,
@@ -134,15 +194,31 @@ public sealed class PanelWindow : Window
         Place();
     }
 
+    public bool OnHistory { get { return onHistory; } }
+
     public void Show(bool history)
     {
         onHistory = history;
         var together = layout == PanelLayout.Together;
         top.Children.Clear();
-        var close = new TextBlock { Text = "×", FontSize = 18, Foreground = colors.Quiet, Background = Brushes.Transparent, Padding = new Thickness(8, 0, 4, 2), Cursor = Cursors.Hand };
-        close.MouseLeftButtonUp += (sender, args) => Dismiss();
-        DockPanel.SetDock(close, Dock.Right);
-        top.Children.Add(close);
+        if (pinned == null)
+        {
+            var close = new TextBlock { Text = "×", FontSize = 18, Foreground = colors.Quiet, Background = Brushes.Transparent, Padding = new Thickness(8, 0, 4, 2), Cursor = Cursors.Hand };
+            close.MouseLeftButtonUp += (sender, args) => Dismiss();
+            DockPanel.SetDock(close, Dock.Right);
+            top.Children.Add(close);
+        }
+        else
+        {
+            var onTop = new CheckBox { Content = texts.AlwaysOnTop, IsChecked = pinned.OnTop, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
+            onTop.Click += (sender, args) =>
+            {
+                pinned.OnTop = Topmost = onTop.IsChecked == true;
+                pinnedChanged();
+            };
+            DockPanel.SetDock(onTop, Dock.Right);
+            top.Children.Add(onTop);
+        }
         var names = new StackPanel { Orientation = Orientation.Horizontal };
         names.Children.Add(Tab(texts.SessionsTitle, together || !onHistory, !together, false));
         if (!together) names.Children.Add(Tab(texts.MenuHistory, onHistory, true, true));
@@ -156,10 +232,48 @@ public sealed class PanelWindow : Window
 
     public void Place()
     {
+        if (pinned != null) return;
         var area = SystemParameters.WorkArea;
         MaxHeight = area.Height * ShareOfTheScreen;
         Left = area.Right - Gutter - widthBesideCards() - ActualWidth;
         Top = area.Bottom - Gutter - ActualHeight;
+    }
+
+    void Restore()
+    {
+        SettingsTheme.Paint(this, colors.Light, false);
+        restored = true;
+        var state = pinned.State;
+        if (HasPlace())
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            var saved = new[] { pinned.Left, pinned.Top, pinned.Width, pinned.Height };
+            const int onceToReachTheMonitorAndOnceInItsScale = 2;
+            for (var time = 0; time < onceToReachTheMonitorAndOnceInItsScale; time++) SetWindowPos(handle, IntPtr.Zero, saved[0], saved[1], saved[2], saved[3], NoZOrder | NoActivate);
+        }
+        WindowState = state;
+    }
+
+    bool HasPlace()
+    {
+        var place = new ScreenRect { Left = pinned.Left, Top = pinned.Top, Right = pinned.Left + pinned.Width, Bottom = pinned.Top + pinned.Height };
+        return pinned.Width > 0 && pinned.Height > 0 && MonitorFromRect(ref place, 0) != IntPtr.Zero;
+    }
+
+    void Remember()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        if (!restored || closing) return;
+        ScreenRect place;
+        if (!IsIconic(handle) && !IsZoomed(handle) && GetWindowRect(handle, out place))
+        {
+            pinned.Left = place.Left;
+            pinned.Top = place.Top;
+            pinned.Width = place.Right - place.Left;
+            pinned.Height = place.Bottom - place.Top;
+        }
+        pinned.State = WindowState;
+        pinnedChanged();
     }
 
     FrameworkElement Tab(string name, bool chosen, bool underlined, bool leadsToHistory)
@@ -191,7 +305,7 @@ public sealed class PanelWindow : Window
                     go.Click += (sender, args) => Open(next);
                     sessionList.Children.Add(go);
                 }
-                foreach (var element in SessionsPanel.List(layout, rows, texts, now, colors, Open)) sessionList.Children.Add(element);
+                foreach (var element in SessionsPanel.List(layout, rows, texts, now, colors, Open, pinned != null)) sessionList.Children.Add(element);
                 if (rows.Count == 0) sessionList.Children.Add(Note(texts.SessionsEmpty));
                 sessionList.Children.Add(new TextBlock { Text = string.Format(texts.TimeWaited, SessionsPanel.Lasted(waited(now))), FontSize = 12, Foreground = colors.Quiet, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 4, 6) });
                 if (layout == PanelLayout.Together) sessionList.Children.Add(new TextBlock { Text = texts.MenuHistory, FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 10, 0, 10) });
@@ -220,6 +334,7 @@ public sealed class PanelWindow : Window
         {
             var clicked = notice;
             var card = new CardView(notice, texts, look, colors.Light, false) { Margin = new Thickness(0, 0, 0, 8) };
+            if (pinned != null) card.Width = double.NaN;
             if (notice.FromVsCode)
                 card.Clicked += () =>
                 {
@@ -244,6 +359,6 @@ public sealed class PanelWindow : Window
 
     void Dismiss()
     {
-        if (!closing) Close();
+        if (pinned == null && !closing) Close();
     }
 }

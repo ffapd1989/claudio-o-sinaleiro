@@ -29,7 +29,7 @@ disco e somem quando o programa fecha.
 ## O que ele grava
 
 - `%APPDATA%\claudio-o-sinaleiro\settings.json`: as suas escolhas de som, expiração, tipos mostrados,
-  aparência e idioma.
+  aparência e idioma, e o lugar do painel fixo na tela.
 - `%LOCALAPPDATA%\claudio-o-sinaleiro\sinaleiro.log`: início, fim, nomes de evento e ids de sessão.
   Nunca o comando, a pergunta, a resposta ou o título que o cartão mostra.
 - O `settings.json` do Claude Code, só quando você clica em Conectar ao Claude Code, Reparar,

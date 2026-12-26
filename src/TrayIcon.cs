@@ -14,6 +14,8 @@ public sealed class TrayIcon : IDisposable
     readonly NotifyIcon icon;
     readonly ToolStripItem sessionsItem;
     readonly ToolStripItem historyItem;
+    readonly ToolStripMenuItem pinnedItem;
+    readonly Func<bool> pinnedOn;
     readonly ToolStripItem settingsItem;
     readonly ToolStripItem testItem;
     readonly ToolStripItem quitItem;
@@ -25,13 +27,15 @@ public sealed class TrayIcon : IDisposable
 
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr handle);
 
-    public TrayIcon(HookServer server, Func<Texts> texts, Action leftClick, Action openSessions, Action openHistory, Action openSettings, Action test, Action quit)
+    public TrayIcon(HookServer server, Func<Texts> texts, Action leftClick, Action openSessions, Action openHistory, Func<bool> pinnedOn, Action togglePinned, Action openSettings, Action test, Action quit)
     {
         this.server = server;
         this.texts = texts;
+        this.pinnedOn = pinnedOn;
         var menu = new ContextMenuStrip();
         sessionsItem = menu.Items.Add("", null, (sender, args) => openSessions());
         historyItem = menu.Items.Add("", null, (sender, args) => openHistory());
+        pinnedItem = (ToolStripMenuItem)menu.Items.Add("", null, (sender, args) => togglePinned());
         settingsItem = menu.Items.Add("", null, (sender, args) => openSettings());
         testItem = menu.Items.Add("", null, (sender, args) => test());
         menu.Items.Add(new ToolStripSeparator());
@@ -97,6 +101,8 @@ public sealed class TrayIcon : IDisposable
         var current = texts();
         sessionsItem.Text = current.SessionsTitle;
         historyItem.Text = current.MenuHistory;
+        pinnedItem.Text = current.PinnedPanel;
+        pinnedItem.Checked = pinnedOn();
         settingsItem.Text = current.MenuSettings;
         testItem.Text = current.MenuTest;
         quitItem.Text = current.MenuQuit;

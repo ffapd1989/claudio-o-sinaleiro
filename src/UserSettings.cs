@@ -12,6 +12,18 @@ public sealed class KindSettings
     public TimeSpan? Expiry;
 }
 
+public sealed class PinnedPanel
+{
+    public bool On;
+    public bool Closed;
+    public bool OnTop;
+    public System.Windows.WindowState State;
+    public int Left;
+    public int Top;
+    public int Width;
+    public int Height;
+}
+
 public sealed class UserSettings
 {
     public static readonly TimeSpan?[] ExpiryOptions =
@@ -30,6 +42,7 @@ public sealed class UserSettings
     public Locale? Language;
     public PanelLayout Panel;
     public bool IconOpensHistory;
+    public PinnedPanel Pinned = new PinnedPanel();
     public Look Look = new Look();
 
     public KindSettings Of(NoticeKind kind)
@@ -86,6 +99,7 @@ public sealed class UserSettings
         settings.Panel = Choice(fields, "panel", settings.Panel);
         object opensHistory;
         if (fields.TryGetValue("iconOpensHistory", out opensHistory) && opensHistory is bool) settings.IconOpensHistory = (bool)opensHistory;
+        ReadPinned(fields, settings.Pinned);
         object language;
         Locale locale;
         if (fields.TryGetValue("language", out language) && language is string && Enum.TryParse((string)language, true, out locale) && Enum.IsDefined(typeof(Locale), locale)) settings.Language = locale;
@@ -105,6 +119,7 @@ public sealed class UserSettings
             { "language", Language.HasValue ? Language.Value.ToString().ToLowerInvariant() : null },
             { "panel", Panel.ToString() },
             { "iconOpensHistory", IconOpensHistory },
+            { "pinnedPanel", Write(Pinned) },
         });
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, json);
@@ -145,6 +160,27 @@ public sealed class UserSettings
         target.MinimumHeight = Number(look, "minimumHeight", Look.AutomaticHeight, Look.TallestMinimum, target.MinimumHeight);
     }
 
+    static void ReadPinned(IDictionary<string, object> fields, PinnedPanel target)
+    {
+        object value;
+        var pinned = fields.TryGetValue("pinnedPanel", out value) ? value as IDictionary<string, object> : null;
+        if (pinned == null) return;
+        target.On = Flag(pinned, "on");
+        target.Closed = Flag(pinned, "closed");
+        target.OnTop = Flag(pinned, "onTop");
+        target.State = Choice(pinned, "state", target.State);
+        target.Left = Number(pinned, "left", int.MinValue, int.MaxValue, 0);
+        target.Top = Number(pinned, "top", int.MinValue, int.MaxValue, 0);
+        target.Width = Number(pinned, "width", 0, int.MaxValue, 0);
+        target.Height = Number(pinned, "height", 0, int.MaxValue, 0);
+    }
+
+    static bool Flag(IDictionary<string, object> fields, string name)
+    {
+        object value;
+        return fields.TryGetValue(name, out value) && value is bool && (bool)value;
+    }
+
     static T Choice<T>(IDictionary<string, object> fields, string name, T fallback)
     {
         object value;
@@ -155,6 +191,21 @@ public sealed class UserSettings
     {
         object value;
         return fields.TryGetValue(name, out value) && value is int && (int)value >= least && (int)value <= most ? (int)value : fallback;
+    }
+
+    static Dictionary<string, object> Write(PinnedPanel pinned)
+    {
+        return new Dictionary<string, object>
+        {
+            { "on", pinned.On },
+            { "closed", pinned.Closed },
+            { "onTop", pinned.OnTop },
+            { "state", pinned.State.ToString() },
+            { "left", pinned.Left },
+            { "top", pinned.Top },
+            { "width", pinned.Width },
+            { "height", pinned.Height },
+        };
     }
 
     static Dictionary<string, object> Write(Look look)

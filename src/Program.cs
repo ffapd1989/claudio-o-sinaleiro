@@ -16,6 +16,7 @@ static class Program
     static readonly TimeSpan SameClick = TimeSpan.FromMilliseconds(400);
     static readonly TimeSpan TestWait = TimeSpan.FromSeconds(3);
     static readonly TimeSpan SilentSession = TimeSpan.FromHours(4);
+    static readonly TimeSpan PinnedPanelRest = TimeSpan.FromSeconds(1);
     const string ShowSignal = @"Local\claudio-o-sinaleiro-show";
     const string StartupArgument = "--startup";
     const string WelcomeArgument = "--welcome";
@@ -95,6 +96,13 @@ static class Program
         };
         var titles = new SessionTitles(SessionTitles.MachineRoots());
         var stack = new CardStack(state, () => settings, texts, SessionLink.Open);
+        PanelWindow pinned = null;
+        var programClosesPinned = false;
+        Action quit = () =>
+        {
+            programClosesPinned = true;
+            app.Shutdown();
+        };
         var server = new HookServer(HookServer.DefaultPort, (json, entrypoint) =>
         {
             var hookEvent = HookEvent.Parse(json, entrypoint);
@@ -158,6 +166,73 @@ static class Program
             };
             wait.Start();
         };
+        PanelWindow panel = null;
+        Action<Notice> openNotice = notice =>
+        {
+            SessionLink.Open(notice);
+            stack.Forget(notice);
+        };
+        Action<SessionRow> openSession = row => SessionLink.Open(new Notice { Session = row.Session, Cwd = row.Cwd, FromVsCode = row.FromVsCode });
+        var savePinnedPlace = new DispatcherTimer { Interval = PinnedPanelRest };
+        savePinnedPlace.Tick += (sender, eventArgs) =>
+        {
+            savePinnedPlace.Stop();
+            settings.Save(settingsPath);
+        };
+        Action coverCards = () => stack.Covered = pinned != null && pinned.WindowState != WindowState.Minimized;
+        string pinnedBuiltWith = null;
+        Action syncPinned = () =>
+        {
+            var wanted = settings.Pinned.On && !settings.Pinned.Closed;
+            var builtWith = BuiltWith(settings);
+            var onHistory = pinned != null && pinned.OnHistory;
+            if (pinned != null && (!wanted || builtWith != pinnedBuiltWith))
+            {
+                programClosesPinned = true;
+                pinned.Close();
+                programClosesPinned = false;
+            }
+            if (wanted && pinned == null)
+            {
+                if (panel != null) panel.Close();
+                pinnedBuiltWith = builtWith;
+                pinned = new PanelWindow(now => sessions.Rows(now, SilentSession), sessions.Waited, history, texts(), settings.Look, settings.Panel, onHistory, () => 0, openNotice, openSession, settings.Pinned, () =>
+                {
+                    coverCards();
+                    savePinnedPlace.Stop();
+                    savePinnedPlace.Start();
+                });
+                pinned.Closed += (sender, eventArgs) =>
+                {
+                    pinned = null;
+                    if (programClosesPinned) return;
+                    settings.Pinned.Closed = true;
+                    settings.Save(settingsPath);
+                    coverCards();
+                };
+                pinned.Show();
+            }
+            coverCards();
+            tray.Refresh();
+        };
+        Action<bool?> showPinned = onHistory =>
+        {
+            if (settings.Pinned.Closed)
+            {
+                settings.Pinned.Closed = false;
+                settings.Save(settingsPath);
+            }
+            syncPinned();
+            if (pinned.WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(pinned);
+            if (onHistory.HasValue) pinned.Show(onHistory.Value);
+            pinned.Activate();
+        };
+        Action followPinnedSetting = () =>
+        {
+            var justTurnedOn = settings.Pinned.On && !settings.Pinned.Closed && pinned == null;
+            if (justTurnedOn) showPinned(null);
+            else syncPinned();
+        };
         SettingsWindow settingsWindow = null;
         Action openSettings = () =>
         {
@@ -166,23 +241,27 @@ static class Program
                 settingsWindow = new SettingsWindow(settings, settingsPath, texts, () =>
                 {
                     stack.Restyle();
-                    tray.Refresh();
+                    followPinnedSetting();
                 }, stack.Preview, connection, test, standaloneExe, updater, () =>
                 {
                     Uninstall.Run(OwnPath, Log.AppFolder, System.IO.Path.GetDirectoryName(settingsPath));
                     log.Write("uninstalled");
-                    app.Shutdown();
+                    quit();
                 });
                 settingsWindow.Closed += (sender, eventArgs) => settingsWindow = null;
                 settingsWindow.Show();
             }
             settingsWindow.Activate();
         };
-        PanelWindow panel = null;
         var panelClosed = DateTime.MinValue;
         stack.Moved += () => { if (panel != null) panel.Place(); };
         Action<bool> openPanel = onHistory =>
         {
+            if (settings.Pinned.On)
+            {
+                showPinned(onHistory);
+                return;
+            }
             var closedByThisClick = DateTime.Now - panelClosed < SameClick;
             if (closedByThisClick) return;
             if (panel != null)
@@ -190,11 +269,7 @@ static class Program
                 panel.Show(onHistory);
                 return;
             }
-            panel = new PanelWindow(now => sessions.Rows(now, SilentSession), sessions.Waited, history, texts(), settings.Look, settings.Panel, onHistory, () => stack.WidthInUse, notice =>
-            {
-                SessionLink.Open(notice);
-                stack.Forget(notice);
-            }, row => SessionLink.Open(new Notice { Session = row.Session, Cwd = row.Cwd, FromVsCode = row.FromVsCode }));
+            panel = new PanelWindow(now => sessions.Rows(now, SilentSession), sessions.Waited, history, texts(), settings.Look, settings.Panel, onHistory, () => stack.WidthInUse, openNotice, openSession, null, null);
             panel.Closed += (sender, eventArgs) =>
             {
                 panel = null;
@@ -203,7 +278,19 @@ static class Program
             panel.Show();
             panel.Activate();
         };
-        tray = new TrayIcon(server, texts, () => openPanel(settings.IconOpensHistory), () => openPanel(false), () => openPanel(true), openSettings, stack.Test, app.Shutdown);
+        tray = new TrayIcon(server, texts, () =>
+        {
+            if (settings.Pinned.On) showPinned(null);
+            else openPanel(settings.IconOpensHistory);
+        }, () => openPanel(false), () => openPanel(true), () => settings.Pinned.On, () =>
+        {
+            settings.Pinned.On = !settings.Pinned.On;
+            settings.Pinned.Closed = false;
+            settings.Save(settingsPath);
+            followPinnedSetting();
+            if (settingsWindow != null) settingsWindow.Build();
+        }, openSettings, stack.Test, quit);
+        syncPinned();
         server.Start();
         var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal);
         ThreadPool.RegisterWaitForSingleObject(show, (signal, timedOut) => app.Dispatcher.BeginInvoke(openSettings), null, Timeout.Infinite, false);
@@ -222,7 +309,7 @@ static class Program
             if (!restartPending || stack.Held > 0) return;
             log.Write("restarting into " + updater.Available);
             Process.Start(OwnPath, "--succeeds " + Process.GetCurrentProcess().Id);
-            app.Shutdown();
+            quit();
         };
         if (updater != null)
         {
@@ -243,12 +330,13 @@ static class Program
         Every(TimeSpan.FromSeconds(60), () =>
         {
             showWaiting();
+            syncPinned();
             restartIfIdle();
             var current = Versions.Current(Log.AppFolder);
             if (!Versions.ShouldSwitch(current, OwnPath, stack.Held, File.Exists)) return;
             log.Write("switching to " + current);
             Process.Start(current, "--succeeds " + Process.GetCurrentProcess().Id);
-            app.Shutdown();
+            quit();
         });
         app.Run();
         show.Dispose();
@@ -270,12 +358,18 @@ static class Program
         var history = new NoticeHistory();
         foreach (var notice in samples) history.Add(notice);
         foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout)))
-            new PanelWindow(now => new[] { new SessionRow { Session = "smoke", Title = "smoke", Project = "smoke", Since = now } }, now => TimeSpan.Zero, history, texts, settings.Look, layout, false, () => 0, notice => { }, row => { }).Close();
+            foreach (var pinned in new[] { null, new PinnedPanel() })
+                new PanelWindow(now => new[] { new SessionRow { Session = "smoke", Title = "smoke", Project = "smoke", Since = now, Answered = samples[2] } }, now => TimeSpan.Zero, history, texts, settings.Look, layout, false, () => 0, notice => { }, row => { }, pinned, () => { }).Close();
         new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => new Connection(), answer => { }, OwnPath, null, () => { }).Close();
         new WelcomeWindow(() => texts, () => new Connection(), answer => { }).Close();
         File.WriteAllText(resultPath, "ok");
         app.Shutdown();
         return 0;
+    }
+
+    static string BuiltWith(UserSettings settings)
+    {
+        return settings.Language + "|" + settings.Panel + "|" + settings.Look.IsLight() + "|" + string.Join("|", typeof(Look).GetFields().Select(field => field.GetValue(settings.Look)));
     }
 
     static int Screenshot(string folder, string language, string theme)

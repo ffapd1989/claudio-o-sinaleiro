@@ -98,7 +98,7 @@ public sealed class SettingsWindow : Window
         };
     }
 
-    void Build()
+    public void Build()
     {
         var current = texts();
         connectionPanels.Clear();
@@ -234,7 +234,14 @@ public sealed class SettingsWindow : Window
             Save();
             Dispatcher.BeginInvoke(new Action(Build));
         };
-        var rows = new List<FrameworkElement> { Row(current.Language, language), Row(current.PanelLayout, Choices(current.PanelLayoutNames, (int)settings.Panel, index => settings.Panel = (PanelLayout)index)), Row(current.IconClick, Choices(new[] { current.SessionsTitle, current.MenuHistory }, settings.IconOpensHistory ? 1 : 0, index => settings.IconOpensHistory = index == 1)) };
+        var pinned = new CheckBox { IsChecked = settings.Pinned.On };
+        pinned.Click += (sender, args) =>
+        {
+            settings.Pinned.On = pinned.IsChecked == true;
+            settings.Pinned.Closed = false;
+            Save();
+        };
+        var rows = new List<FrameworkElement> { Row(current.Language, language), Row(current.PanelLayout, Choices(current.PanelLayoutNames, (int)settings.Panel, index => settings.Panel = (PanelLayout)index)), Row(current.PinnedPanelRow, pinned), Row(current.IconClick, Choices(new[] { current.SessionsTitle, current.MenuHistory }, settings.IconOpensHistory ? 1 : 0, index => settings.IconOpensHistory = index == 1)) };
         if (standaloneExe != null)
         {
             var autostart = new CheckBox { IsChecked = Autostart.IsOn(standaloneExe) };

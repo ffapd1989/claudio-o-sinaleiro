@@ -47,6 +47,8 @@ When a new release is out, a notification says so; click it, then **Update now**
 - **Remind me again**: hover a card, click the clock in its bottom corner and choose 3, 5, 10 or 15 minutes.
 - **Active sessions**: every Claude Code session and what it is doing (waiting for you, working,
   stopped or idle), grouped by project or by state. A click leads to the session.
+- **Pinned panel**: the sessions in a regular window that you place and snap like any other, in
+  place of the cards. Closed or minimized, the cards come back.
 - **History**: the last 50 notices, still clickable, with search and filters, kept only in memory.
 
 ## Install from source, with automatic updates

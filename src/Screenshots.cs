@@ -19,6 +19,7 @@ public static class Screenshots
     public static readonly string[] AboutFiles = { "about-check-failed.png", "about-update.png", "about-installed.png" };
     public const string WelcomeFile = "welcome-window.png";
     public const string EntriesFile = "connection-entries.png";
+    public const string MenuFile = "menu.png";
     public const string IconFile = "icon-waiting.png";
     const int IconPictureSize = 48;
     public const string FilteredHistoryFile = "history-filtered.png";
@@ -83,6 +84,11 @@ public static class Screenshots
             for (var state = 0; state < states.Length; state++)
                 using (var lamps = TrayIcon.WithLamps(whole, states[state].Item1, states[state].Item2)) graphics.DrawImage(lamps, IconPictureSize * (state + 1), 0);
             strip.Save(System.IO.Path.Combine(folder, IconFile), System.Drawing.Imaging.ImageFormat.Png);
+        }
+        using (var menu = new TrayMenu(() => { }, () => { }, () => { }, () => { }, () => { }, () => { }, () => { }))
+        {
+            menu.Fill(texts, TrayState.Question, string.Format(texts.TooltipWaiting, 2), true, light);
+            using (var picture = menu.Picture()) picture.Save(System.IO.Path.Combine(folder, MenuFile), System.Drawing.Imaging.ImageFormat.Png);
         }
         Func<PanelLayout, bool, PanelWindow> panel = (layout, onHistory) => new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, look, layout, onHistory, () => 0, notice => { }, row => { }, null, null);
         foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout))) DrawPanel(panel(layout, false), desktop, System.IO.Path.Combine(folder, SessionsFile(layout)));

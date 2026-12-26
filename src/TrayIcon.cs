@@ -12,34 +12,26 @@ public sealed class TrayIcon : IDisposable
     readonly HookServer server;
     readonly Func<Texts> texts;
     readonly NotifyIcon icon;
-    readonly ToolStripItem sessionsItem;
-    readonly ToolStripItem historyItem;
-    readonly ToolStripMenuItem pinnedItem;
+    readonly TrayMenu menu;
     readonly Func<bool> pinnedOn;
-    readonly ToolStripItem settingsItem;
-    readonly ToolStripItem testItem;
-    readonly ToolStripItem quitItem;
+    readonly Func<bool> light;
     readonly Icon plain;
     Action balloonClicked;
     Icon lit;
     string lamps = "";
     int waiting;
+    bool asksPermission;
 
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr handle);
 
-    public TrayIcon(HookServer server, Func<Texts> texts, Action leftClick, Action openSessions, Action openHistory, Func<bool> pinnedOn, Action togglePinned, Action openSettings, Action test, Action quit)
+    public TrayIcon(HookServer server, Func<Texts> texts, Action leftClick, Action openSessions, Action openHistory, Func<bool> pinnedOn, Action togglePinned, Action openSettings, Action test, Action quit, Func<bool> light)
     {
         this.server = server;
         this.texts = texts;
         this.pinnedOn = pinnedOn;
-        var menu = new ContextMenuStrip();
-        sessionsItem = menu.Items.Add("", null, (sender, args) => openSessions());
-        historyItem = menu.Items.Add("", null, (sender, args) => openHistory());
-        pinnedItem = (ToolStripMenuItem)menu.Items.Add("", null, (sender, args) => togglePinned());
-        settingsItem = menu.Items.Add("", null, (sender, args) => openSettings());
-        testItem = menu.Items.Add("", null, (sender, args) => test());
-        menu.Items.Add(new ToolStripSeparator());
-        quitItem = menu.Items.Add("", null, (sender, args) => quit());
+        this.light = light;
+        menu = new TrayMenu(leftClick, openSessions, openHistory, togglePinned, openSettings, test, quit);
+        menu.Opening += (sender, args) => Refresh();
         using (var stream = OpenIcon()) plain = new Icon(stream, SystemInformation.SmallIconSize);
         icon = new NotifyIcon { Icon = plain, ContextMenuStrip = menu, Visible = true };
         icon.MouseClick += (sender, args) => { if (args.Button == MouseButtons.Left) leftClick(); };
@@ -72,6 +64,7 @@ public sealed class TrayIcon : IDisposable
     public void ShowWaiting(int count, bool permission, bool question)
     {
         waiting = count;
+        asksPermission = permission;
         var wanted = count == 0 ? "" : permission + "|" + question;
         if (wanted != lamps)
         {
@@ -99,20 +92,16 @@ public sealed class TrayIcon : IDisposable
     public void Refresh()
     {
         var current = texts();
-        sessionsItem.Text = current.SessionsTitle;
-        historyItem.Text = current.MenuHistory;
-        pinnedItem.Text = current.PinnedPanel;
-        pinnedItem.Checked = pinnedOn();
-        settingsItem.Text = current.MenuSettings;
-        testItem.Text = current.MenuTest;
-        quitItem.Text = current.MenuQuit;
         icon.Text = !server.Listening ? current.TooltipPortTaken : waiting > 0 ? string.Format(current.TooltipWaiting, waiting) : current.TooltipListening;
+        var state = !server.Listening ? TrayState.PortTaken : waiting == 0 ? TrayState.Listening : asksPermission ? TrayState.Permission : TrayState.Question;
+        menu.Fill(current, state, icon.Text, pinnedOn(), light());
     }
 
     public void Dispose()
     {
         icon.Visible = false;
         icon.Dispose();
+        menu.Dispose();
         plain.Dispose();
         if (lit == null) return;
         DestroyIcon(lit.Handle);

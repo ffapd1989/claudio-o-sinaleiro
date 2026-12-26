@@ -421,7 +421,11 @@ Windows notification. "Quit" in the menu and ending it in Task Manager do not co
 
 ## Settings
 
-The notification area icon has a menu:
+The notification area icon has a menu, in the panel's colors for the cards' theme, with a symbol
+beside each entry and, where Windows has them, rounded corners. Its first line says what the
+icon's tooltip says, in the color of what the icon tells: green while it listens, the yellow or the
+orange of what the sessions ask, red with the port taken. Clicking that line does what a left click
+on the icon does. Then:
 
 - **Active sessions** opens the panel of sessions. A left click on the icon opens it too, unless
   the settings say History (see "Active sessions").
@@ -476,7 +480,7 @@ the test cards (see "Connection" below).
 date, the update status (see "Installation and updates"), one sentence
 on what the program does, the repository link, "Made by Felipe Drummond · devensor.dev" and, below,
 the Porto Alegre skyline (the Guaíba bridge, the Gasômetro, the Santa Cruz building, the Cathedral
-and the Dores church) drawn in lines, with no shading, `#006699` in the light theme and `#4AA3C7` in
+and the Dores church) drawn in lines, with no shading, dark gray (`#3b3b3b`) in the light theme and white in
 the dark one, and "made in Porto Alegre" under it.
 
 The first start on a Windows account opens the welcome (see "Welcome"). On a later start with hook

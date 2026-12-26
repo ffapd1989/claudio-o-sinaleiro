@@ -228,6 +228,23 @@ static class SessionsTests
         Check.True(!others.Contains(Palette.Accent(NoticeKind.Permission)) && !others.Contains(Palette.Accent(NoticeKind.Question)) && !others.Contains(Palette.Accent(NoticeKind.Done)), "a state's color is none of the kinds'");
     }
 
+    [Case("sessions: the first line of the icon's menu takes the color of what the icon tells, readable in each theme")]
+    static void MenuHeader()
+    {
+        Func<NoticeKind, bool, System.Drawing.Color> word = (kind, light) =>
+        {
+            var color = Palette.Of(kind, new Look(), light).Word;
+            return System.Drawing.Color.FromArgb(color.R, color.G, color.B);
+        };
+        foreach (var light in new[] { false, true })
+        {
+            Check.Equal(word(NoticeKind.Done, light), TrayMenu.HeaderColor(TrayState.Listening, light));
+            Check.Equal(word(NoticeKind.Permission, light), TrayMenu.HeaderColor(TrayState.Permission, light));
+            Check.Equal(word(NoticeKind.Question, light), TrayMenu.HeaderColor(TrayState.Question, light));
+        }
+        Check.True(TrayMenu.HeaderColor(TrayState.PortTaken, true).GetBrightness() < TrayMenu.HeaderColor(TrayState.PortTaken, false).GetBrightness(), "the red is darker on the light menu");
+    }
+
     [Case("sessions: a duration reads in minutes, then in hours and minutes")]
     static void Lasted()
     {

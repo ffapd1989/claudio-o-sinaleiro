@@ -291,7 +291,7 @@ static class Program
             settings.Save(settingsPath);
             followPinnedSetting();
             if (settingsWindow != null) settingsWindow.Build();
-        }, openSettings, stack.Test, quit);
+        }, openSettings, stack.Test, quit, () => settings.Look.IsLight());
         syncPinned();
         server.Start();
         var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal);

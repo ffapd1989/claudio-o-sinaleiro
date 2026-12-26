@@ -11,6 +11,12 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 - **Check for updates** on a copy installed from a clone too: About says what the last check found
   and how long ago, and the button runs the check at once instead of waiting for the 10 minutes.
 
+### Changed
+
+- The icon's menu has the panel's look: dark or light with the cards, a symbol beside each entry,
+  rounded corners, and a first line that says what the icon tells.
+- The Porto Alegre skyline in About is drawn in dark gray or in white, with the theme.
+
 ## [1.5.0] - 2026-12-26
 
 ### Added

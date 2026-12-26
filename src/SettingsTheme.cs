@@ -328,7 +328,7 @@ public static class SettingsTheme
             { Accent, AccentShade(light ? DarkShadeOfAccent : LightShadeOfAccent) },
             { AccentInk, light ? Colors.White : Colors.Black },
             { Danger, Hex(light ? "#FFC42B1C" : "#FFFF99A4") },
-            { Skyline, Hex(light ? "#FF006699" : "#FF4AA3C7") },
+            { Skyline, Hex(light ? "#FF3B3B3B" : "#FFFFFFFF") },
         };
     }
 

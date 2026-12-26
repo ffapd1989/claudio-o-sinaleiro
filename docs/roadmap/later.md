@@ -115,6 +115,8 @@ Not planned because the maintainer cannot test them.
 - Approving or denying from the card. Claude Code accepts the decision in the hook's answer; what its
   own dialog does while a hook holds the request is not documented. The spec has it out of scope.
 - An open local interface and a command line, so any script can show a card.
+- The hook entries as a Claude Code plugin, and with it a listing in Anthropic's plugin directory.
+  Measured and left out: ADR 0007.
 - A push to the phone when the user is away. The card's content would leave the machine.
 - Sound packs and themes from the community.
 - A notice that the usage limit was renewed. The reset time is only in the status line's data

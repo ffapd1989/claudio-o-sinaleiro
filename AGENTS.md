@@ -11,6 +11,7 @@ A Windows program that shows Claude Code notices as cards in the corner of the s
 | Why a standalone copy updates only on a click | `docs/adr/0004-standalone-copy-updates-on-a-click.md` |
 | Why the name is "Sinaleiro" and the identifiers kept the old one | `docs/adr/0005-the-name-is-sinaleiro.md` |
 | Why GitHub builds the releases | `docs/adr/0006-github-builds-the-releases.md` |
+| Why the hook entries are not a Claude Code plugin | `docs/adr/0007-no-claude-code-plugin-for-the-hook-entries.md` |
 | Terms (notice, card, stack, expiry…) | `GLOSSARY.md` |
 | Throwaway prototype whose look was approved | `prototype/CardPrototype.cs` |
 | The cards as they look today | `docs/screenshot.png` |

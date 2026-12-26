@@ -32,8 +32,9 @@ anyone can tell at a glance whether the Sinaleiro is connected to Claude Code.
   | Port taken | the listener could not start | none; says it keeps trying |
 
   The count of events and the file path move behind a "details" disclosure.
-- **Before writing**, the window shows the entries it will add. After, it offers Open file and Remove
-  hooks, which removes the entries without uninstalling the program.
+- **Before writing**, the window shows the entries it will add, with a button that copies them for
+  a user who prefers to paste them into the file by hand (ADR 0007). After, it offers Open file and
+  Remove hooks, which removes the entries without uninstalling the program.
 - **Success moment**: after connecting, the window waits for the first event and names the session it
   came from.
 - **Finding the icon**: how to keep it visible, with a button that opens Windows' taskbar settings.
@@ -47,7 +48,6 @@ anyone can tell at a glance whether the Sinaleiro is connected to Claude Code.
 
 - ADR 0002 holds: Claude Code's settings are written only on the user's click.
 - The states and their actions live in the settings window's Connection section.
-- If package 04 ended with a plugin, the connection follows its ADR.
 - No button restores `settings.json.bak`: every write replaces that file, so after a second write it
   no longer holds the user's original.
 

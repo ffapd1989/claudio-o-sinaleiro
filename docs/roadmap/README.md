@@ -8,7 +8,6 @@ building. `docs/spec/notices.md` stays the source of truth for what the program 
 
 | # | Package | Size |
 | --- | --- | --- |
-| 04 | [Claude Code plugin: measure, then decide](04-claude-code-plugin.md) | small |
 | 05 | [First run and connection](05-first-run-and-connection.md) | medium |
 | 08 | [Plan card, stopped card, risk mark](08-plan-stopped-risk.md) | medium |
 | 10 | [Sessions panel and history](10-sessions-panel-and-history.md) | large |

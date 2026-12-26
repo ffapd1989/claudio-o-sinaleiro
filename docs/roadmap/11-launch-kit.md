@@ -26,7 +26,6 @@ are listed.
   never by pull request or command line; the repository at least 14 days old or with 100 stars; one
   resource at a time; a description that is not a sales pitch. The package writes the entry; the
   maintainer submits it.
-- **Anthropic's plugin directory**, only if package 04 ended with a plugin.
 - **Launch posts**, as drafts handed to the maintainer and not versioned: Show HN, the Claude Code
   communities, Portuguese-speaking developer communities.
 - **A page on the maintainer's site**: a brief handed to the maintainer for that site's repository,
@@ -48,4 +47,4 @@ are listed.
 - The three READMEs carry the animation and the tables, and their pictures come from the screenshot
   start.
 - The entry for awesome-claude-code, the post drafts and the site's brief are in the maintainer's
-  hands, with the directory submission if package 04 called for it.
+  hands.

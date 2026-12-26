@@ -23,8 +23,8 @@ consulta.
   em `SOFTWARE\Policies\ClaudeCode`, no registro), só para saber se elas bloqueiam as entradas de
   hook dele.
 
-O painel de histórico mostra os últimos 50 avisos a partir da memória. Eles nunca vão para o disco e
-somem quando o programa fecha.
+O painel mostra as sessões ativas e os últimos 50 avisos a partir da memória. Eles nunca vão para o
+disco e somem quando o programa fecha.
 
 ## O que ele grava
 

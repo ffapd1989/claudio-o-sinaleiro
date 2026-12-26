@@ -28,6 +28,7 @@ public sealed class UserSettings
     public KindSettings Done;
     public int Volume = 75;
     public Locale? Language;
+    public PanelLayout Panel;
     public Look Look = new Look();
 
     public KindSettings Of(NoticeKind kind)
@@ -81,6 +82,7 @@ public sealed class UserSettings
         Read(fields, "done", settings.Done);
         settings.Volume = Number(fields, "volume", 0, LoudestVolume, settings.Volume);
         ReadLook(fields, settings.Look);
+        settings.Panel = Choice(fields, "panel", settings.Panel);
         object language;
         Locale locale;
         if (fields.TryGetValue("language", out language) && language is string && Enum.TryParse((string)language, true, out locale) && Enum.IsDefined(typeof(Locale), locale)) settings.Language = locale;
@@ -98,6 +100,7 @@ public sealed class UserSettings
             { "volume", Volume },
             { "look", Write(Look) },
             { "language", Language.HasValue ? Language.Value.ToString().ToLowerInvariant() : null },
+            { "panel", Panel.ToString() },
         });
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, json);

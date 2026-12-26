@@ -33,8 +33,8 @@ Windows 10 or 11. No administrator rights needed.
    first. Reopen the Claude Code sessions that were already open.
 4. Click **Show test cards** to see one card of each kind, and follow the last step to keep the
    traffic light in sight next to the clock: Windows hides new icons behind the arrow.
-5. **Start with Windows** comes checked. From then on, the traffic light opens the history of recent
-   notices; right-click it for the settings and **Test cards**. If the icon is out of sight, run
+5. **Start with Windows** comes checked. From then on, the traffic light opens the active sessions
+   and the history of recent notices; right-click it for the settings and **Test cards**. If the icon is out of sight, run
    `Sinaleiro.exe` again: the settings open.
 
 When a new release is out, a notification says so; click it, then **Update now** in the About section.
@@ -45,7 +45,9 @@ When a new release is out, a notification says so; click it, then **Update now**
 - **Appearance** section of the settings: dark or light theme, four highlights, glow on or off, icon size,
   font, text size, lines of text, width and minimum height. Sample cards on screen follow each change.
 - **Remind me again**: hover a card, click the clock in its bottom corner and choose 3, 5, 10 or 15 minutes.
-- **History**: the last 50 notices, still clickable, kept only in memory.
+- **Active sessions**: every Claude Code session and what it is doing (waiting for you, working,
+  stopped or idle), grouped by project or by state. A click leads to the session.
+- **History**: the last 50 notices, still clickable, with search and filters, kept only in memory.
 
 ## Install from source, with automatic updates
 

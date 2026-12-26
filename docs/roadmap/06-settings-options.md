@@ -45,7 +45,7 @@ settings.
 ## Measure first
 
 - Card positions on two monitors with different scaling. The program is aware of each monitor's
-  scaling (`src/app.manifest`), but `CardStack` and `HistoryWindow` place windows from
+  scaling (`src/app.manifest`), but `CardStack` and `PanelWindow` place windows from
   `SystemParameters.WorkArea`, which describes the primary monitor only.
 
 ## Done when

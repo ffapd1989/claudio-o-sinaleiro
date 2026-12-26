@@ -177,4 +177,17 @@ static class UserSettingsTests
         File.WriteAllText(path, "{\"language\":\"7\"}");
         Check.Null(UserSettings.Load(path).Language);
     }
+
+    [Case("the panel groups by project by default, and a chosen layout survives save and load")]
+    static void Panel()
+    {
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-panel-" + Guid.NewGuid().ToString("N") + ".json");
+        var settings = UserSettings.Defaults();
+        Check.Equal(PanelLayout.ByProject, settings.Panel);
+        settings.Panel = PanelLayout.Together;
+        settings.Save(path);
+        Check.Equal(PanelLayout.Together, UserSettings.Load(path).Panel);
+        File.WriteAllText(path, "{\"panel\":\"Sideways\"}");
+        Check.Equal(PanelLayout.ByProject, UserSettings.Load(path).Panel);
+    }
 }

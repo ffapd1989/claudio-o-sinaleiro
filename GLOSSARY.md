@@ -84,6 +84,27 @@ The time until the card leaves the screen by itself. "Never" means it leaves onl
 when the session moves on.
 _Avoid_: deadline, timeout, duration
 
+## Sessions
+
+**Active sessions** (pt: sessões ativas):
+The panel that lists every watched session the Sinaleiro heard from, with the state of each.
+_Avoid_: dashboard, monitor, Now
+
+**Waiting for you** (pt: esperando você):
+The state of a session with a permission or a question that Claude Code has not said was answered.
+It follows the events, not the card.
+
+**Working** (pt: trabalhando):
+The state of a session after a prompt or a tool, or whose turn ended with a background task running.
+
+**Stopped** (pt: parada):
+The state of a session whose turn ended in an error.
+_Avoid_: failed, crashed
+
+**Idle** (pt: ociosa):
+The state of a session whose turn ended, with nothing running in the background.
+_Avoid_: done, which is a kind of notice
+
 ## Setup
 
 **Hook entries** (pt: hooks):

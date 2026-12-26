@@ -6,6 +6,15 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Active sessions:** a left click on the icon opens a panel with every Claude Code session and its
+  state: waiting for you, working, stopped or idle, and for how long. It can group the sessions by
+  project or by state, list them, or show them above the history; the General section of the
+  settings chooses. A click on a row leads to the session.
+- **History:** search, filters by kind and by project, and Clear history. It is now a tab of the same
+  panel.
+
 ## [1.4.0] - 2026-12-26
 
 ### Added

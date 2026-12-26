@@ -34,8 +34,8 @@ Windows 10 ou 11. Não precisa de administrador.
    mostra as entradas antes. Reabra as sessões do Claude Code que já estavam abertas.
 4. Clique em **Mostrar cartões de teste** para ver um cartão de cada tipo, e siga o último passo para
    deixar o semáforo à vista, perto do relógio: o Windows guarda ícones novos atrás da seta.
-5. **Iniciar com o Windows** já vem marcado. Daí em diante, o semáforo abre o histórico dos últimos
-   avisos. O botão direito leva aos ajustes e ao **Testar cartões**. Se o ícone sumir de vista, abra
+5. **Iniciar com o Windows** já vem marcado. Daí em diante, o semáforo abre as sessões ativas e o
+   histórico dos últimos avisos. O botão direito leva aos ajustes e ao **Testar cartões**. Se o ícone sumir de vista, abra
    o `Sinaleiro.exe` de novo: os ajustes abrem.
 
 Quando sai uma versão nova, uma notificação avisa; clique nela e depois em **Atualizar agora**, na seção
@@ -47,7 +47,9 @@ Sobre. **Verificar atualizações**, na mesma seção, consulta na hora.
   tamanho do ícone, fonte, tamanho da letra, linhas de texto, largura e altura mínima. Cartões de exemplo na tela
   acompanham cada mudança.
 - **Lembrar de novo**: passe o mouse no cartão, clique no relógio do canto de baixo e escolha 3, 5, 10 ou 15 minutos.
-- **Histórico**: os últimos 50 avisos, ainda clicáveis, guardados só na memória.
+- **Sessões ativas**: todas as sessões do Claude Code e o que cada uma faz (esperando você,
+  trabalhando, parada ou ociosa), agrupadas por projeto ou por estado. O clique leva à sessão.
+- **Histórico**: os últimos 50 avisos, ainda clicáveis, com busca e filtros, guardados só na memória.
 
 ## Instalar pelo código, com atualização automática
 

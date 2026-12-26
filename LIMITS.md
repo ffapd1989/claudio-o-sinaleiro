@@ -36,8 +36,13 @@ What the Sinaleiro does not do, or does only partly, and why.
   and a terminal session may print it.
 - **Port 47822 is fixed.** If another program holds it, the Sinaleiro says so on its icon and tries
   again every minute.
-- **Cards, reminders and the history live in memory.** If the program closes, crashes or updates, the
-  history starts empty; after a crash, the cards on screen and the reminders are lost too. The sessions
+- **A session shows in the panel only after it sends an event.** One that was open before the
+  Sinaleiro started appears at its next prompt, tool or stop. A session killed without Claude Code
+  saying it ended stays listed for 4 hours.
+- **The session title comes from the session's history file.** Claude Code's session start event,
+  which carries the title, does not go through the kind of hook the Sinaleiro uses.
+- **Cards, reminders, the sessions and the history live in memory.** If the program closes, crashes or updates, the
+  sessions and the history start empty; after a crash, the cards on screen and the reminders are lost too. The sessions
   still wait in VS Code.
 - **Tall cards mean fewer cards.** With many lines or a large minimum height, a small screen may hold
   two or three cards instead of four; the others count in "+N".

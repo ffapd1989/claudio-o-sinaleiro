@@ -241,18 +241,68 @@ from the notice's arrival.
   until it does.
 - If Windows quiet mode is on when the time is up, the card comes back when the quiet ends.
 
+## Active sessions
+
+A left click on the notification area icon, or **Active sessions** in its menu, opens a panel in the
+corner of the screen with every watched session the Sinaleiro heard from: its title, its project,
+its state and how long it has been in that state. With cards on screen, the panel opens beside them.
+
+| State | When |
+| --- | --- |
+| Waiting for you | a permission or a question of the session, from the main conversation or a subagent, was raised, and the events that end it (see "Events") have not come |
+| Stopped | the session's last event of its own was `StopFailure` |
+| Working | a prompt was sent, a tool ran, or the turn ended with a background task still running: `Stop` lists it as running in `background_tasks` |
+| Idle | the turn ended with no background task running, or the user interrupted it |
+
+Waiting for you wins over the other three.
+
+- The state follows the events, not the cards: a card dismissed, set to come back later or expired
+  leaves its session waiting until Claude Code says it moved on.
+- A session enters at its first event, so one that was open before the Sinaleiro started shows at its
+  next event; the empty panel says so. It leaves on `SessionEnd`, or after 4 hours without an event:
+  a session killed without `SessionEnd` never says goodbye. Headless runs are not listed.
+- The title and the project are the cards' (see "How a notice arrives"), read again at each prompt
+  of the session.
+- Clicking the row of a VS Code session leads to it, as "The click" says, and closes the panel. A
+  terminal session's row does nothing.
+- The foot says how long sessions waited for the user since the program started: the sum of the time
+  each one spent waiting.
+- The panel refreshes every 2 seconds while open. Esc, the "×" or a click anywhere else closes it.
+
+**Sessions panel**, in the General section of the settings, chooses how the sessions are laid out:
+
+- **By project**, the default: one group for each project folder, with its count. Projects with a
+  waiting session come first, then the ones with a stopped, a working and an idle one, and by name
+  within each. Each row says its state.
+- **By state**: one group for each state, in the order of the table above, with its count.
+- **List**: one row after the other, in the order of the table above; within a state, the longest
+  wait first, and for the other states the latest change first.
+- **Sessions and history together**: the sessions as compact lines, and the history under them in the
+  same panel.
+
+The first three have two tabs at the top, Active sessions and History.
+
+Measured on Claude Code 2.1.355, with headless sessions: a `Stop` that leaves a background subagent
+running lists it in `background_tasks`, and the `Stop` after its report lists none; a subagent
+handing its report back fires `UserPromptSubmit`; and `SessionStart` does not arrive through an
+`http` hook, so the panel needs no hook entry of its own and cannot take the title from that event.
+
 ## History
 
-A left click on the notification area icon, or **History** in its menu, opens a panel in the corner of
-the screen with the last 50 notices, newest first, as the same cards, without glow or pulse. With
-cards on screen, the panel opens beside them.
+The History tab of the panel, or **History** in the icon's menu, shows the last 50 notices, newest
+first, as the same cards, without glow or pulse.
 
 - A notice enters the history when it arrives, even if Windows quiet mode holds it. Kinds turned off
   in the settings do not enter.
+- Above the cards: a search box, which looks for its text in the title, the project and the detail
+  of each notice, whatever the case; one check box for each kind; a list of the projects in the
+  history; and **Clear history**, which empties it. With notices in the history and none matching,
+  the panel says so.
 - Clicking the card of a VS Code session leads to the session, as "The click" says, closes the panel
   and removes that notice's card if it is still on screen. A terminal session's card does nothing.
 - Esc, the "×" or a click anywhere else closes the panel.
-- The history lives only in memory: it starts empty each time the program starts, updates included.
+- The history and the sessions live only in memory: they start empty each time the program starts,
+  updates included.
 
 ## Expiry
 
@@ -302,7 +352,9 @@ Windows notification. "Quit" in the menu and ending it in Task Manager do not co
 
 The notification area icon has a menu:
 
-- **History** opens the history panel. A left click on the icon opens it too (see "History").
+- **Active sessions** opens the panel of sessions. A left click on the icon opens it too (see
+  "Active sessions").
+- **History** opens the same panel on the history (see "History").
 - **Settings…** opens the settings window.
 - **Test cards** shows a sample card of each kind, with its sound.
 - **Quit** closes the program until the next sign-in.
@@ -333,6 +385,7 @@ the test cards (see "Connection" below).
 **General**:
 
 - **Language**: Automatic (Windows), Português, English or Español (see "Language");
+- **Sessions panel**: how the active sessions are laid out (see "Active sessions");
 - **Start with Windows**, only on a standalone copy (see "Installation and updates"). Checked, the
   program starts at sign-in from where it is. Unchecking it takes the program out of the sign-in;
 - **Keep the icon in sight**, with a button that opens the taskbar page of Windows' settings, where
@@ -534,9 +587,18 @@ an installed copy.
 | Age in hours | há {n} h | {n} h ago | hace {n} h |
 | File edit | Editar {arquivo} | Edit {file} | Editar {archivo} |
 | More questions | +1 pergunta / +{n} perguntas | +1 question / +{n} questions | +1 pregunta / +{n} preguntas |
-| Menu | Histórico · Ajustes… · Testar cartões · Sair | History · Settings… · Test cards · Quit | Historial · Ajustes… · Probar tarjetas · Salir |
+| Menu | Sessões ativas · Histórico · Ajustes… · Testar cartões · Sair | Active sessions · History · Settings… · Test cards · Quit | Sesiones activas · Historial · Ajustes… · Probar tarjetas · Salir |
 | Clock's tooltip | Lembrar de novo em… | Remind me again in… | Recordar de nuevo en… |
 | Empty history | Nenhum aviso desde que o Sinaleiro abriu. | No notice since the Sinaleiro started. | Ningún aviso desde que se abrió el Sinaleiro. |
+| History search | Buscar no histórico | Search the history | Buscar en el historial |
+| History, every project | Todos os projetos | All projects | Todos los proyectos |
+| Clear button | Limpar histórico | Clear history | Borrar historial |
+| History, nothing matches | Nenhum aviso com esse filtro. | No notice matches this filter. | Ningún aviso con ese filtro. |
+| Sessions panel | Sessões ativas | Active sessions | Sesiones activas |
+| Session states | Esperando você · Parada · Trabalhando · Ociosa | Waiting for you · Stopped · Working · Idle | Esperándole · Detenida · Trabajando · Inactiva |
+| Session states, as groups | Esperando você · Paradas · Trabalhando · Ociosas | Waiting for you · Stopped · Working · Idle | Esperándole · Detenidas · Trabajando · Inactivas |
+| No session | Nenhuma sessão por enquanto. Uma sessão que já estava aberta aparece no próximo evento dela. | No session yet. A session that was already open shows at its next event. | Ninguna sesión por ahora. Una sesión que ya estaba abierta aparece en su próximo evento. |
+| Time waited | Espera por você desde que o Sinaleiro abriu: {tempo} | Time waiting for you since the Sinaleiro started: {time} | Espera por usted desde que se abrió el Sinaleiro: {tiempo} |
 | Tooltip, listening | Sinaleiro: ligado | Sinaleiro: on | Sinaleiro: encendido |
 | Tooltip, port taken | Sinaleiro: porta 47822 ocupada por outro programa | Sinaleiro: port 47822 is in use by another program | Sinaleiro: puerto 47822 en uso por otro programa |
 | Settings rows | Permissão · Pergunta · Concluído | Permission · Question · Done | Permiso · Pregunta · Listo |
@@ -560,6 +622,8 @@ an installed copy.
 | Language label | Idioma | Language | Idioma |
 | Language list | Automático (Windows) · Português · English · Español | Automatic (Windows) · Português · English · Español | Automático (Windows) · Português · English · Español |
 | Start with Windows | Iniciar com o Windows | Start with Windows | Iniciar con Windows |
+| Panel layout row | Painel de sessões | Sessions panel | Panel de sesiones |
+| Panel layouts | Por projeto · Por estado · Lista · Sessões e histórico juntos | By project · By state · List · Sessions and history together | Por proyecto · Por estado · Lista · Sesiones e historial juntos |
 | Icon row and its button | Manter o ícone à vista · Abrir ajustes da barra de tarefas | Keep the icon in sight · Open taskbar settings | Mantener el icono a la vista · Abrir ajustes de la barra de tareas |
 | Hooks count | {n} de 12 eventos no settings.json | {n} of 12 events in settings.json | {n} de 12 eventos en settings.json |
 | Settings file unreadable | O settings.json não é um JSON válido, e o Sinaleiro não mexe nele. | settings.json is not valid JSON, and the Sinaleiro leaves it alone. | settings.json no es un JSON válido, y el Sinaleiro no lo toca. |

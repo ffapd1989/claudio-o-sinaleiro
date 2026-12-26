@@ -108,6 +108,17 @@ public sealed class Texts
     public string Snooze;
     public string MenuHistory;
     public string HistoryEmpty;
+    public string SessionsTitle;
+    public string SearchHistory;
+    public string AllProjects;
+    public string ClearHistory;
+    public string HistoryNoMatch;
+    public string PanelLayout;
+    public string[] PanelLayoutNames;
+    public string[] StateNames;
+    public string[] StateGroupNames;
+    public string SessionsEmpty;
+    public string TimeWaited;
     public string SectionLook;
     public string Theme;
     public string[] ThemeNames;
@@ -238,6 +249,17 @@ public sealed class Texts
         Snooze = "Lembrar de novo em…",
         MenuHistory = "Histórico",
         HistoryEmpty = "Nenhum aviso desde que o Sinaleiro abriu.",
+        SessionsTitle = "Sessões ativas",
+        SearchHistory = "Buscar no histórico",
+        AllProjects = "Todos os projetos",
+        ClearHistory = "Limpar histórico",
+        HistoryNoMatch = "Nenhum aviso com esse filtro.",
+        PanelLayout = "Painel de sessões",
+        PanelLayoutNames = new[] { "Por projeto", "Por estado", "Lista", "Sessões e histórico juntos" },
+        StateNames = new[] { "Esperando você", "Parada", "Trabalhando", "Ociosa" },
+        StateGroupNames = new[] { "Esperando você", "Paradas", "Trabalhando", "Ociosas" },
+        SessionsEmpty = "Nenhuma sessão por enquanto. Uma sessão que já estava aberta aparece no próximo evento dela.",
+        TimeWaited = "Espera por você desde que o Sinaleiro abriu: {0}",
         SectionLook = "Aparência",
         Theme = "Tema",
         ThemeNames = new[] { "Automático (Windows)", "Escuro", "Claro" },
@@ -361,6 +383,17 @@ public sealed class Texts
         Snooze = "Remind me again in…",
         MenuHistory = "History",
         HistoryEmpty = "No notice since the Sinaleiro started.",
+        SessionsTitle = "Active sessions",
+        SearchHistory = "Search the history",
+        AllProjects = "All projects",
+        ClearHistory = "Clear history",
+        HistoryNoMatch = "No notice matches this filter.",
+        PanelLayout = "Sessions panel",
+        PanelLayoutNames = new[] { "By project", "By state", "List", "Sessions and history together" },
+        StateNames = new[] { "Waiting for you", "Stopped", "Working", "Idle" },
+        StateGroupNames = new[] { "Waiting for you", "Stopped", "Working", "Idle" },
+        SessionsEmpty = "No session yet. A session that was already open shows at its next event.",
+        TimeWaited = "Time waiting for you since the Sinaleiro started: {0}",
         SectionLook = "Appearance",
         Theme = "Theme",
         ThemeNames = new[] { "Automatic (Windows)", "Dark", "Light" },
@@ -484,6 +517,17 @@ public sealed class Texts
         Snooze = "Recordar de nuevo en…",
         MenuHistory = "Historial",
         HistoryEmpty = "Ningún aviso desde que se abrió el Sinaleiro.",
+        SessionsTitle = "Sesiones activas",
+        SearchHistory = "Buscar en el historial",
+        AllProjects = "Todos los proyectos",
+        ClearHistory = "Borrar historial",
+        HistoryNoMatch = "Ningún aviso con ese filtro.",
+        PanelLayout = "Panel de sesiones",
+        PanelLayoutNames = new[] { "Por proyecto", "Por estado", "Lista", "Sesiones e historial juntos" },
+        StateNames = new[] { "Esperándole", "Detenida", "Trabajando", "Inactiva" },
+        StateGroupNames = new[] { "Esperándole", "Detenidas", "Trabajando", "Inactivas" },
+        SessionsEmpty = "Ninguna sesión por ahora. Una sesión que ya estaba abierta aparece en su próximo evento.",
+        TimeWaited = "Espera por usted desde que se abrió el Sinaleiro: {0}",
         SectionLook = "Apariencia",
         Theme = "Tema",
         ThemeNames = new[] { "Automático (Windows)", "Oscuro", "Claro" },

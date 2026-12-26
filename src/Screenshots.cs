@@ -19,6 +19,8 @@ public static class Screenshots
     public static readonly string[] AboutFiles = { "about-check-failed.png", "about-update.png", "about-installed.png" };
     public const string WelcomeFile = "welcome-window.png";
     public const string EntriesFile = "connection-entries.png";
+    public const string FilteredHistoryFile = "history-filtered.png";
+    public const string EmptySessionsFile = "sessions-empty.png";
 
     const double Scale = 1.5;
     const double Margin = 28;
@@ -55,9 +57,17 @@ public static class Screenshots
         Draw(Framed(stack, desktop, Margin), System.IO.Path.Combine(folder, Files[0]));
 
         var newestFirst = notices.AsEnumerable().Reverse().ToList();
-        var history = new HistoryWindow(newestFirst, texts, look, () => 0, notice => { });
-        Draw(Framed(Detached(history), desktop, Margin), System.IO.Path.Combine(folder, Files[1]));
-        history.Close();
+        var history = new NoticeHistory();
+        foreach (var notice in notices) history.Add(notice);
+        IList<SessionRow> sessions = SampleSessions();
+        Func<PanelLayout, bool, PanelWindow> panel = (layout, onHistory) => new PanelWindow(now => sessions, now => TimeSpan.FromMinutes(47), history, texts, look, layout, onHistory, () => 0, notice => { }, row => { });
+        foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout))) DrawPanel(panel(layout, false), desktop, System.IO.Path.Combine(folder, SessionsFile(layout)));
+        DrawPanel(panel(PanelLayout.ByProject, true), desktop, System.IO.Path.Combine(folder, Files[1]));
+        var filtered = panel(PanelLayout.ByProject, true);
+        Descendants((DependencyObject)filtered.Content).OfType<TextBox>().First().Text = "pagination";
+        DrawPanel(filtered, desktop, System.IO.Path.Combine(folder, FilteredHistoryFile));
+        sessions = new SessionRow[0];
+        DrawPanel(panel(PanelLayout.ByProject, false), desktop, System.IO.Path.Combine(folder, EmptySessionsFile));
 
         var shown = new Connection { State = ConnectionState.Receiving, Installed = ClaudeHooks.Events.Length, Present = true, FileExists = true, Last = new LastEvent { At = DateTime.Now, Project = "demo" } };
         var settingsPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-screenshot-settings.json");
@@ -125,6 +135,19 @@ public static class Screenshots
         }
     }
 
+    public static string SessionsFile(PanelLayout layout)
+    {
+        return "sessions-" + layout.ToString().ToLowerInvariant() + ".png";
+    }
+
+    static void DrawPanel(PanelWindow panel, Brush desktop, string path)
+    {
+        var frame = Framed(Detached(panel), desktop, Margin);
+        frame.Resources = panel.Resources;
+        Draw(frame, path);
+        panel.Close();
+    }
+
     public static string StateFile(ConnectionState state)
     {
         return "connection-" + state.ToString().ToLowerInvariant() + ".png";
@@ -149,6 +172,26 @@ public static class Screenshots
         frame.Resources = window.Resources;
         frame.Width = window.Width;
         Draw(frame, path);
+    }
+
+    static SessionRow[] SampleSessions()
+    {
+        var now = DateTime.Now;
+        return new[]
+        {
+            Session("Fix the flaky checkout test", "demo", SessionState.Waiting, now.AddMinutes(-3)),
+            Session("Redesign the landing page", "site", SessionState.Waiting, now),
+            Session("Paginate the orders endpoint", "api", SessionState.Stopped, now.AddMinutes(-12)),
+            Session("Check the sign-in form", "tools", SessionState.Working, now.AddMinutes(-1)),
+            Session("docs", "docs", SessionState.Working, now.AddMinutes(-25)),
+            Session("Rename the settings sections", "demo", SessionState.Idle, now.AddMinutes(-8)),
+            Session("Try the new parser on the sample files", "parser", SessionState.Idle, now.AddHours(-2)),
+        };
+    }
+
+    static SessionRow Session(string title, string project, SessionState state, DateTime since)
+    {
+        return new SessionRow { Session = "screenshot-" + title, Title = title, Project = project, Cwd = @"C:\work\" + project, State = state, Since = since, LastEvent = since, FromVsCode = true };
     }
 
     static IList<Notice> SampleNotices(Texts texts)

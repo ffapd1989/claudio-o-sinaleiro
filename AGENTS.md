@@ -69,7 +69,7 @@ This repository is public. In every change:
   fake sessions. A `claude -p` session is dropped as headless, unless it inherits the VS Code
   entrypoint (see the spec).
 - A visible change is checked with a screenshot, on a display scaled above 100%.
-- `out\Sinaleiro.exe --screenshot <folder>` draws the cards, the history, each settings section, each
+- `out\Sinaleiro.exe --screenshot <folder>` draws the cards, the sessions panel in each layout, the history, each settings section, each
   connection state, each update status and the welcome into image files at 150%, from placeholder samples, without the running program or the port
   (`src/Screenshots.cs`); `--language pt|en|es` and `--theme dark|light` choose the variant. A new
   screen is added there. `powershell -File build.ps1 -Pictures` runs it and replaces

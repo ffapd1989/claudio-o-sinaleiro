@@ -32,10 +32,13 @@ static class TextsTests
                 var value = (string)field.GetValue(texts);
                 Check.True(!string.IsNullOrEmpty(value), locale + " " + field.Name);
             }
-            foreach (var withNumber in new[] { texts.AgeMinutes, texts.AgeHours, texts.FileEdit, texts.MoreQuestions, texts.HooksCount, texts.LastEvent, texts.HooksFailed, texts.Version, texts.MadeBy, texts.UpdateAvailable, texts.UpdateBalloon, texts.UpdateFailed, texts.LastEventFrom, texts.NoClaudeCodeHint, texts.EntriesIntro, texts.TestFailed, texts.UpToDate, texts.UpdateCheckFailed })
+            foreach (var withNumber in new[] { texts.AgeMinutes, texts.AgeHours, texts.FileEdit, texts.MoreQuestions, texts.HooksCount, texts.LastEvent, texts.HooksFailed, texts.Version, texts.MadeBy, texts.UpdateAvailable, texts.UpdateBalloon, texts.UpdateFailed, texts.LastEventFrom, texts.NoClaudeCodeHint, texts.EntriesIntro, texts.TestFailed, texts.UpToDate, texts.UpdateCheckFailed, texts.TimeWaited })
                 Check.True(withNumber.Contains("{0}"), locale + " placeholder in " + withNumber);
             Check.True(texts.LastEventFrom.Contains("{1}"), locale + " session placeholder");
             Check.Equal(6, texts.SoundNames.Length);
+            Check.Equal(System.Enum.GetNames(typeof(SessionState)).Length, texts.StateNames.Length);
+            Check.Equal(texts.StateNames.Length, texts.StateGroupNames.Length);
+            Check.Equal(System.Enum.GetNames(typeof(PanelLayout)).Length, texts.PanelLayoutNames.Length);
             Check.Equal(System.Enum.GetNames(typeof(Theme)).Length, texts.ThemeNames.Length);
             Check.Equal(System.Enum.GetNames(typeof(Highlight)).Length, texts.HighlightNames.Length);
             Check.Equal(System.Enum.GetNames(typeof(IconSize)).Length, texts.IconNames.Length);

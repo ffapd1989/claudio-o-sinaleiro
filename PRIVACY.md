@@ -23,8 +23,8 @@ downloaded only when you click Update now. Copies installed from source never ma
   under `SOFTWARE\Policies\ClaudeCode` in the registry), only to tell whether they block its hook
   entries.
 
-The history panel shows the last 50 notices from memory. They are never written to disk and are gone
-when the program closes.
+The panel shows the active sessions and the last 50 notices from memory. They are never written to
+disk and are gone when the program closes.
 
 ## What it writes
 

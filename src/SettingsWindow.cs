@@ -234,7 +234,7 @@ public sealed class SettingsWindow : Window
             Save();
             Dispatcher.BeginInvoke(new Action(Build));
         };
-        var rows = new List<FrameworkElement> { Row(current.Language, language) };
+        var rows = new List<FrameworkElement> { Row(current.Language, language), Row(current.PanelLayout, Choices(current.PanelLayoutNames, (int)settings.Panel, index => settings.Panel = (PanelLayout)index)) };
         if (standaloneExe != null)
         {
             var autostart = new CheckBox { IsChecked = Autostart.IsOn(standaloneExe) };

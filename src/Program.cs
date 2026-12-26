@@ -11,10 +11,11 @@ using File = System.IO.File;
 
 static class Program
 {
-    static readonly string[] TitledEvents = { "PermissionRequest", "PreToolUse", "Elicitation", "Stop" };
+    static readonly string[] TitledEvents = { "PermissionRequest", "PreToolUse", "Elicitation", "Stop", "UserPromptSubmit" };
     static readonly string OwnPath = Process.GetCurrentProcess().MainModule.FileName;
     static readonly TimeSpan SameClick = TimeSpan.FromMilliseconds(400);
     static readonly TimeSpan TestWait = TimeSpan.FromSeconds(3);
+    static readonly TimeSpan SilentSession = TimeSpan.FromHours(4);
     const string ShowSignal = @"Local\claudio-o-sinaleiro-show";
     const string StartupArgument = "--startup";
     const string WelcomeArgument = "--welcome";
@@ -85,6 +86,7 @@ static class Program
         Action<string> testAnswer = null;
         var state = new NoticeState(texts);
         var history = new NoticeHistory();
+        var sessions = new Sessions(texts);
         var titles = new SessionTitles(SessionTitles.MachineRoots());
         var stack = new CardStack(state, () => settings, texts, SessionLink.Open);
         var server = new HookServer(HookServer.DefaultPort, (json, entrypoint) =>
@@ -113,6 +115,7 @@ static class Program
             app.Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (testCrash) throw new InvalidOperationException("test crash");
+                sessions.Apply(hookEvent, DateTime.Now, title);
                 var raised = state.Apply(hookEvent, DateTime.Now, title, stack.OnScreen);
                 if (raised != null && settings.Of(raised.Kind).Show) history.Add(raised);
                 stack.Sync();
@@ -169,27 +172,32 @@ static class Program
             }
             settingsWindow.Activate();
         };
-        HistoryWindow historyWindow = null;
-        var historyClosed = DateTime.MinValue;
-        stack.Moved += () => { if (historyWindow != null) historyWindow.Place(); };
-        Action openHistory = () =>
+        PanelWindow panel = null;
+        var panelClosed = DateTime.MinValue;
+        stack.Moved += () => { if (panel != null) panel.Place(); };
+        Action<bool> openPanel = onHistory =>
         {
-            var closedByThisClick = DateTime.Now - historyClosed < SameClick;
-            if (historyWindow != null || closedByThisClick) return;
-            historyWindow = new HistoryWindow(history.NewestFirst, texts(), settings.Look, () => stack.WidthInUse, notice =>
+            var closedByThisClick = DateTime.Now - panelClosed < SameClick;
+            if (closedByThisClick) return;
+            if (panel != null)
+            {
+                panel.Show(onHistory);
+                return;
+            }
+            panel = new PanelWindow(now => sessions.Rows(now, SilentSession), sessions.Waited, history, texts(), settings.Look, settings.Panel, onHistory, () => stack.WidthInUse, notice =>
             {
                 SessionLink.Open(notice);
                 stack.Forget(notice);
-            });
-            historyWindow.Closed += (sender, eventArgs) =>
+            }, row => SessionLink.Open(new Notice { Session = row.Session, Cwd = row.Cwd, FromVsCode = row.FromVsCode }));
+            panel.Closed += (sender, eventArgs) =>
             {
-                historyWindow = null;
-                historyClosed = DateTime.Now;
+                panel = null;
+                panelClosed = DateTime.Now;
             };
-            historyWindow.Show();
-            historyWindow.Activate();
+            panel.Show();
+            panel.Activate();
         };
-        tray = new TrayIcon(server, texts, openHistory, openSettings, stack.Test, app.Shutdown);
+        tray = new TrayIcon(server, texts, () => openPanel(false), () => openPanel(true), openSettings, stack.Test, app.Shutdown);
         server.Start();
         var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal);
         ThreadPool.RegisterWaitForSingleObject(show, (signal, timedOut) => app.Dispatcher.BeginInvoke(openSettings), null, Timeout.Infinite, false);
@@ -252,7 +260,10 @@ static class Program
             foreach (IconSize icon in Enum.GetValues(typeof(IconSize)))
                 foreach (var notice in samples)
                     new CardWindow(notice, texts, new Look { Highlight = highlight, Icon = icon }, icon == IconSize.Small).Close();
-        new HistoryWindow(samples, texts, settings.Look, () => 0, notice => { }).Close();
+        var history = new NoticeHistory();
+        foreach (var notice in samples) history.Add(notice);
+        foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout)))
+            new PanelWindow(now => new[] { new SessionRow { Session = "smoke", Title = "smoke", Project = "smoke", Since = now } }, now => TimeSpan.Zero, history, texts, settings.Look, layout, false, () => 0, notice => { }, row => { }).Close();
         new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => new Connection(), answer => { }, OwnPath, null, () => { }).Close();
         new WelcomeWindow(() => texts, () => new Connection(), answer => { }).Close();
         File.WriteAllText(resultPath, "ok");

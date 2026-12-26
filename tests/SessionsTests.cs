@@ -154,4 +154,26 @@ static class SessionsTests
         Check.Equal("idle", rows.Last().Project);
         Check.Null(rows.First().Title);
     }
+
+    [Case("sessions: by project, the project with a waiting session comes first, then by name")]
+    static void ByProject()
+    {
+        var rows = new[]
+        {
+            new SessionRow { Session = "1", Project = "zebra", State = SessionState.Idle },
+            new SessionRow { Session = "2", Project = "api", State = SessionState.Working },
+            new SessionRow { Session = "3", Project = "Zebra", State = SessionState.Waiting },
+            new SessionRow { Session = "4", Project = "docs", State = SessionState.Working },
+        };
+        var projects = SessionsPanel.ByProject(rows);
+        Check.Equal("zebra:1+3,api:2,docs:4", string.Join(",", projects.Select(project => project.Key + ":" + string.Join("+", project.Select(row => row.Session)))));
+    }
+
+    [Case("sessions: a duration reads in minutes, then in hours and minutes")]
+    static void Lasted()
+    {
+        Check.Equal("< 1 min", SessionsPanel.Lasted(TimeSpan.FromSeconds(59)));
+        Check.Equal("47 min", SessionsPanel.Lasted(TimeSpan.FromMinutes(47.9)));
+        Check.Equal("2 h 05 min", SessionsPanel.Lasted(TimeSpan.FromMinutes(125)));
+    }
 }

@@ -36,8 +36,8 @@ Windows 10 u 11. No hace falta ser administrador.
 4. Haga clic en **Mostrar tarjetas de prueba** para ver una tarjeta de cada tipo, y siga el último
    paso para dejar el semáforo a la vista, junto al reloj: Windows guarda los iconos nuevos detrás de
    la flecha.
-5. **Iniciar con Windows** viene marcado. Desde entonces, el semáforo abre el historial de los
-   últimos avisos; con el botón derecho se llega a los ajustes y a **Probar tarjetas**. Si pierde de
+5. **Iniciar con Windows** viene marcado. Desde entonces, el semáforo abre las sesiones activas y
+   el historial de los últimos avisos; con el botón derecho se llega a los ajustes y a **Probar tarjetas**. Si pierde de
    vista el icono, abra `Sinaleiro.exe` otra vez: se abren los ajustes.
 
 Cuando sale una versión nueva, una notificación lo avisa; haga clic en ella y luego en **Actualizar
@@ -51,7 +51,10 @@ momento.
   en pantalla siguen cada cambio.
 - **Recordar de nuevo**: pase el ratón por la tarjeta, haga clic en el reloj de la esquina de abajo y elija 3, 5, 10 o 15
   minutos.
-- **Historial**: los últimos 50 avisos, todavía con clic, guardados solo en memoria.
+- **Sesiones activas**: todas las sesiones de Claude Code y lo que hace cada una (esperándole,
+  trabajando, detenida o inactiva), agrupadas por proyecto o por estado. El clic lleva a la sesión.
+- **Historial**: los últimos 50 avisos, todavía con clic, con búsqueda y filtros, guardados solo en
+  memoria.
 
 ## Instalar desde el código, con actualización automática
 

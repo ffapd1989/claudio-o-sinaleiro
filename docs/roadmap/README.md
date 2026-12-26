@@ -9,7 +9,6 @@ building. `docs/spec/notices.md` stays the source of truth for what the program 
 | # | Package | Size |
 | --- | --- | --- |
 | 08 | [Plan card, stopped card, risk mark](08-plan-stopped-risk.md) | medium |
-| 10 | [Sessions panel and history](10-sessions-panel-and-history.md) | large |
 | 11 | [Launch kit](11-launch-kit.md) | medium |
 | 07 | [Card: reading and acting](07-card-reading-and-acting.md) | large |
 | 09 | [Windows Terminal click](09-windows-terminal-click.md) | medium |
@@ -18,8 +17,8 @@ building. `docs/spec/notices.md` stays the source of truth for what the program 
 Size: small is one working session, medium is two to four, large is more. The numbers only name the
 packages; the order is the table's, from the top down.
 
-The launch comes as soon as the program shows what Claude Code's own notification does not: the card
-for a session that stopped (08) and the sessions panel (10).
+The launch comes as soon as the program shows what Claude Code's own notification does not: the
+sessions panel, which is done, and the card for a session that stopped (08).
 What sits below the launch waits for it, and may change places with what the first users ask for.
 
 One package at a time. Each builds on the ones above it, most of them edit the same files (`Texts`,
@@ -61,8 +60,7 @@ every path, name and text in it is replaced by a placeholder.
 - The card neither approves nor denies (spec, "Out of scope").
 - ADR 0001 holds: C# 5, the Windows `csc.exe`, no third-party library, one executable.
 - A change to the hook entry (a new event, a new header) makes every existing installation count as
-  needing repair. Packages 08 and 10 may each bring one, and no release is cut between the two, so a
-  downloaded copy asks once. Package 09 brings its own later. A copy installed from a clone asks for
+  needing repair. Package 08 may bring one, and package 09 brings its own later. A copy installed from a clone asks for
   the repair after each of them, which is expected.
 - A package that changes what is on screen is worked on a branch. Its screenshots go to the
   maintainer, and it reaches `main` after a yes: every push to `main` installs itself on the

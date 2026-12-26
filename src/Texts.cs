@@ -118,6 +118,8 @@ public sealed class Texts
     public string[] StateNames;
     public string[] StateGroupNames;
     public string SessionsEmpty;
+    public string GoToNext;
+    public string IconClick;
     public string TimeWaited;
     public string SectionLook;
     public string Theme;
@@ -250,6 +252,8 @@ public sealed class Texts
         MenuHistory = "Histórico",
         HistoryEmpty = "Nenhum aviso desde que o Sinaleiro abriu.",
         SessionsTitle = "Sessões ativas",
+        GoToNext = "Ir para a que espera há mais tempo",
+        IconClick = "O clique no ícone abre",
         SearchHistory = "Buscar no histórico",
         AllProjects = "Todos os projetos",
         ClearHistory = "Limpar histórico",
@@ -384,6 +388,8 @@ public sealed class Texts
         MenuHistory = "History",
         HistoryEmpty = "No notice since the Sinaleiro started.",
         SessionsTitle = "Active sessions",
+        GoToNext = "Go to the one waiting the longest",
+        IconClick = "A click on the icon opens",
         SearchHistory = "Search the history",
         AllProjects = "All projects",
         ClearHistory = "Clear history",
@@ -518,6 +524,8 @@ public sealed class Texts
         MenuHistory = "Historial",
         HistoryEmpty = "Ningún aviso desde que se abrió el Sinaleiro.",
         SessionsTitle = "Sesiones activas",
+        GoToNext = "Ir a la que más tiempo lleva esperando",
+        IconClick = "El clic en el icono abre",
         SearchHistory = "Buscar en el historial",
         AllProjects = "Todos los proyectos",
         ClearHistory = "Borrar historial",

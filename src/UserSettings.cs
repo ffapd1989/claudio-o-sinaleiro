@@ -29,6 +29,7 @@ public sealed class UserSettings
     public int Volume = 75;
     public Locale? Language;
     public PanelLayout Panel;
+    public bool IconOpensHistory;
     public Look Look = new Look();
 
     public KindSettings Of(NoticeKind kind)
@@ -83,6 +84,8 @@ public sealed class UserSettings
         settings.Volume = Number(fields, "volume", 0, LoudestVolume, settings.Volume);
         ReadLook(fields, settings.Look);
         settings.Panel = Choice(fields, "panel", settings.Panel);
+        object opensHistory;
+        if (fields.TryGetValue("iconOpensHistory", out opensHistory) && opensHistory is bool) settings.IconOpensHistory = (bool)opensHistory;
         object language;
         Locale locale;
         if (fields.TryGetValue("language", out language) && language is string && Enum.TryParse((string)language, true, out locale) && Enum.IsDefined(typeof(Locale), locale)) settings.Language = locale;
@@ -101,6 +104,7 @@ public sealed class UserSettings
             { "look", Write(Look) },
             { "language", Language.HasValue ? Language.Value.ToString().ToLowerInvariant() : null },
             { "panel", Panel.ToString() },
+            { "iconOpensHistory", IconOpensHistory },
         });
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, json);

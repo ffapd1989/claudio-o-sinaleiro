@@ -184,9 +184,12 @@ static class UserSettingsTests
         var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-panel-" + Guid.NewGuid().ToString("N") + ".json");
         var settings = UserSettings.Defaults();
         Check.Equal(PanelLayout.ByProject, settings.Panel);
+        Check.True(!settings.IconOpensHistory, "the icon opens the sessions by default");
         settings.Panel = PanelLayout.Together;
+        settings.IconOpensHistory = true;
         settings.Save(path);
         Check.Equal(PanelLayout.Together, UserSettings.Load(path).Panel);
+        Check.True(UserSettings.Load(path).IconOpensHistory, "the click choice survives");
         File.WriteAllText(path, "{\"panel\":\"Sideways\"}");
         Check.Equal(PanelLayout.ByProject, UserSettings.Load(path).Panel);
     }

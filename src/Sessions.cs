@@ -14,6 +14,7 @@ public sealed class SessionRow
     public DateTime Since;
     public DateTime LastEvent;
     public bool FromVsCode;
+    public Notice Asked;
 }
 
 public sealed class Sessions
@@ -61,14 +62,19 @@ public sealed class Sessions
             case "SubagentStop": break;
             default: activity[session] = SessionState.Working; break;
         }
-        var waiting = asked.All.Any(notice => notice.Session == session && notice.Kind != NoticeKind.Done);
-        Move(row, waiting ? SessionState.Waiting : activity[session], now);
+        row.Asked = asked.All.Where(notice => notice.Session == session && notice.Kind != NoticeKind.Done).OrderBy(notice => notice.Arrival).FirstOrDefault();
+        Move(row, row.Asked != null ? SessionState.Waiting : activity[session], now);
     }
 
     public IList<SessionRow> Rows(DateTime now, TimeSpan silence)
     {
         foreach (var silent in rows.Values.Where(row => now - row.LastEvent >= silence).Select(row => row.Session).ToList()) Leave(silent, now);
         return rows.Values.OrderBy(row => row.State).ThenBy(row => row.State == SessionState.Waiting ? row.Since.Ticks : -row.Since.Ticks).ToList();
+    }
+
+    public static SessionRow Next(IEnumerable<SessionRow> rows)
+    {
+        return rows.Where(row => row.State == SessionState.Waiting && row.FromVsCode).OrderBy(row => row.Since).FirstOrDefault();
     }
 
     public TimeSpan Waited(DateTime now)

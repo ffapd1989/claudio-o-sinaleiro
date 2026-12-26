@@ -183,6 +183,14 @@ public sealed class PanelWindow : Window
             {
                 sessionsShown = shown;
                 sessionList.Children.Clear();
+                var next = Sessions.Next(rows);
+                if (next != null)
+                {
+                    var go = new Button { Content = texts.GoToNext, FontSize = 12.5, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
+                    go.SetResourceReference(StyleProperty, SettingsTheme.AccentButton);
+                    go.Click += (sender, args) => Open(next);
+                    sessionList.Children.Add(go);
+                }
                 foreach (var element in SessionsPanel.List(layout, rows, texts, now, colors, Open)) sessionList.Children.Add(element);
                 if (rows.Count == 0) sessionList.Children.Add(Note(texts.SessionsEmpty));
                 sessionList.Children.Add(new TextBlock { Text = string.Format(texts.TimeWaited, SessionsPanel.Lasted(waited(now))), FontSize = 12, Foreground = colors.Quiet, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 4, 6) });

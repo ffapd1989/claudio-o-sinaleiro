@@ -169,6 +169,28 @@ static class SessionsTests
         Check.Equal("zebra:1+3,api:2,docs:4", string.Join(",", projects.Select(project => project.Key + ":" + string.Join("+", project.Select(row => row.Session)))));
     }
 
+    [Case("sessions: a waiting session carries its oldest request, and the next one to go to is the longest wait in VS Code")]
+    static void RequestAndNext()
+    {
+        var sessions = New();
+        On(sessions, 0, Event("PermissionRequest", "terminal", "Bash"));
+        On(sessions, 1, Event("PermissionRequest", "s1", "Bash", entrypoint: "claude-vscode"));
+        On(sessions, 2, Event("PermissionRequest", "s1", "Read", "a1", "claude-vscode"));
+        On(sessions, 3, Event("Elicitation", "s2", entrypoint: "claude-vscode"));
+        var rows = sessions.Rows(T0.AddMinutes(4), Long);
+        var first = rows.Single(row => row.Session == "s1");
+        Check.Equal("Bash", first.Asked.Tool);
+        Check.Equal("s1", Sessions.Next(rows).Session);
+        On(sessions, 5, Event("PostToolUse", "s1", "Bash", entrypoint: "claude-vscode"));
+        Check.Equal("Read", sessions.Rows(T0.AddMinutes(5), Long).Single(row => row.Session == "s1").Asked.Tool);
+        On(sessions, 6, Event("SubagentStop", "s1", null, "a1", "claude-vscode"));
+        rows = sessions.Rows(T0.AddMinutes(6), Long);
+        Check.Null(rows.Single(row => row.Session == "s1").Asked);
+        Check.Equal("s2", Sessions.Next(rows).Session);
+        On(sessions, 7, Event("ElicitationResult", "s2", entrypoint: "claude-vscode"));
+        Check.Null(Sessions.Next(sessions.Rows(T0.AddMinutes(7), Long)));
+    }
+
     [Case("sessions: a duration reads in minutes, then in hours and minutes")]
     static void Lasted()
     {

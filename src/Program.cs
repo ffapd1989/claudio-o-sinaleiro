@@ -242,6 +242,7 @@ static class Program
                 {
                     stack.Restyle();
                     followPinnedSetting();
+                    if (pinned != null) pinned.Show(pinned.OnHistory);
                 }, stack.Preview, connection, test, standaloneExe, updater, () =>
                 {
                     Uninstall.Run(OwnPath, Log.AppFolder, System.IO.Path.GetDirectoryName(settingsPath));
@@ -369,7 +370,7 @@ static class Program
 
     static string BuiltWith(UserSettings settings)
     {
-        return settings.Language + "|" + settings.Panel + "|" + settings.Look.IsLight() + "|" + string.Join("|", typeof(Look).GetFields().Select(field => field.GetValue(settings.Look)));
+        return settings.Language + "|" + settings.Panel + "|" + settings.Look.IsLight() + "|" + settings.Look.Font;
     }
 
     static int Screenshot(string folder, string language, string theme)

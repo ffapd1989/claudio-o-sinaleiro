@@ -113,6 +113,42 @@ static class UserSettingsTests
         Check.Equal(System.Windows.WindowState.Normal, pinned.State);
         Check.Equal(0, pinned.Width);
     }
+    [Case("the pinned panel takes the cards' text size until it is given its own, for its rows and, if asked, its history cards")]
+    static void PinnedPanelTextSize()
+    {
+        var cards = new Look { TextPercent = 130, Font = "Arial" };
+        var pinned = UserSettings.Load(NewPath()).Pinned;
+        Check.Equal(130, pinned.TextPercentFor(cards));
+        Check.Equal(130, pinned.HistoryLook(cards).TextPercent);
+        pinned.TextPercent = 170;
+        Check.Equal(130, pinned.TextPercentFor(cards));
+        pinned.OwnText = true;
+        Check.Equal(170, pinned.TextPercentFor(cards));
+        Check.Equal(130, pinned.HistoryLook(cards).TextPercent);
+        pinned.HistoryToo = true;
+        Check.Equal(170, pinned.HistoryLook(cards).TextPercent);
+        Check.Equal("Arial", pinned.HistoryLook(cards).Font);
+        Check.Equal(130, cards.TextPercent);
+        pinned.OwnText = false;
+        Check.Equal(130, pinned.HistoryLook(cards).TextPercent);
+    }
+
+    [Case("the pinned panel's own text size survives save and load, and falls back when out of range")]
+    static void PinnedPanelTextSizeRoundTrip()
+    {
+        var path = NewPath();
+        var settings = UserSettings.Defaults();
+        settings.Pinned.OwnText = true;
+        settings.Pinned.HistoryToo = true;
+        settings.Pinned.TextPercent = 160;
+        settings.Save(path);
+        var pinned = UserSettings.Load(path).Pinned;
+        Check.True(pinned.OwnText && pinned.HistoryToo, "own size, history too");
+        Check.Equal(160, pinned.TextPercent);
+        File.WriteAllText(path, "{\"pinnedPanel\":{\"textPercent\":900}}");
+        Check.Equal(Look.NormalText, UserSettings.Load(path).Pinned.TextPercent);
+    }
+
     [Case("the look starts as the original card: dark, border, glow, large icon, 3 lines, 384 wide")]
     static void DefaultLook()
     {

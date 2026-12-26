@@ -18,7 +18,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
   screen and the sounds still play; closed or minimized, the cards come back. A waiting session's
   row shows its whole request, and a finished one the start of its answer. General or the icon's
   menu turns it on, and Always on top keeps it above the other windows.
-- The session rows grow with the cards' text size.
+- The session rows grow with the cards' text size. The pinned panel can have a text size of its own:
+  Appearance, Customize the pinned panel too.
 - **The icon tells:** while sessions wait for you, the traffic light keeps lit only the lamps of what
   they ask, and its tooltip says how many wait.
 - General: what a click on the icon opens, Active sessions or History.

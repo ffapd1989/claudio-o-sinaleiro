@@ -124,6 +124,9 @@ public sealed class Texts
     public string PinnedPanel;
     public string PinnedPanelRow;
     public string AlwaysOnTop;
+    public string CustomizePinned;
+    public string PinnedTextSize;
+    public string PinnedHistoryToo;
     public string TimeWaited;
     public string SectionLook;
     public string Theme;
@@ -262,6 +265,9 @@ public sealed class Texts
         PinnedPanel = "Painel fixo",
         PinnedPanelRow = "Painel fixo: as sessões numa janela comum, no lugar dos cartões",
         AlwaysOnTop = "Sempre no topo",
+        CustomizePinned = "Customizar também o painel fixo",
+        PinnedTextSize = "Tamanho da letra do painel fixo",
+        PinnedHistoryToo = "Aplicar também aos cartões do Histórico",
         SearchHistory = "Buscar no histórico",
         AllProjects = "Todos os projetos",
         ClearHistory = "Limpar histórico",
@@ -402,6 +408,9 @@ public sealed class Texts
         PinnedPanel = "Pinned panel",
         PinnedPanelRow = "Pinned panel: the sessions in a regular window, in place of the cards",
         AlwaysOnTop = "Always on top",
+        CustomizePinned = "Customize the pinned panel too",
+        PinnedTextSize = "Text size of the pinned panel",
+        PinnedHistoryToo = "Apply to the History cards too",
         SearchHistory = "Search the history",
         AllProjects = "All projects",
         ClearHistory = "Clear history",
@@ -542,6 +551,9 @@ public sealed class Texts
         PinnedPanel = "Panel anclado",
         PinnedPanelRow = "Panel anclado: las sesiones en una ventana común, en lugar de las tarjetas",
         AlwaysOnTop = "Siempre encima",
+        CustomizePinned = "Personalizar también el panel anclado",
+        PinnedTextSize = "Tamaño de la letra del panel anclado",
+        PinnedHistoryToo = "Aplicar también a las tarjetas del Historial",
         SearchHistory = "Buscar en el historial",
         AllProjects = "Todos los proyectos",
         ClearHistory = "Borrar historial",

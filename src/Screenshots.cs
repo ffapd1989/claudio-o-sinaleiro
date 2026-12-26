@@ -26,6 +26,8 @@ public static class Screenshots
     public const string LargeSessionsFile = "sessions-large.png";
     public const string PinnedSessionsFile = "pinned-sessions.png";
     public const string PinnedHistoryFile = "pinned-history.png";
+    public const string LargePinnedFile = "pinned-large.png";
+    public const string PinnedLookFile = "appearance-pinned.png";
     const int LargeText = 150;
     const string LongCommand = "git log --oneline --since=\"2 weeks ago\" -- src tests | head -40 && npm test -- --watch=false --reporter=dot";
     const string LongExplanation = "List the commits that touched the checkout in the last two weeks, then run the unit tests once";
@@ -93,10 +95,11 @@ public static class Screenshots
         pinnedSessions[0].Asked = new NoticeState(() => texts).Apply(Sample("PermissionRequest", "demo", "Bash", new Dictionary<string, object> { { "command", LongCommand }, { "description", LongExplanation } }, null, null).Item1, DateTime.Now, pinnedSessions[0].Title, key => false);
         pinnedSessions[1].Asked = notices[1];
         pinnedSessions[5].Answered = notices[2];
-        foreach (var onHistory in new[] { false, true })
+        var pinnedPictures = new[] { Tuple.Create(PinnedSessionsFile, false, new PinnedPanel()), Tuple.Create(PinnedHistoryFile, true, new PinnedPanel()), Tuple.Create(LargePinnedFile, false, new PinnedPanel { OwnText = true, TextPercent = LargeText }) };
+        foreach (var picture in pinnedPictures)
         {
-            var pinned = new PanelWindow(now => pinnedSessions, now => TimeSpan.FromMinutes(47), history, texts, look, PanelLayout.ByProject, onHistory, () => 0, notice => { }, row => { }, new PinnedPanel(), () => { });
-            DrawWindow(pinned, System.IO.Path.Combine(folder, onHistory ? PinnedHistoryFile : PinnedSessionsFile));
+            var pinned = new PanelWindow(now => pinnedSessions, now => TimeSpan.FromMinutes(47), history, texts, look, PanelLayout.ByProject, picture.Item2, () => 0, notice => { }, row => { }, picture.Item3, () => { });
+            DrawWindow(pinned, System.IO.Path.Combine(folder, picture.Item1));
             pinned.Close();
         }
         sessions = new SessionRow[0];
@@ -118,6 +121,10 @@ public static class Screenshots
             window.ShowSection(section);
             DrawWindow(window, System.IO.Path.Combine(folder, Files[2 + section]));
         }
+        settings.Pinned.OwnText = true;
+        settings.Pinned.TextPercent = LargeText;
+        window.ShowSection(SettingsWindow.LookSection);
+        DrawWindow(window, System.IO.Path.Combine(folder, PinnedLookFile));
         foreach (ConnectionState state in Enum.GetValues(typeof(ConnectionState)))
         {
             shown = Sample(state);

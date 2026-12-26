@@ -34,6 +34,13 @@ public sealed class Look
 
     public FontFamily TextFont { get { return new FontFamily(Font == Fonts[0] ? "Segoe UI Variable Text, Segoe UI" : Font); } }
 
+    public Look Sized(int textPercent)
+    {
+        var copy = (Look)MemberwiseClone();
+        copy.TextPercent = textPercent;
+        return copy;
+    }
+
     public double Scaled(double size)
     {
         return size * TextPercent / NormalText;

@@ -268,7 +268,7 @@ Waiting for you wins over the other three.
   a session killed without `SessionEnd` never says goodbye. Headless runs are not listed.
 - The title and the project are the cards' (see "How a notice arrives"), read again at each prompt
   of the session. The rows use the cards' font and grow with the cards' text size (see
-  "Appearance").
+  "Appearance"): title, state, request and command together, in the same proportion.
 - The row of a waiting session carries what it asks, as its card does: the detail of the oldest
   request the session still has open, in up to two lines of text, one of command and one of gray.
 - Clicking the row of a VS Code session leads to it, as "The click" says, and closes the panel. A
@@ -321,6 +321,11 @@ panel** says, with the same tabs.
   lines.
 - The row of a session that finished its turn carries the start of its last answer, in up to three
   lines, until the session moves on (a new prompt, an interruption, its end).
+- Its text is the size of the cards' until **Customize the pinned panel too**, in the Appearance
+  section of the settings, is checked. Then **Text size of the pinned panel**, from 100% to 200%,
+  starts at the cards' size and changes the session rows of the pinned panel alone, and **Apply to
+  the History cards too** takes the cards of its History tab along. Unchecked again, the panel
+  follows the cards. The corner panel always follows the cards.
 - The rows and the history cards take the window's width. Clicking one leads to the session, as "The
   click" says, and leaves the panel open.
 - With the setting on, a left click on the icon brings the pinned panel to the front on the tab it
@@ -430,7 +435,8 @@ A list on the left leads to five sections; each change applies at once.
   new volume: the permission's or, if it is None, the question's, then the done's.
 
 **Appearance**: theme, highlight, glow, icon, font, text size, lines, width and minimum height of the
-cards (see "Appearance" under "The card").
+cards (see "Appearance" under "The card"), and, apart from them, the pinned panel's own text size
+(see "Pinned panel").
 
 **Connection**: whether Claude Code's events reach the Sinaleiro, what to do when they do not, and
 the test cards (see "Connection" below).
@@ -683,6 +689,7 @@ an installed copy.
 | Panel layouts | Por projeto · Por estado · Lista · Sessões e histórico juntos | By project · By state · List · Sessions and history together | Por proyecto · Por estado · Lista · Sesiones e historial juntos |
 | Pinned panel row | Painel fixo: as sessões numa janela comum, no lugar dos cartões | Pinned panel: the sessions in a regular window, in place of the cards | Panel anclado: las sesiones en una ventana común, en lugar de las tarjetas |
 | Pinned panel, above the others | Sempre no topo | Always on top | Siempre encima |
+| Pinned panel, own size | Customizar também o painel fixo · Tamanho da letra do painel fixo · Aplicar também aos cartões do Histórico | Customize the pinned panel too · Text size of the pinned panel · Apply to the History cards too | Personalizar también el panel anclado · Tamaño de la letra del panel anclado · Aplicar también a las tarjetas del Historial |
 | Icon's click row | O clique no ícone abre | A click on the icon opens | El clic en el icono abre |
 | Icon row and its button | Manter o ícone à vista · Abrir ajustes da barra de tarefas | Keep the icon in sight · Open taskbar settings | Mantener el icono a la vista · Abrir ajustes de la barra de tareas |
 | Hooks count | {n} de 12 eventos no settings.json | {n} of 12 events in settings.json | {n} de 12 eventos en settings.json |

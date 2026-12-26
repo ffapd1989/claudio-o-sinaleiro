@@ -16,7 +16,7 @@ public sealed class SettingsWindow : Window
     public const int SectionCount = 5;
     public const int AboutSection = 4;
     public const int ConnectionSection = 2;
-    const int LookSection = 1;
+    public const int LookSection = 1;
     const double ChoiceWidth = 220;
     const double ValueWidth = 84;
     const double ValueGap = 12;
@@ -184,6 +184,26 @@ public sealed class SettingsWindow : Window
             Row(current.Width, SliderFor(Look.NarrowestWidth, Look.WidestWidth, Look.WidthStep, look.Width, value => look.Width = value, value => value + " px")),
             Row(current.MinimumHeight, SliderFor(Look.AutomaticHeight, Look.TallestMinimum, Look.HeightStep, look.MinimumHeight, value => look.MinimumHeight = value, value => value == Look.AutomaticHeight ? current.HeightAutomatic : value + " px"))));
         panel.Children.Add(Quiet(new TextBlock { Text = current.LookNote, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 12, 0, 0) }));
+        var pinned = settings.Pinned;
+        var ownText = new CheckBox { IsChecked = pinned.OwnText };
+        ownText.Click += (sender, args) =>
+        {
+            pinned.OwnText = ownText.IsChecked == true;
+            if (pinned.OwnText) pinned.TextPercent = look.TextPercent;
+            Save();
+            Dispatcher.BeginInvoke(new Action(Build));
+        };
+        var pinnedRows = new List<FrameworkElement> { Row(current.CustomizePinned, ownText) };
+        if (pinned.OwnText)
+        {
+            var historyToo = new CheckBox { IsChecked = pinned.HistoryToo };
+            historyToo.Click += (sender, args) => { pinned.HistoryToo = historyToo.IsChecked == true; Save(); };
+            pinnedRows.Add(Row(current.PinnedTextSize, SliderFor(Look.NormalText, Look.LargestText, Look.TextStep, pinned.TextPercent, value => pinned.TextPercent = value, value => value + "%")));
+            pinnedRows.Add(Row(current.PinnedHistoryToo, historyToo));
+        }
+        var pinnedCard = Card(pinnedRows.ToArray());
+        pinnedCard.Margin = new Thickness(0, 20, 0, 0);
+        panel.Children.Add(pinnedCard);
         return panel;
     }
 

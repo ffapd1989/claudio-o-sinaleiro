@@ -122,12 +122,6 @@ public sealed class PanelWindow : Window
             SizeChanged += (sender, args) => Remember();
             StateChanged += (sender, args) => Remember();
         }
-        var textScale = look.Scaled(1);
-        if (textScale != 1)
-        {
-            sessionList.LayoutTransform = new ScaleTransform(textScale, textScale);
-            TextOptions.SetTextFormattingMode(sessionList, TextFormattingMode.Ideal);
-        }
         FontFamily = look.TextFont;
         Foreground = colors.Ink;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
@@ -293,7 +287,8 @@ public sealed class PanelWindow : Window
         if (sessionList.Visibility == Visibility.Visible)
         {
             var rows = sessions(now);
-            var shown = SessionsPanel.Shown(rows, texts, now) + "\n" + SessionsPanel.Lasted(waited(now));
+            var scale = (pinned == null ? look.TextPercent : pinned.TextPercentFor(look)) / (double)Look.NormalText;
+            var shown = SessionsPanel.Shown(rows, texts, now) + "\n" + SessionsPanel.Lasted(waited(now)) + "\n" + scale;
             if (shown != sessionsShown)
             {
                 sessionsShown = shown;
@@ -301,14 +296,14 @@ public sealed class PanelWindow : Window
                 var next = Sessions.Next(rows);
                 if (next != null)
                 {
-                    var go = new Button { Content = texts.GoToNext, FontSize = 12.5, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
+                    var go = new Button { Content = texts.GoToNext, FontSize = 12.5 * scale, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
                     go.SetResourceReference(StyleProperty, SettingsTheme.AccentButton);
                     go.Click += (sender, args) => Open(next);
                     sessionList.Children.Add(go);
                 }
-                foreach (var element in SessionsPanel.List(layout, rows, texts, now, colors, Open, pinned != null)) sessionList.Children.Add(element);
-                if (rows.Count == 0) sessionList.Children.Add(Note(texts.SessionsEmpty));
-                sessionList.Children.Add(new TextBlock { Text = string.Format(texts.TimeWaited, SessionsPanel.Lasted(waited(now))), FontSize = 12, Foreground = colors.Quiet, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 4, 6) });
+                foreach (var element in SessionsPanel.List(layout, rows, texts, now, colors, Open, pinned != null, scale)) sessionList.Children.Add(element);
+                if (rows.Count == 0) sessionList.Children.Add(Note(texts.SessionsEmpty, scale));
+                sessionList.Children.Add(new TextBlock { Text = string.Format(texts.TimeWaited, SessionsPanel.Lasted(waited(now))), FontSize = 12 * scale, Foreground = colors.Quiet, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 4, 6) });
                 if (layout == PanelLayout.Together) sessionList.Children.Add(new TextBlock { Text = texts.MenuHistory, FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 10, 0, 10) });
             }
         }
@@ -331,10 +326,11 @@ public sealed class PanelWindow : Window
         var wanted = Enum.GetValues(typeof(NoticeKind)).Cast<NoticeKind>().Where(kind => kinds[(int)kind].IsChecked == true).ToList();
         var matching = history.Filtered(wanted, projects.SelectedIndex > 0 ? (string)projects.SelectedItem : null, search.Text);
         cards.Children.Clear();
+        var cardLook = pinned == null ? look : pinned.HistoryLook(look);
         foreach (var notice in matching)
         {
             var clicked = notice;
-            var card = new CardView(notice, texts, look, colors.Light, false) { Margin = new Thickness(0, 0, 0, 8) };
+            var card = new CardView(notice, texts, cardLook, colors.Light, false) { Margin = new Thickness(0, 0, 0, 8) };
             if (pinned != null) card.Width = double.NaN;
             if (notice.FromVsCode)
                 card.Clicked += () =>
@@ -344,12 +340,12 @@ public sealed class PanelWindow : Window
                 };
             cards.Children.Add(card);
         }
-        if (matching.Count == 0) cards.Children.Add(Note(history.NewestFirst.Count == 0 ? texts.HistoryEmpty : texts.HistoryNoMatch));
+        if (matching.Count == 0) cards.Children.Add(Note(history.NewestFirst.Count == 0 ? texts.HistoryEmpty : texts.HistoryNoMatch, 1));
     }
 
-    TextBlock Note(string text)
+    TextBlock Note(string text, double scale)
     {
-        return new TextBlock { Text = text, FontSize = 13, Foreground = colors.Quiet, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 4, 12) };
+        return new TextBlock { Text = text, FontSize = 13 * scale, Foreground = colors.Quiet, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 4, 12) };
     }
 
     void Open(SessionRow row)

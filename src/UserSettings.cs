@@ -17,11 +17,24 @@ public sealed class PinnedPanel
     public bool On;
     public bool Closed;
     public bool OnTop;
+    public bool OwnText;
+    public bool HistoryToo;
+    public int TextPercent = Look.NormalText;
     public System.Windows.WindowState State;
     public int Left;
     public int Top;
     public int Width;
     public int Height;
+
+    public int TextPercentFor(Look cards)
+    {
+        return OwnText ? TextPercent : cards.TextPercent;
+    }
+
+    public Look HistoryLook(Look cards)
+    {
+        return OwnText && HistoryToo ? cards.Sized(TextPercent) : cards;
+    }
 }
 
 public sealed class UserSettings
@@ -168,6 +181,9 @@ public sealed class UserSettings
         target.On = Flag(pinned, "on");
         target.Closed = Flag(pinned, "closed");
         target.OnTop = Flag(pinned, "onTop");
+        target.OwnText = Flag(pinned, "ownText");
+        target.HistoryToo = Flag(pinned, "historyToo");
+        target.TextPercent = Number(pinned, "textPercent", Look.NormalText, Look.LargestText, target.TextPercent);
         target.State = Choice(pinned, "state", target.State);
         target.Left = Number(pinned, "left", int.MinValue, int.MaxValue, 0);
         target.Top = Number(pinned, "top", int.MinValue, int.MaxValue, 0);
@@ -200,6 +216,9 @@ public sealed class UserSettings
             { "on", pinned.On },
             { "closed", pinned.Closed },
             { "onTop", pinned.OnTop },
+            { "ownText", pinned.OwnText },
+            { "historyToo", pinned.HistoryToo },
+            { "textPercent", pinned.TextPercent },
             { "state", pinned.State.ToString() },
             { "left", pinned.Left },
             { "top", pinned.Top },

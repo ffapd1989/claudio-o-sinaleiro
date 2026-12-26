@@ -6,6 +6,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-26
+
 ### Added
 
 - **Check for updates** on a copy installed from a clone too: About says what the last check found
@@ -139,7 +141,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 This version has no updater: to leave it, download a newer `Sinaleiro.exe` once and replace the file
 by hand.
 
-[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.2.1...v1.3.0

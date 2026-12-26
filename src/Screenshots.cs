@@ -114,7 +114,7 @@ public static class Screenshots
             return "{\"tag_name\":\"" + latest + "\",\"assets\":[{\"name\":\"Sinaleiro.exe\",\"browser_download_url\":\"https://example.invalid/Sinaleiro.exe\"}]}";
         });
         Ask(updater);
-        var window = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, PlaceholderExe, updater, () => { });
+        var window = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, PlaceholderExe, updater, null, () => { });
         SettingsTheme.Paint(window, light, false);
         for (var section = 0; section < SettingsWindow.SectionCount; section++)
         {
@@ -145,7 +145,11 @@ public static class Screenshots
         }
         window.Close();
 
-        var installed = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, null, null, () => { });
+        var installation = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-screenshot-installation");
+        Directory.CreateDirectory(installation);
+        System.IO.File.WriteAllText(System.IO.Path.Combine(installation, "current.txt"), PlaceholderExe);
+        System.IO.File.WriteAllText(System.IO.Path.Combine(installation, InstalledUpdate.LastCheckFile), "unchanged " + DateTime.UtcNow.AddMinutes(-3).ToString("o"));
+        var installed = new SettingsWindow(settings, settingsPath, () => texts, () => { }, preview => { }, () => shown, answer => { }, null, null, new InstalledUpdate(installation, PlaceholderExe, () => true), () => { });
         SettingsTheme.Paint(installed, light, false);
         installed.ShowSection(SettingsWindow.AboutSection);
         DrawWindow(installed, System.IO.Path.Combine(folder, AboutFiles[2]));

@@ -6,6 +6,11 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Check for updates** on a copy installed from a clone too: About says what the last check found
+  and how long ago, and the button runs the check at once instead of waiting for the 10 minutes.
+
 ## [1.5.0] - 2026-12-26
 
 ### Added

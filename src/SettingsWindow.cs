@@ -42,6 +42,7 @@ public sealed class SettingsWindow : Window
     readonly Action<Action<string>> test;
     readonly string standaloneExe;
     readonly Updater updater;
+    readonly InstalledUpdate installed;
     readonly Action uninstall;
     readonly DispatcherTimer clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
     readonly List<ConnectionPanel> connectionPanels = new List<ConnectionPanel>();
@@ -53,7 +54,7 @@ public sealed class SettingsWindow : Window
     TextBlock checkText;
     Button checkButton;
 
-    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Action<bool> preview, Func<Connection> connection, Action<Action<string>> test, string standaloneExe, Updater updater, Action uninstall)
+    public SettingsWindow(UserSettings settings, string path, Func<Texts> texts, Action changed, Action<bool> preview, Func<Connection> connection, Action<Action<string>> test, string standaloneExe, Updater updater, InstalledUpdate installed, Action uninstall)
     {
         this.settings = settings;
         this.path = path;
@@ -64,6 +65,7 @@ public sealed class SettingsWindow : Window
         this.test = test;
         this.standaloneExe = standaloneExe;
         this.updater = updater;
+        this.installed = installed;
         this.uninstall = uninstall;
         Title = Texts.Name;
         Width = 820;
@@ -300,7 +302,8 @@ public sealed class SettingsWindow : Window
         checkButton = new Button { Content = current.CheckForUpdates, Margin = new Thickness(0, 8, 0, 0) };
         checkButton.Click += (sender, args) =>
         {
-            updater.Check(ShowUpdate);
+            if (installed != null) installed.Check(DateTime.Now);
+            else updater.Check(ShowUpdate);
             ShowUpdate();
         };
         if (standaloneExe == null) panel.Children.Add(Centered(Quiet(new TextBlock { Text = current.UpdatesByItself, Margin = new Thickness(0, 10, 0, 0) })));
@@ -447,9 +450,9 @@ public sealed class SettingsWindow : Window
         updateButton.Visibility = Shown(found && updateState == null);
         if (found) updateText.Text = updateState ?? string.Format(current.UpdateAvailable, updater.Available);
         var asks = updater != null && !found;
-        checkButton.Visibility = Shown(asks);
-        checkButton.IsEnabled = asks && !updater.Checking;
-        checkText.Text = !asks ? "" : updater.Checking ? current.UpdateChecking : updater.CheckFailed ? string.Format(current.UpdateCheckFailed, updater.CheckError ?? current.UpdateUnexpected) : updater.Checked == null ? "" : string.Format(current.UpToDate, Age.Since(updater.Checked.Value, DateTime.Now, current));
+        checkButton.Visibility = Shown(asks || installed != null);
+        checkButton.IsEnabled = installed != null ? !installed.Checking(DateTime.Now) : asks && !updater.Checking;
+        checkText.Text = installed != null ? installed.Status(current, DateTime.Now) : !asks ? "" : updater.Checking ? current.UpdateChecking : updater.CheckFailed ? string.Format(current.UpdateCheckFailed, updater.CheckError ?? current.UpdateUnexpected) : updater.Checked == null ? "" : string.Format(current.UpToDate, Age.Since(updater.Checked.Value, DateTime.Now, current));
         checkText.Visibility = Shown(checkText.Text.Length > 0);
     }
 

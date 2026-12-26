@@ -81,6 +81,7 @@ static class Program
         else if (standaloneExe != null && Autostart.IsOn(standaloneExe)) Autostart.Set(standaloneExe, true);
         Updater.CleanUp(OwnPath);
         var release = standaloneExe == null ? null : Updater.ReleaseOf(Versions.Build());
+        var installedUpdate = standaloneExe == null ? new InstalledUpdate(Log.AppFolder, OwnPath, InstalledUpdate.StartTask) : null;
         var updater = release == null ? null : new Updater(OwnPath, release, action => app.Dispatcher.BeginInvoke(action));
         var restartPending = false;
         LastEvent lastEvent = null;
@@ -243,7 +244,7 @@ static class Program
                     stack.Restyle();
                     followPinnedSetting();
                     if (pinned != null) pinned.Show(pinned.OnHistory);
-                }, stack.Preview, connection, test, standaloneExe, updater, () =>
+                }, stack.Preview, connection, test, standaloneExe, updater, installedUpdate, () =>
                 {
                     Uninstall.Run(OwnPath, Log.AppFolder, System.IO.Path.GetDirectoryName(settingsPath));
                     log.Write("uninstalled");
@@ -361,7 +362,7 @@ static class Program
         foreach (PanelLayout layout in Enum.GetValues(typeof(PanelLayout)))
             foreach (var pinned in new[] { null, new PinnedPanel() })
                 new PanelWindow(now => new[] { new SessionRow { Session = "smoke", Title = "smoke", Project = "smoke", Since = now, Answered = samples[2] } }, now => TimeSpan.Zero, history, texts, settings.Look, layout, false, () => 0, notice => { }, row => { }, pinned, () => { }).Close();
-        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => new Connection(), answer => { }, OwnPath, null, () => { }).Close();
+        new SettingsWindow(settings, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sinaleiro-smoke-settings.json"), () => texts, () => { }, shown => { }, () => new Connection(), answer => { }, OwnPath, null, null, () => { }).Close();
         new WelcomeWindow(() => texts, () => new Connection(), answer => { }).Close();
         File.WriteAllText(resultPath, "ok");
         app.Shutdown();

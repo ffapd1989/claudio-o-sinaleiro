@@ -5,7 +5,7 @@ using System.Linq;
 
 public static class Uninstall
 {
-    static readonly string[] Tasks = { "Claudio-O-Sinaleiro (update)", "Claudio-O-Sinaleiro" };
+    static readonly string[] Tasks = { InstalledUpdate.Task, "Claudio-O-Sinaleiro" };
 
     public static bool IsInstalledCopy(string exe, string appFolder)
     {

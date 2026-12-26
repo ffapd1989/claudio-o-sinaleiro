@@ -104,6 +104,9 @@ public sealed class Texts
     public string UpdateCheckFailed;
     public string UpdateUnexpected;
     public string UpdatesByItself;
+    public string UpdateInstalledWaits;
+    public string UpdateUnreachable;
+    public string UpdateTaskMissing;
     public string Uninstall;
     public string UninstallConfirm;
     public string Snooze;
@@ -254,6 +257,9 @@ public sealed class Texts
         UpdateCheckFailed = "Não deu para verificar: {0}",
         UpdateUnexpected = "o GitHub deu uma resposta inesperada.",
         UpdatesByItself = "Esta cópia se atualiza sozinha, a cada 10 minutos.",
+        UpdateInstalledWaits = "Versão nova instalada. Ela assume assim que nenhum cartão estiver esperando.",
+        UpdateUnreachable = "o GitHub não respondeu.",
+        UpdateTaskMissing = "a tarefa de atualização não existe mais. Rode o install.ps1 de novo.",
         Uninstall = "Desinstalar…",
         UninstallConfirm = "Desinstalar o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha.",
         Snooze = "Lembrar de novo em…",
@@ -397,6 +403,9 @@ public sealed class Texts
         UpdateCheckFailed = "Could not check: {0}",
         UpdateUnexpected = "GitHub gave an unexpected answer.",
         UpdatesByItself = "This copy updates by itself, every 10 minutes.",
+        UpdateInstalledWaits = "A new version is installed. It takes over as soon as no card is waiting.",
+        UpdateUnreachable = "GitHub did not answer.",
+        UpdateTaskMissing = "the update task is gone. Run install.ps1 again.",
         Uninstall = "Uninstall…",
         UninstallConfirm = "Uninstall the Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes.",
         Snooze = "Remind me again in…",
@@ -540,6 +549,9 @@ public sealed class Texts
         UpdateCheckFailed = "No se pudo comprobar: {0}",
         UpdateUnexpected = "GitHub dio una respuesta inesperada.",
         UpdatesByItself = "Esta copia se actualiza sola, cada 10 minutos.",
+        UpdateInstalledWaits = "Nueva versión instalada. Toma el relevo en cuanto ninguna tarjeta esté esperando.",
+        UpdateUnreachable = "GitHub no respondió.",
+        UpdateTaskMissing = "la tarea de actualización ya no existe. Ejecute install.ps1 de nuevo.",
         Uninstall = "Desinstalar…",
         UninstallConfirm = "¿Desinstalar el Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra.",
         Snooze = "Recordar de nuevo en…",

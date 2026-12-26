@@ -473,7 +473,7 @@ the test cards (see "Connection" below).
 - at the end and apart from the rest, **Uninstall…** (see "Uninstall").
 
 **About**: the icon, the name, the line that names the traffic light (Claudio), the version and build
-date, the update status (see "Updates of a standalone copy"), one sentence
+date, the update status (see "Installation and updates"), one sentence
 on what the program does, the repository link, "Made by Felipe Drummond · devensor.dev" and, below,
 the Porto Alegre skyline (the Guaíba bridge, the Gasômetro, the Santa Cruz building, the Cathedral
 and the Dores church) drawn in lines, with no shading, `#006699` in the light theme and `#4AA3C7` in
@@ -603,6 +603,15 @@ A copy counts as installed when the installation's version pointer
 (`%LOCALAPPDATA%\claudio-o-sinaleiro\current.txt`) exists. Its settings window does not offer Start
 with Windows: the installation already starts it at sign-in. Its first start shows the welcome too,
 and its About section says "This copy updates by itself, every 10 minutes".
+
+Under that sentence, the About section of an installed copy says what the last check found: "You
+have the latest version", with how long ago the check ran; "A new version is installed", while it
+waits to take over; that the new version failed its tests; or "Could not check", when GitHub did not
+answer. **Check for updates** runs the same check at once, without waiting for the 10 minutes. The
+button is off and the line says "Checking…" until the check ends, which takes a few minutes when
+there is a new version to build and test. Each check, by the clock or by the button, leaves its
+result and its time in `%LOCALAPPDATA%\claudio-o-sinaleiro\last-check.txt`. If the update task no
+longer exists, the line says so and tells to run `install.ps1` again.
 
 ### Updates of a standalone copy
 
@@ -763,6 +772,9 @@ an installed copy.
 | Check failed | Não deu para verificar: {erro} | Could not check: {error} | No se pudo comprobar: {error} |
 | Check failed, answer not understood | o GitHub deu uma resposta inesperada. | GitHub gave an unexpected answer. | GitHub dio una respuesta inesperada. |
 | Installed copy's updates | Esta cópia se atualiza sozinha, a cada 10 minutos. | This copy updates by itself, every 10 minutes. | Esta copia se actualiza sola, cada 10 minutos. |
+| Installed copy, new version waits | Versão nova instalada. Ela assume assim que nenhum cartão estiver esperando. | A new version is installed. It takes over as soon as no card is waiting. | Nueva versión instalada. Toma el relevo en cuanto ninguna tarjeta esté esperando. |
+| Installed copy, no answer | o GitHub não respondeu. | GitHub did not answer. | GitHub no respondió. |
+| Installed copy, no update task | a tarefa de atualização não existe mais. Rode o install.ps1 de novo. | the update task is gone. Run install.ps1 again. | la tarea de actualización ya no existe. Ejecute install.ps1 de nuevo. |
 | Uninstall button | Desinstalar… | Uninstall… | Desinstalar… |
 | Uninstall confirmation | Desinstalar o Sinaleiro? Ele sai do Iniciar com o Windows, tira os hooks dele do settings.json do Claude Code (guardando um .bak), apaga as configurações e o próprio programa e fecha. | Uninstall the Sinaleiro? It leaves Start with Windows, removes its hooks from Claude Code's settings.json (keeping a .bak), deletes its settings and the program itself, and closes. | ¿Desinstalar el Sinaleiro? Sale del inicio de Windows, quita sus hooks del settings.json de Claude Code (guardando un .bak), borra su configuración y el propio programa, y se cierra. |
 

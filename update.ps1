@@ -10,6 +10,10 @@ function Write-Text([string]$path, [string]$text) {
     Move-Item -LiteralPath $temporary -Destination $path -Force
 }
 
+function Save-Check([string]$AppFolder, [string]$Result) {
+    Write-Text (Join-Path $AppFolder 'last-check.txt') "$Result $([DateTime]::UtcNow.ToString('o'))"
+}
+
 function Select-Obsolete($versions, [string[]]$inUse) {
     $newest = @($versions | Sort-Object LastWriteTime -Descending | Select-Object -First 2 | ForEach-Object { $_.FullName })
     @($versions | Where-Object { $newest -notcontains $_.FullName -and $inUse -notcontains $_.FullName })
@@ -35,7 +39,8 @@ function Invoke-Update {
     param([string]$AppFolder, [scriptblock]$Latest, [scriptblock]$Build, [scriptblock]$Register, [scriptblock]$Start, [scriptblock]$Notify)
     $installed = Read-Text (Join-Path $AppFolder 'installed.txt')
     $commit = & $Latest
-    if (-not $commit -or $commit -eq $installed) { return 'unchanged' }
+    if (-not $commit) { return 'unreachable' }
+    if ($commit -eq $installed) { return 'unchanged' }
     $versionFolder = Join-Path $AppFolder "versions\$commit"
     if (-not (& $Build $commit $versionFolder)) {
         Remove-Item -LiteralPath $versionFolder -Recurse -Force -ErrorAction SilentlyContinue
@@ -66,7 +71,7 @@ $mutex = New-Object Threading.Mutex($false, 'Global\claudio-o-sinaleiro-update')
 try { $owned = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $owned = $true }
 if (-not $owned) { $mutex.Dispose(); return }
 try {
-    Invoke-Update -AppFolder $AppFolder `
+    $result = Invoke-Update -AppFolder $AppFolder `
         -Latest {
             git -C $Source fetch -q origin main 2>$null
             if ($LASTEXITCODE -eq 0) { git -C $Source rev-parse origin/main }
@@ -84,6 +89,8 @@ try {
             $current = Read-Text (Join-Path $AppFolder 'current.txt')
             if ($current -and (Test-Path -LiteralPath $current)) { Start-Process -FilePath $current -ArgumentList '--notify', 'update-failed' }
         }
+    Save-Check $AppFolder $result
+    $result
 }
 finally {
     $mutex.ReleaseMutex()

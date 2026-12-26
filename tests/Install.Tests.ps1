@@ -30,6 +30,11 @@ Assert-That ($script:calls.Start -eq 1 -and $script:calls.Register -eq 1) 'the f
 $result = Invoke-Stubbed $folder 'aaa' $true
 Assert-That ($result -eq 'unchanged' -and $script:calls.Build -eq 0) 'an installed commit does nothing'
 
+$result = Invoke-Stubbed $folder $null $true
+Assert-That ($result -eq 'unreachable' -and $script:calls.Build -eq 0) 'a fetch that fails says it could not reach the repository'
+Save-Check $folder $result
+Assert-That ((Get-Content (Join-Path $folder 'last-check.txt') -Raw) -match '^unreachable \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z$') 'each check leaves its result and its time'
+
 $result = Invoke-Stubbed $folder 'bbb' $false
 Assert-That ($result -eq 'failed') 'a failed build reports failure'
 Assert-That ((Get-Content (Join-Path $folder 'current.txt') -Raw).Trim() -eq (Join-Path $folder 'versions\aaa\Sinaleiro.exe')) 'a failed build leaves current.txt alone'

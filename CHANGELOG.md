@@ -6,6 +6,11 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A card that will leave by itself shows how much time it has left: a thin bar under its text
+  shrinks until the card goes, and stands still with the mouse over it.
+
 ## [1.7.0] - 2026-12-26
 
 ### Changed

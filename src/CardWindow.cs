@@ -47,6 +47,7 @@ public sealed class CardWindow : Window
     public event Action<CardWindow> Dismissed;
     public event Action<CardWindow, int> Snoozed;
     public event Action<CardWindow, bool> MouseInside;
+    public event Action RanOut;
 
     public double CardHeight { get { return view.ActualHeight; } }
 
@@ -61,6 +62,7 @@ public sealed class CardWindow : Window
         view.Clicked += () => { if (Clicked != null && !leaving) Clicked(this); };
         view.Dismissed += () => { if (Dismissed != null && !leaving) Dismissed(this); };
         view.Snoozed += minutes => { if (Snoozed != null && !leaving) Snoozed(this, minutes); };
+        view.RanOut += () => { if (RanOut != null && !leaving) RanOut(); };
         view.MouseEnter += (sender, args) => { if (MouseInside != null) MouseInside(this, true); };
         view.MouseLeave += (sender, args) => { if (MouseInside != null) MouseInside(this, false); };
         Width = look.Width + Shadow * 2;
@@ -70,6 +72,11 @@ public sealed class CardWindow : Window
     public void Update(Notice notice)
     {
         view.Display(notice);
+    }
+
+    public void ShowExpiry(Expiry count, DateTime now)
+    {
+        view.ShowExpiry(count, now);
     }
 
     public void Refresh(DateTime now)

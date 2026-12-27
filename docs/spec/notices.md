@@ -399,6 +399,12 @@ Each kind has its own: never, 5 s, 10 s, 15 s, 30 s, 1 min, 2 min or 5 min. It s
 when the card enters the screen. With the mouse over the card, the count stops and resumes when the
 mouse leaves.
 
+A card that will expire shows the time it has left as a thin bar under its text, over a faint track
+of the same color: the color of the card's icon. The bar starts full, shrinks to the left at an even
+pace, stands still with the mouse over the card, and the card leaves when it empties. A card that
+never expires has no bar, and neither do the cards of the history and the samples of the Appearance
+section.
+
 While window mode keeps the cards off the screen, the count starts when the notice arrives (see
 "Window mode").
 

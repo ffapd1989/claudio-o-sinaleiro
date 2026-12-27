@@ -50,13 +50,13 @@ public static class Age
 
 public sealed class Expiry
 {
-    readonly TimeSpan? limit;
+    public readonly TimeSpan? Limit;
     TimeSpan used;
     DateTime? runningSince;
 
     public Expiry(TimeSpan? limit)
     {
-        this.limit = limit;
+        Limit = limit;
     }
 
     public void Start(DateTime now)
@@ -77,11 +77,23 @@ public sealed class Expiry
         if (runningSince == null) runningSince = now;
     }
 
+    public bool Counting { get { return runningSince != null; } }
+
+    public TimeSpan? Left(DateTime now)
+    {
+        if (Limit == null) return null;
+        var left = Limit.Value - used - (runningSince == null ? TimeSpan.Zero : now - runningSince.Value);
+        return left > TimeSpan.Zero ? left : TimeSpan.Zero;
+    }
+
+    public double ShareLeft(DateTime now)
+    {
+        return Left(now).Value.TotalMilliseconds / Limit.Value.TotalMilliseconds;
+    }
+
     public bool Expired(DateTime now)
     {
-        if (limit == null) return false;
-        var total = used + (runningSince == null ? TimeSpan.Zero : now - runningSince.Value);
-        return total >= limit.Value;
+        return Left(now) == TimeSpan.Zero;
     }
 }
 

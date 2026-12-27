@@ -112,6 +112,31 @@ static class StackRulesTests
         Check.True(!never.Expired(T0.AddDays(3)), "never");
     }
 
+    [Case("the time left shrinks with the count and stands still while paused")]
+    static void TimeLeft()
+    {
+        var expiry = new Expiry(TimeSpan.FromSeconds(10));
+        expiry.Start(T0);
+        Check.Equal(1.0, expiry.ShareLeft(T0));
+        Check.Equal(TimeSpan.FromSeconds(6), expiry.Left(T0.AddSeconds(4)));
+        Check.Equal(0.6, expiry.ShareLeft(T0.AddSeconds(4)));
+        Check.True(expiry.Counting, "counting");
+        expiry.Pause(T0.AddSeconds(5));
+        Check.True(!expiry.Counting, "paused");
+        Check.Equal(0.5, expiry.ShareLeft(T0.AddMinutes(3)));
+        expiry.Resume(T0.AddMinutes(3));
+        Check.Equal(0.2, expiry.ShareLeft(T0.AddMinutes(3).AddSeconds(3)));
+        Check.Equal(0.0, expiry.ShareLeft(T0.AddMinutes(9)));
+    }
+
+    [Case("a card that never expires has no time left to show")]
+    static void NoTimeLeftWhenNever()
+    {
+        var never = new Expiry(null);
+        never.Start(T0);
+        Check.Null(never.Left(T0.AddDays(3)));
+    }
+
     [Case("a paused expiry does not run out while paused")]
     static void PausedStays()
     {

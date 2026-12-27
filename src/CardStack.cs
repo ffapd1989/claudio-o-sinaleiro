@@ -121,6 +121,7 @@ public sealed class CardStack
                 held.Value.Show();
                 fresh.Add(held.Key);
             }
+            held.Value.ShowExpiry(expiries[held.Key], DateTime.Now);
         }
         Layout(fresh);
         more.Show(hidden ? 0 : selection.Hidden, current.Look.IsLight());
@@ -206,7 +207,9 @@ public sealed class CardStack
             if (!expiries.TryGetValue(hovered.Notice.Key, out expiry)) return;
             if (inside) expiry.Pause(DateTime.Now);
             else expiry.Resume(DateTime.Now);
+            hovered.ShowExpiry(expiry, DateTime.Now);
         };
+        card.RanOut += Tick;
         var area = SystemParameters.WorkArea;
         card.Left = area.Right - Gutter - look.Width - CardWindow.Shadow;
         card.Top = area.Bottom;

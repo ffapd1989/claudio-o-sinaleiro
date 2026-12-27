@@ -16,6 +16,11 @@ public sealed class CardView : Border
     static readonly FontFamily SymbolFont = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     const string ClockSymbol = "\uE823";
     const double Radius = 14;
+    const double StripeWidth = 7;
+    const double RightMargin = 16;
+    const double ExpiryBarHeight = 3;
+    const byte TrackAlpha = 0x38;
+    const int MostExpiryFrames = 30;
 
     readonly Texts texts;
     readonly Look look;
@@ -29,6 +34,10 @@ public sealed class CardView : Border
     readonly TextBlock clock = new TextBlock { Text = ClockSymbol, FontFamily = SymbolFont, Padding = new Thickness(6), Background = Brushes.Transparent, VerticalAlignment = VerticalAlignment.Center };
     readonly StackPanel snoozeChoices = new StackPanel { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(4, 0, 0, 0) };
     readonly Border snooze = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 6, 5), Visibility = Visibility.Collapsed, Cursor = Cursors.Arrow };
+    readonly Border expiryTrack = new Border { CornerRadius = new CornerRadius(ExpiryBarHeight / 2) };
+    readonly Border expiryBar = new Border { CornerRadius = new CornerRadius(ExpiryBarHeight / 2) };
+    readonly ScaleTransform timeLeft = new ScaleTransform();
+    readonly Grid expiry = new Grid { Height = ExpiryBarHeight, VerticalAlignment = VerticalAlignment.Bottom, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     readonly TextBlock title = new TextBlock { FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
     readonly TextBlock text;
     readonly TextBlock code;
@@ -62,7 +71,7 @@ public sealed class CardView : Border
         top.Children.Add(age);
         top.Children.Add(header);
 
-        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 13, 16, 13) };
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 13, RightMargin, 13) };
         words.Children.Add(top);
         words.Children.Add(title);
         words.Children.Add(text);
@@ -70,7 +79,7 @@ public sealed class CardView : Border
         words.Children.Add(gray);
 
         var body = new Grid();
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(7) });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(StripeWidth) });
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(look.IconColumn) });
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var iconBox = new Viewbox { Child = icon, Width = look.IconPixels, Height = look.IconPixels, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -83,8 +92,13 @@ public sealed class CardView : Border
         CornerRadius = new CornerRadius(Radius);
         BorderThickness = new Thickness(look.Highlight == Highlight.Frame ? 3 : 1.2);
         if (look.Highlight == Highlight.Frame) stripe.Visibility = Visibility.Hidden;
+        expiryBar.RenderTransform = timeLeft;
+        expiry.Margin = new Thickness(StripeWidth + look.IconColumn, 0, RightMargin, 6);
+        expiry.Children.Add(expiryTrack);
+        expiry.Children.Add(expiryBar);
         var layers = new Grid();
         layers.Children.Add(body);
+        layers.Children.Add(expiry);
         layers.Children.Add(snooze);
         RenderOptions.SetClearTypeHint(layers, ClearTypeHint.Enabled);
         Child = layers;
@@ -125,6 +139,7 @@ public sealed class CardView : Border
     public event Action Clicked;
     public event Action Dismissed;
     public event Action<int> Snoozed;
+    public event Action RanOut;
 
     public static double HeightOf(Notice notice, Texts texts, Look look)
     {
@@ -138,13 +153,32 @@ public sealed class CardView : Border
         age.Text = Age.Since(Notice.Arrival, now, texts);
     }
 
+    public void ShowExpiry(Expiry count, DateTime now)
+    {
+        var left = count.Left(now);
+        expiry.Visibility = left == null ? Visibility.Collapsed : Visibility.Visible;
+        if (left == null) return;
+        var share = count.ShareLeft(now);
+        timeLeft.ScaleX = share;
+        DoubleAnimation shrinking = null;
+        if (count.Counting)
+        {
+            shrinking = new DoubleAnimation(share, 0, left.Value);
+            var pixelsPerSecond = (int)Math.Ceiling(look.Width / count.Limit.Value.TotalSeconds);
+            Timeline.SetDesiredFrameRate(shrinking, Math.Min(MostExpiryFrames, pixelsPerSecond));
+            shrinking.Completed += (sender, args) => { if (RanOut != null) RanOut(); };
+        }
+        timeLeft.BeginAnimation(ScaleTransform.ScaleXProperty, shrinking);
+    }
+
     public void Display(Notice notice)
     {
         Notice = notice;
         var palette = Palette.Of(notice.Kind, look, light);
         Background = new SolidColorBrush(palette.Surface);
         BorderBrush = new SolidColorBrush(palette.Border);
-        stripe.Background = new SolidColorBrush(palette.IconFill);
+        stripe.Background = expiryBar.Background = new SolidColorBrush(palette.IconFill);
+        expiryTrack.Background = new SolidColorBrush(Color.FromArgb(TrackAlpha, palette.IconFill.R, palette.IconFill.G, palette.IconFill.B));
         title.Foreground = new SolidColorBrush(palette.Title);
         text.Foreground = new SolidColorBrush(palette.Detail);
         code.Foreground = new SolidColorBrush(palette.Code);

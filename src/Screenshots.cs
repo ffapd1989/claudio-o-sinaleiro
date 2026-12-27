@@ -36,6 +36,7 @@ public static class Screenshots
     const double Scale = 1.5;
     const double Margin = 28;
     const double CardSpacing = 10;
+    const double SampleSecondsOnScreen = 6;
     const string PlaceholderProfile = @"C:\Users\you\.claude";
     const string PlaceholderExe = @"C:\Tools\Sinaleiro.exe";
     const string RunningRelease = "v1.3.0";
@@ -63,6 +64,10 @@ public static class Screenshots
             var card = new CardView(notice, texts, look, light, true) { Margin = new Thickness(0, stack.Children.Count == 0 ? 0 : CardSpacing, 0, 0) };
             var glow = card.Effect as DropShadowEffect;
             if (glow != null) glow.BeginAnimation(DropShadowEffect.OpacityProperty, null);
+            var stopped = new Expiry(settings.Of(notice.Kind).Expiry);
+            stopped.Start(notice.Arrival);
+            stopped.Pause(notice.Arrival.AddSeconds(SampleSecondsOnScreen));
+            card.ShowExpiry(stopped, notice.Arrival);
             stack.Children.Add(card);
         }
         Draw(Framed(stack, desktop, Margin), System.IO.Path.Combine(folder, Files[0]));

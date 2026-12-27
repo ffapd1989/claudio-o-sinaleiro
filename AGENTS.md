@@ -92,6 +92,9 @@ This repository is public. In every change:
   colors set in `SettingsWindow`. The window's background stays opaque: over Windows 11's translucent
   backdrop (Mica), WPF draws text without ClearType outside the cards and with wrong colors inside
   them.
+- An animation that repeats or lasts goes through `Motion.Frugal`, which limits its frames: at WPF's
+  default of 60 a second, one pulsing card or one working session in window mode took over 10% of a
+  processor core. Short movements, such as a card's entrance, stay out of it.
 - To see the settings window with hooks missing, start `out\Sinaleiro.exe` with `CLAUDE_CONFIG_DIR`
   pointing to an empty folder: the window opens by itself on Connection. The welcome opens only while
   the Sinaleiro has no settings file of its own; `out\Sinaleiro.exe --welcome` shows it again.

@@ -20,7 +20,6 @@ public sealed class CardView : Border
     const double RightMargin = 16;
     const double ExpiryBarHeight = 3;
     const byte TrackAlpha = 0x38;
-    const int MostExpiryFrames = 30;
 
     readonly Texts texts;
     readonly Look look;
@@ -163,9 +162,8 @@ public sealed class CardView : Border
         DoubleAnimation shrinking = null;
         if (count.Counting)
         {
-            shrinking = new DoubleAnimation(share, 0, left.Value);
-            var pixelsPerSecond = (int)Math.Ceiling(look.Width / count.Limit.Value.TotalSeconds);
-            Timeline.SetDesiredFrameRate(shrinking, Math.Min(MostExpiryFrames, pixelsPerSecond));
+            var pixelsPerSecond = look.Width / count.Limit.Value.TotalSeconds;
+            shrinking = Motion.Frugal(new DoubleAnimation(share, 0, left.Value), pixelsPerSecond);
             shrinking.Completed += (sender, args) => { if (RanOut != null) RanOut(); };
         }
         timeLeft.BeginAnimation(ScaleTransform.ScaleXProperty, shrinking);
@@ -216,7 +214,7 @@ public sealed class CardView : Border
 
     static DoubleAnimation Pulse(double from, double to)
     {
-        return new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+        return Motion.Frugal(new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(700)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
     }
 
     void AddSnoozeChoices()

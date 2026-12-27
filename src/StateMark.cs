@@ -61,6 +61,6 @@ public static class StateMark
     {
         if (Still || !SystemParameters.ClientAreaAnimation) return;
         var alreadyRunning = TimeSpan.FromSeconds(DateTime.Now.TimeOfDay.TotalSeconds % period);
-        target.BeginAnimation(property, new DoubleAnimation(from, to, TimeSpan.FromSeconds(backAndForth ? period / 2 : period)) { RepeatBehavior = RepeatBehavior.Forever, AutoReverse = backAndForth, BeginTime = -alreadyRunning });
+        target.BeginAnimation(property, Motion.Frugal(new DoubleAnimation(from, to, TimeSpan.FromSeconds(backAndForth ? period / 2 : period)) { RepeatBehavior = RepeatBehavior.Forever, AutoReverse = backAndForth, BeginTime = -alreadyRunning }));
     }
 }

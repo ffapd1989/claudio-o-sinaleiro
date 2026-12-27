@@ -11,6 +11,11 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 - A card that will leave by itself shows how much time it has left: a thin bar under its text
   shrinks until the card goes, and stands still with the mouse over it.
 
+### Changed
+
+- A card that waits for you takes about a quarter of the processor it did, and so does a working
+  session in window mode.
+
 ## [1.7.0] - 2026-12-26
 
 ### Changed

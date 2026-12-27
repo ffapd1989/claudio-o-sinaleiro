@@ -107,7 +107,7 @@ static class SessionsTests
 
     static string Subagents(Sessions sessions, int minute)
     {
-        return SessionsPanel.Subagents(Only(sessions, minute), Texts.For(Locale.En));
+        return string.Join(" | ", SessionsPanel.Subagents(Only(sessions, minute), Texts.For(Locale.En)));
     }
 
     [Case("subagents: a background one counts from its launch, by its task, until it stops")]
@@ -115,15 +115,15 @@ static class SessionsTests
     {
         var sessions = New();
         On(sessions, 0, Event("UserPromptSubmit", "00000000-0000-0000-0000-000000000001"));
-        Check.Null(Subagents(sessions, 0));
+        Check.Equal("", Subagents(sessions, 0));
         On(sessions, 1, Captured("PostToolUse-Agent-background"));
-        Check.Equal("1 subagent: Review the parser", Subagents(sessions, 1));
+        Check.Equal("Review the parser", Subagents(sessions, 1));
         On(sessions, 2, Captured("Stop-background-subagent"));
-        Check.Equal("1 subagent: Review the parser", Subagents(sessions, 2));
+        Check.Equal("Review the parser", Subagents(sessions, 2));
         On(sessions, 3, Captured("SubagentStop"));
-        Check.Null(Subagents(sessions, 3));
+        Check.Equal("", Subagents(sessions, 3));
         On(sessions, 3, Captured("PostToolUse-SubagentHandback"));
-        Check.Null(Subagents(sessions, 3));
+        Check.Equal("", Subagents(sessions, 3));
     }
 
     [Case("subagents: a foreground one counts from its first tool, by its type")]
@@ -133,10 +133,10 @@ static class SessionsTests
         On(sessions, 0, Captured("PostToolUse-Agent-background"));
         On(sessions, 1, Captured("PostToolUse-Read-subagent"));
         On(sessions, 1, Captured("PostToolUse-Read-subagent"));
-        Check.Equal("2 subagents: Review the parser, Explore", Subagents(sessions, 1));
+        Check.Equal("Review the parser | Explore", Subagents(sessions, 1));
         On(sessions, 2, Event("PostToolUse", "00000000-0000-0000-0000-000000000001", "Read", "agent-two", more: ",\"agent_type\":\"general-purpose\""));
         On(sessions, 2, Event("PostToolUse", "00000000-0000-0000-0000-000000000001", "Read", "agent-three", more: ",\"agent_type\":\"Explore\""));
-        Check.Equal("3 subagents: Review the parser, Explore ×2", Subagents(sessions, 2));
+        Check.Equal("Review the parser | Explore ×2", Subagents(sessions, 2));
     }
 
     [Case("subagents: the end of the turn keeps only the ones it lists, so one stopped by force leaves")]
@@ -145,9 +145,9 @@ static class SessionsTests
         var sessions = New();
         On(sessions, 0, Captured("PostToolUse-Read-subagent"));
         On(sessions, 1, Captured("Stop-background-subagent"));
-        Check.Equal("1 subagent: Review the parser", Subagents(sessions, 1));
+        Check.Equal("Review the parser", Subagents(sessions, 1));
         On(sessions, 2, Captured("Stop"));
-        Check.Null(Subagents(sessions, 2));
+        Check.Equal("", Subagents(sessions, 2));
     }
 
     [Case("subagents: an interruption and a failed stop clear them")]
@@ -158,7 +158,7 @@ static class SessionsTests
             var sessions = New();
             On(sessions, 0, Captured("PostToolUse-Agent-background"));
             On(sessions, 1, Event(end, "00000000-0000-0000-0000-000000000001"));
-            Check.Null(Subagents(sessions, 1));
+            Check.Equal("", Subagents(sessions, 1));
         }
     }
 
@@ -168,8 +168,20 @@ static class SessionsTests
         var sessions = New();
         On(sessions, 0, Captured("PostToolUse-Read-subagent"));
         On(sessions, 0, Event("PermissionRequest", "00000000-0000-0000-0000-000000000001", "Bash", "asking"));
-        Check.Equal("2 subagents: Explore", Subagents(sessions, 14));
-        Check.Equal("1 subagent", Subagents(sessions, 15));
+        Check.Equal("Explore | Subagent", Subagents(sessions, 14));
+        Check.Equal("Subagent", Subagents(sessions, 15));
+    }
+
+    [Case("subagents: past six names, the row shows five and counts the rest")]
+    static void ManySubagents()
+    {
+        var row = new SessionRow();
+        foreach (var name in new[] { "a", "b", "c", "d", "e", "f" }) row.Subagents.Add(new Subagent { Id = name, Name = name });
+        Func<string> shown = () => string.Join(" ", SessionsPanel.Subagents(row, Texts.For(Locale.En)));
+        Check.Equal("a b c d e f", shown());
+        row.Subagents.Add(new Subagent { Id = "f2", Name = "f" });
+        row.Subagents.Add(new Subagent { Id = "g", Name = "g" });
+        Check.Equal("a b c d e +3", shown());
     }
 
     [Case("subagents: a change in the count redraws the panel")]

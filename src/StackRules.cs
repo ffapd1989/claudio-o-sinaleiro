@@ -37,6 +37,22 @@ public static class StackRules
     }
 }
 
+public sealed class Connector
+{
+    public bool Above;
+    public bool Below;
+
+    public static Connector Of(IList<Notice> topToBottom, int place)
+    {
+        return new Connector { Above = Reaches(topToBottom, place), Below = topToBottom[place].Kind == NoticeKind.Subagent && Reaches(topToBottom, place + 1) };
+    }
+
+    static bool Reaches(IList<Notice> topToBottom, int subagent)
+    {
+        return subagent > 0 && subagent < topToBottom.Count && topToBottom[subagent].Kind == NoticeKind.Subagent && topToBottom[subagent - 1].Session == topToBottom[subagent].Session;
+    }
+}
+
 public static class Age
 {
     public static string Since(DateTime arrival, DateTime now, Texts texts)

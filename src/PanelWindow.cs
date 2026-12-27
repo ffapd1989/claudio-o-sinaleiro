@@ -33,6 +33,7 @@ public sealed class PanelWindow : Window
     static readonly FontFamily Symbols = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     const int NoZOrder = 0x0004;
     const int NoActivate = 0x0010;
+    const double CardSpacing = 8;
     const string SearchSymbol = "\uE721";
     const string ThinScrollBar =
         "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ScrollBar'>" +
@@ -411,7 +412,8 @@ public sealed class PanelWindow : Window
         foreach (var notice in matching)
         {
             var clicked = notice;
-            var card = new CardView(notice, texts, cardLook, colors.Light, false) { Margin = new Thickness(0, 0, 0, 8) };
+            var card = new CardView(notice, texts, cardLook, colors.Light, false) { Margin = new Thickness(CardView.IndentOf(notice), 0, 0, CardSpacing) };
+            card.Connect(Connector.Of(matching, cards.Children.Count), CardSpacing);
             if (pinned != null || freed) card.Width = double.NaN;
             if (notice.FromVsCode)
                 card.Clicked += () =>

@@ -263,8 +263,12 @@ public sealed class CardStack
         var area = SystemParameters.WorkArea;
         var left = area.Right - Gutter - settings().Look.Width - CardWindow.Shadow;
         var bottom = area.Bottom - Gutter;
-        foreach (var card in cards.Values.OrderByDescending(card => card.Notice.Order))
+        var column = cards.Values.OrderBy(card => card.Notice.Order).ToList();
+        var topToBottom = column.Select(card => card.Notice).ToList();
+        for (var place = column.Count - 1; place >= 0; place--)
         {
+            var card = column[place];
+            card.Connect(Connector.Of(topToBottom, place), Spacing);
             card.UpdateLayout();
             card.MoveTo(left, bottom - card.CardHeight - CardWindow.Shadow, !fresh.Contains(card.Notice.Key));
             bottom -= card.CardHeight + Spacing;

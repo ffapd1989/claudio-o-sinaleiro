@@ -112,6 +112,30 @@ static class StackRulesTests
         Check.True(!never.Expired(T0.AddDays(3)), "never");
     }
 
+    static Notice Of(string session, NoticeKind kind)
+    {
+        return new Notice { Session = session, Kind = kind };
+    }
+
+    static string Connectors(params Notice[] topToBottom)
+    {
+        return string.Join(" ", topToBottom.Select((notice, place) =>
+        {
+            var connector = Connector.Of(topToBottom, place);
+            return (connector.Above ? "above" : "-") + "/" + (connector.Below ? "below" : "-");
+        }));
+    }
+
+    [Case("a subagent's connector reaches a card of its own session, never another session's")]
+    static void ConnectsWithinTheSession()
+    {
+        Check.Equal("-/- above/-", Connectors(Of("a", NoticeKind.Done), Of("a", NoticeKind.Subagent)));
+        Check.Equal("-/- -/-", Connectors(Of("b", NoticeKind.Done), Of("a", NoticeKind.Subagent)));
+        Check.Equal("-/-", Connectors(Of("a", NoticeKind.Subagent)));
+        Check.Equal("-/- above/below above/- -/-", Connectors(Of("a", NoticeKind.Permission), Of("a", NoticeKind.Subagent), Of("a", NoticeKind.Subagent), Of("b", NoticeKind.Subagent)));
+        Check.Equal("-/- -/-", Connectors(Of("a", NoticeKind.Subagent), Of("a", NoticeKind.Done)));
+    }
+
     [Case("a kind turned off has no sample, which would never leave and would keep the cards over window mode")]
     static void NoSampleOfAHiddenKind()
     {

@@ -58,6 +58,10 @@ public static class SessionsPanel
     const double LineOfDetail = 16;
     const int LinesOfRequest = 2;
     const int LinesOfAnswer = 3;
+    const int LinesOfSubagents = 6;
+    const double SubagentIndent = 14;
+    const double SubagentIcon = 13;
+    const double CardIcon = 40;
 
     public static string Lasted(TimeSpan time)
     {
@@ -72,15 +76,16 @@ public static class SessionsPanel
 
     public static string Shown(IEnumerable<SessionRow> rows, Texts texts, DateTime now)
     {
-        return string.Join("\n", rows.Select(row => row.Session + "|" + row.State + "|" + row.Title + "|" + row.Project + "|" + (row.Asked == null ? "" : row.Asked.Id) + "|" + (row.Answered == null ? "" : row.Answered.Id) + "|" + Subagents(row, texts) + "|" + Age.Since(row.Since, now, texts)));
+        return string.Join("\n", rows.Select(row => row.Session + "|" + row.State + "|" + row.Title + "|" + row.Project + "|" + (row.Asked == null ? "" : row.Asked.Id) + "|" + (row.Answered == null ? "" : row.Answered.Id) + "|" + string.Join(", ", Subagents(row, texts)) + "|" + Age.Since(row.Since, now, texts)));
     }
 
-    public static string Subagents(SessionRow row, Texts texts)
+    public static IList<string> Subagents(SessionRow row, Texts texts)
     {
-        if (row.Subagents.Count == 0) return null;
-        var count = row.Subagents.Count == 1 ? texts.OneSubagent : string.Format(texts.SeveralSubagents, row.Subagents.Count);
-        var names = row.Subagents.Where(subagent => subagent.Name != null).GroupBy(subagent => subagent.Name).Select(same => same.Count() == 1 ? same.Key : same.Key + " ×" + same.Count()).ToList();
-        return names.Count == 0 ? count : count + ": " + string.Join(", ", names);
+        var names = row.Subagents.GroupBy(subagent => subagent.Name ?? texts.RowSubagent).ToList();
+        var fit = names.Count <= LinesOfSubagents ? names.Count : LinesOfSubagents - 1;
+        var lines = names.Take(fit).Select(same => same.Count() == 1 ? same.Key : same.Key + " ×" + same.Count()).ToList();
+        if (fit < names.Count) lines.Add("+" + names.Skip(fit).Sum(same => same.Count()));
+        return lines;
     }
 
     public static IEnumerable<FrameworkElement> List(PanelLayout layout, IList<SessionRow> rows, Texts texts, DateTime now, PanelColors colors, Action<SessionRow> clicked, bool pinned, double scale)
@@ -142,6 +147,16 @@ public static class SessionsPanel
         return element;
     }
 
+    static FrameworkElement Child(string subagent, PanelColors colors, double scale)
+    {
+        var drawn = new Grid { Width = CardIcon, Height = CardIcon };
+        CardView.DrawIcon(drawn, NoticeKind.Subagent, new SolidColorBrush(Palette.Accent(NoticeKind.Subagent)), new SolidColorBrush(Palette.Ink(NoticeKind.Subagent)));
+        var line = new DockPanel { Margin = new Thickness(SubagentIndent * scale, 3, 0, 0) };
+        line.Children.Add(new Viewbox { Child = drawn, Width = SubagentIcon * scale, Height = SubagentIcon * scale, Margin = new Thickness(0, 0, 7 * scale, 0), VerticalAlignment = VerticalAlignment.Center });
+        line.Children.Add(new TextBlock { Text = subagent, FontSize = 12 * scale, Foreground = colors.Quiet, TextTrimming = TextTrimming.CharacterEllipsis });
+        return line;
+    }
+
     static FrameworkElement Line(SessionRow row, PanelColors colors, string below, string beside, Texts texts, bool pinned, double scale)
     {
         var grid = new Grid();
@@ -152,8 +167,6 @@ public static class SessionsPanel
         var words = new StackPanel();
         words.Children.Add(new TextBlock { Text = row.Title ?? row.Project, FontSize = 13.5 * scale, FontWeight = FontWeights.SemiBold, Foreground = colors.Ink, TextTrimming = TextTrimming.CharacterEllipsis });
         if (below != null) words.Children.Add(new TextBlock { Text = below, FontSize = 12 * scale, Foreground = colors.Quiet, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) });
-        var subagents = Subagents(row, texts);
-        if (subagents != null) words.Children.Add(new TextBlock { Text = subagents, FontSize = 12 * scale, Foreground = colors.Quiet, TextWrapping = pinned ? TextWrapping.Wrap : TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) });
         var shown = row.Asked ?? (pinned ? row.Answered : null);
         var detail = shown == null ? null : shown.Detail;
         if (detail != null)
@@ -165,6 +178,7 @@ public static class SessionsPanel
             if (!string.IsNullOrEmpty(detail.Code)) words.Children.Add(new TextBlock { Text = detail.Code, FontSize = 12 * scale, FontFamily = CodeFont, Foreground = colors.Ink, TextWrapping = wrapping, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 4, 0, 0) });
             if (!string.IsNullOrEmpty(detail.Gray)) words.Children.Add(new TextBlock { Text = detail.Gray, FontSize = 12 * scale, Foreground = colors.Quiet, TextWrapping = wrapping, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 0, 0) });
         }
+        foreach (var subagent in Subagents(row, texts)) words.Children.Add(Child(subagent, colors, scale));
         Grid.SetColumn(words, 1);
         Grid.SetColumnSpan(words, beside == null ? 2 : 1);
         grid.Children.Add(words);

@@ -93,6 +93,10 @@ The time until the card leaves the screen by itself. "Never" means it leaves onl
 when the session moves on.
 _Avoid_: deadline, timeout, duration
 
+**Connector** (pt: conector):
+The line on the left of a subagent card that ties it to its session's card above.
+_Avoid_: branch, tree line
+
 **Expiry bar** (pt: barra de expiração):
 The thin bar under a card's text that shrinks as its expiry runs.
 _Avoid_: progress bar, which would tell how far the session's work got

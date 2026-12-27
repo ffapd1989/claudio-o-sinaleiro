@@ -10,9 +10,10 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 - A card that will leave by itself shows how much time it has left: a thin bar under its text
   shrinks until the card goes, and stands still with the mouse over it.
-- The active sessions say how many subagents each session has running, and which.
-- A card for each subagent that finishes, with the start of its report. It starts turned off: check
-  **Subagent** in the Notifications section to see it.
+- The active sessions list the subagents each session has running, indented under it.
+- A card for each subagent that finishes, with the start of its report, indented and tied to its
+  session's card when that one is right above. It starts turned off: check **Subagent** in the
+  Notifications section to see it.
 
 ### Changed
 

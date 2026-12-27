@@ -58,7 +58,7 @@ public sealed class CardWindow : Window
 
     void Restyle(Notice notice, Look look, bool light)
     {
-        view = new CardView(notice, texts, look, light, true) { Margin = new Thickness(Shadow), RenderTransform = slide };
+        view = new CardView(notice, texts, look, light, true) { Margin = new Thickness(Shadow + CardView.IndentOf(notice), Shadow, Shadow, Shadow), RenderTransform = slide };
         view.Clicked += () => { if (Clicked != null && !leaving) Clicked(this); };
         view.Dismissed += () => { if (Dismissed != null && !leaving) Dismissed(this); };
         view.Snoozed += minutes => { if (Snoozed != null && !leaving) Snoozed(this, minutes); };
@@ -72,6 +72,11 @@ public sealed class CardWindow : Window
     public void Update(Notice notice)
     {
         view.Display(notice);
+    }
+
+    public void Connect(Connector to, double spacing)
+    {
+        view.Connect(to, spacing);
     }
 
     public void ShowExpiry(Expiry count, DateTime now)

@@ -20,7 +20,7 @@ public static class Screenshots
     public const string WelcomeFile = "welcome-window.png";
     public const string EntriesFile = "connection-entries.png";
     public const string MenuFile = "menu.png";
-    public const string SubagentCardFile = "card-subagent.png";
+    public const string SubagentCardFile = "cards-subagent.png";
     public const string IconFile = "icon-waiting.png";
     const int IconPictureSize = 48;
     public const string FilteredHistoryFile = "history-filtered.png";
@@ -60,11 +60,11 @@ public static class Screenshots
         var notices = SampleNotices(texts);
 
         Draw(Framed(Stack(notices, settings, texts), desktop, Margin), System.IO.Path.Combine(folder, Files[0]));
-        Draw(Framed(Stack(new[] { SampleSubagent(texts) }, settings, texts), desktop, Margin), System.IO.Path.Combine(folder, SubagentCardFile));
+        Draw(Framed(Stack(new[] { notices[2], SampleSubagent(texts, "api", "Explore"), SampleSubagent(texts, "api", "Review the parser"), SampleSubagent(texts, "site", "Explore") }, settings, texts), desktop, Margin), System.IO.Path.Combine(folder, SubagentCardFile));
 
         var newestFirst = notices.AsEnumerable().Reverse().ToList();
         var history = new NoticeHistory();
-        foreach (var notice in notices) history.Add(notice);
+        foreach (var notice in notices.Take(2).Concat(new[] { SampleSubagent(texts, "api", "Explore") }).Concat(notices.Skip(2))) history.Add(notice);
         IList<SessionRow> sessions = SampleSessions();
         sessions[0].Asked = notices[0];
         sessions[1].Asked = notices[1];
@@ -162,13 +162,14 @@ public static class Screenshots
         welcome.Close();
     }
 
-    static StackPanel Stack(IEnumerable<Notice> notices, UserSettings settings, Texts texts)
+    static StackPanel Stack(IList<Notice> notices, UserSettings settings, Texts texts)
     {
         var look = settings.Look;
         var stack = new StackPanel { Width = look.Width };
         foreach (var notice in notices)
         {
-            var card = new CardView(notice, texts, look, look.IsLight(), true) { Margin = new Thickness(0, stack.Children.Count == 0 ? 0 : CardSpacing, 0, 0) };
+            var card = new CardView(notice, texts, look, look.IsLight(), true) { Margin = new Thickness(CardView.IndentOf(notice), stack.Children.Count == 0 ? 0 : CardSpacing, 0, 0) };
+            card.Connect(Connector.Of(notices, stack.Children.Count), CardSpacing);
             var glow = card.Effect as DropShadowEffect;
             if (glow != null) glow.BeginAnimation(DropShadowEffect.OpacityProperty, null);
             var stopped = new Expiry(settings.Of(notice.Kind).Expiry);
@@ -254,10 +255,10 @@ public static class Screenshots
         return sessions;
     }
 
-    static Notice SampleSubagent(Texts texts)
+    static Notice SampleSubagent(Texts texts, string project, string name)
     {
-        var finished = new HookEvent { Name = "SubagentStop", Session = "screenshot-tools", Agent = "explore", AgentType = "Explore", Cwd = @"C:\work\tools", LastMessage = "The form is validated in two places, and only one of them has a test.", Entrypoint = "claude-vscode" };
-        return new NoticeState(() => texts).Apply(finished, DateTime.Now, "Check the sign-in form", key => false);
+        var finished = new HookEvent { Name = "SubagentStop", Session = "screenshot-" + project, Agent = name, AgentType = name, Cwd = @"C:\work\" + project, LastMessage = "Three files read the orders, and only one of them has a test.", Entrypoint = "claude-vscode" };
+        return new NoticeState(() => texts).Apply(finished, DateTime.Now, project == "api" ? "Paginate the orders endpoint" : "Redesign the landing page", key => false);
     }
 
     static SessionRow Session(string title, string project, SessionState state, DateTime since)

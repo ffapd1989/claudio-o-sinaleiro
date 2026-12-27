@@ -25,8 +25,6 @@ public sealed class Texts
     public string RowQuestion;
     public string RowDone;
     public string RowSubagent;
-    public string OneSubagent;
-    public string SeveralSubagents;
     public string ColumnShow;
     public string ColumnSound;
     public string ColumnExpiry;
@@ -188,8 +186,6 @@ public sealed class Texts
         RowQuestion = "Pergunta",
         RowDone = "Concluído",
         RowSubagent = "Subagente",
-        OneSubagent = "1 subagente",
-        SeveralSubagents = "{0} subagentes",
         ColumnShow = "Mostrar",
         ColumnSound = "Som",
         ColumnExpiry = "Expira em",
@@ -344,8 +340,6 @@ public sealed class Texts
         RowQuestion = "Question",
         RowDone = "Done",
         RowSubagent = "Subagent",
-        OneSubagent = "1 subagent",
-        SeveralSubagents = "{0} subagents",
         ColumnShow = "Show",
         ColumnSound = "Sound",
         ColumnExpiry = "Expires after",
@@ -500,8 +494,6 @@ public sealed class Texts
         RowQuestion = "Pregunta",
         RowDone = "Listo",
         RowSubagent = "Subagente",
-        OneSubagent = "1 subagente",
-        SeveralSubagents = "{0} subagentes",
         ColumnShow = "Mostrar",
         ColumnSound = "Sonido",
         ColumnExpiry = "Caduca tras",

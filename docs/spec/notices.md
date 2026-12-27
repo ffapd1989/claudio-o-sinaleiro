@@ -202,6 +202,11 @@ pixels.
   shows. With more notices, pending ones go first: the newest pending ones, then the
   newest done ones, then the newest subagent ones, up to that number. The chosen ones stay in arrival order, and a "+N" label above them
   counts the hidden ones. When a card leaves, the next in line enters.
+- A subagent card is indented, because a subagent belongs to a session: it starts 30 pixels to the
+  right of the others and is that much narrower, in the stack and in the history. A connector in its
+  color comes down on its left and turns into it. It reaches the card above only when that card is
+  of the same session, so that it never ties a subagent to another session's card; otherwise it
+  starts at the subagent card's own top. Subagents of one session in a row share one trunk.
 - When a card leaves, the ones above move down to fill its place.
 - A new pending notice from the same agent changes its card's content without moving it, if the
   card is on screen. If it is hidden, the new notice counts as just arrived.
@@ -291,8 +296,9 @@ dark, `#0369a1` on light), not the Windows accent color.
 - The title and the project are the cards' (see "How a notice arrives"), read again at each prompt
   of the session. The rows use the cards' font and grow with the cards' text size (see
   "Appearance"): title, state, request and command together, in the same proportion.
-- While a session has subagents running, its row says how many and which, in gray, in every layout:
-  "2 subagents: Explore, Review the parser". See "Subagents in a row", below.
+- While a session has subagents running, its row ends with them, in every layout: one line each,
+  indented under the session, with the subagent card's robot and the subagent's name in gray. See
+  "Subagents in a row", below.
 - The row of a waiting session carries what it asks, as its card does: the detail of the oldest
   request the session still has open, in up to two lines of text, one of command and one of gray.
 - Clicking the row of a VS Code session leads to it, as "The click" says, and closes the panel. A
@@ -331,7 +337,8 @@ handing its report back fires `UserPromptSubmit`; and `SessionStart` does not ar
 ### Subagents in a row
 
 A subagent is named by the task Claude gave it (`description`), when an event has told it, else by its
-type (`agent_type`). Two of the same name count together: "Explore ×2".
+type (`agent_type`), else "Subagent". Those of the same name share a line: "Explore ×2". Past six
+lines, the first five stay and the last one counts the rest: "+7".
 
 | Event | Effect on the session's subagents |
 | --- | --- |
@@ -748,7 +755,6 @@ an installed copy.
 | Sessions panel | Sessões ativas | Active sessions | Sesiones activas |
 | Session states | Esperando você · Parada · Trabalhando · Ociosa | Waiting for you · Stopped · Working · Idle | Esperándole · Detenida · Trabajando · Inactiva |
 | Session states, as groups | Esperando você · Paradas · Trabalhando · Ociosas | Waiting for you · Stopped · Working · Idle | Esperándole · Detenidas · Trabajando · Inactivas |
-| Subagents in a row | 1 subagente / {n} subagentes | 1 subagent / {n} subagents | 1 subagente / {n} subagentes |
 | No session | Nenhuma sessão por enquanto. Uma sessão que já estava aberta aparece no próximo evento dela. | No session yet. A session that was already open shows at its next event. | Ninguna sesión por ahora. Una sesión que ya estaba abierta aparece en su próximo evento. |
 | Button to the longest wait | Ir para a que espera há mais tempo | Go to the one waiting the longest | Ir a la que más tiempo lleva esperando |
 | Time waited | Espera por você desde que o Sinaleiro abriu: {tempo} | Time waiting for you since the Sinaleiro started: {time} | Espera por usted desde que se abrió el Sinaleiro: {tiempo} |

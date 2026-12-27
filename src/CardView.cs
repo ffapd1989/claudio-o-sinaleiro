@@ -16,6 +16,12 @@ public sealed class CardView : Border
     static readonly FontFamily SymbolFont = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     const string ClockSymbol = "\uE823";
     const double Radius = 14;
+    const double SubagentIndent = 30;
+    const double ConnectorLeft = 9;
+    const double ConnectorGap = 4;
+    const double ConnectorLine = 2.5;
+    const double ConnectorBend = 8;
+    const double OverlapAtFractionalScales = 1.5;
     const double StripeWidth = 7;
     const double RightMargin = 16;
     const double ExpiryBarHeight = 3;
@@ -37,6 +43,8 @@ public sealed class CardView : Border
     readonly Border expiryBar = new Border { CornerRadius = new CornerRadius(ExpiryBarHeight / 2) };
     readonly ScaleTransform timeLeft = new ScaleTransform();
     readonly Grid expiry = new Grid { Height = ExpiryBarHeight, VerticalAlignment = VerticalAlignment.Bottom, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+    readonly Border elbow = new Border { BorderThickness = new Thickness(ConnectorLine, 0, 0, ConnectorLine), CornerRadius = new CornerRadius(0, 0, 0, ConnectorBend) };
+    readonly Border trunk = new Border { Width = ConnectorLine, HorizontalAlignment = HorizontalAlignment.Left };
     readonly TextBlock title = new TextBlock { FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
     readonly TextBlock text;
     readonly TextBlock code;
@@ -57,7 +65,7 @@ public sealed class CardView : Border
         text = Lines(look.Scaled(13), look.Scaled(18));
         code = Lines(look.Scaled(12), look.Scaled(17));
         gray = Lines(look.Scaled(13), look.Scaled(18));
-        Width = look.Width;
+        Width = look.Width - IndentOf(notice);
         MinHeight = look.MinimumHeight;
         TextElement.SetFontFamily(this, look.TextFont);
         code.FontFamily = CodeFont;
@@ -99,6 +107,17 @@ public sealed class CardView : Border
         layers.Children.Add(body);
         layers.Children.Add(expiry);
         layers.Children.Add(snooze);
+        if (notice.Kind == NoticeKind.Subagent)
+        {
+            var connector = new Grid { Width = SubagentIndent, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-SubagentIndent - BorderThickness.Left, 0, 0, 0), IsHitTestVisible = false };
+            connector.RowDefinitions.Add(new RowDefinition());
+            connector.RowDefinitions.Add(new RowDefinition());
+            Grid.SetRow(trunk, 1);
+            connector.Children.Add(elbow);
+            connector.Children.Add(trunk);
+            layers.Children.Add(connector);
+            Connect(new Connector(), 0);
+        }
         RenderOptions.SetClearTypeHint(layers, ClearTypeHint.Enabled);
         Child = layers;
 
@@ -140,6 +159,11 @@ public sealed class CardView : Border
     public event Action<int> Snoozed;
     public event Action RanOut;
 
+    public static double IndentOf(Notice notice)
+    {
+        return notice.Kind == NoticeKind.Subagent ? SubagentIndent : 0;
+    }
+
     public static double HeightOf(Notice notice, Texts texts, Look look)
     {
         var view = new CardView(notice, texts, look, false, false);
@@ -150,6 +174,13 @@ public sealed class CardView : Border
     public void Refresh(DateTime now)
     {
         age.Text = Age.Since(Notice.Arrival, now, texts);
+    }
+
+    public void Connect(Connector to, double spacing)
+    {
+        elbow.Margin = new Thickness(ConnectorLeft, to.Above ? -spacing - BorderThickness.Top : 0, ConnectorGap, 0);
+        trunk.Margin = new Thickness(ConnectorLeft, -ConnectorBend - ConnectorLine, 0, -BorderThickness.Bottom - OverlapAtFractionalScales);
+        trunk.Visibility = to.Below ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void ShowExpiry(Expiry count, DateTime now)
@@ -175,6 +206,7 @@ public sealed class CardView : Border
         var palette = Palette.Of(notice.Kind, look, light);
         Background = new SolidColorBrush(palette.Surface);
         BorderBrush = new SolidColorBrush(palette.Border);
+        elbow.BorderBrush = trunk.Background = new SolidColorBrush(Palette.Accent(notice.Kind));
         stripe.Background = expiryBar.Background = new SolidColorBrush(palette.IconFill);
         expiryTrack.Background = new SolidColorBrush(Color.FromArgb(TrackAlpha, palette.IconFill.R, palette.IconFill.G, palette.IconFill.B));
         title.Foreground = new SolidColorBrush(palette.Title);

@@ -11,7 +11,7 @@ using File = System.IO.File;
 
 static class Program
 {
-    static readonly string[] TitledEvents = { "PermissionRequest", "PreToolUse", "Elicitation", "Stop", "UserPromptSubmit" };
+    static readonly string[] TitledEvents = { "PermissionRequest", "PreToolUse", "Elicitation", "Stop", "SubagentStop", "UserPromptSubmit" };
     static readonly string OwnPath = Process.GetCurrentProcess().MainModule.FileName;
     static readonly TimeSpan SameClick = TimeSpan.FromMilliseconds(400);
     static readonly TimeSpan TestWait = TimeSpan.FromSeconds(3);

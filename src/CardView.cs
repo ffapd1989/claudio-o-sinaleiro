@@ -186,7 +186,7 @@ public sealed class CardView : Border
         snooze.Background = Background;
         icon.Children.Clear();
         DrawIcon(icon, notice.Kind, new SolidColorBrush(palette.IconFill), new SolidColorBrush(palette.IconInk));
-        CallAttention(notice.Kind);
+        CallAttention(notice);
 
         header.Inlines.Clear();
         header.Inlines.Add(new Run(Word(notice.Kind)) { FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(palette.Word) });
@@ -201,14 +201,13 @@ public sealed class CardView : Border
         Refresh(DateTime.Now);
     }
 
-    void CallAttention(NoticeKind kind)
+    void CallAttention(Notice notice)
     {
         if (!onScreen) return;
-        var pulses = kind != NoticeKind.Done;
-        if (look.Highlight == Highlight.Frame && pulses) BorderBrush.BeginAnimation(Brush.OpacityProperty, Pulse(0.25, 1));
+        if (look.Highlight == Highlight.Frame && notice.Pending) BorderBrush.BeginAnimation(Brush.OpacityProperty, Pulse(0.25, 1));
         if (!look.Glow) return;
-        var glow = new DropShadowEffect { BlurRadius = 26, ShadowDepth = 0, Opacity = 0.55, Color = Palette.Accent(kind) };
-        if (pulses) glow.BeginAnimation(DropShadowEffect.OpacityProperty, Pulse(0.25, 0.95));
+        var glow = new DropShadowEffect { BlurRadius = 26, ShadowDepth = 0, Opacity = 0.55, Color = Palette.Accent(notice.Kind) };
+        if (notice.Pending) glow.BeginAnimation(DropShadowEffect.OpacityProperty, Pulse(0.25, 0.95));
         Effect = glow;
     }
 
@@ -259,6 +258,7 @@ public sealed class CardView : Border
         {
             case NoticeKind.Permission: return texts.PermissionWord;
             case NoticeKind.Question: return texts.QuestionWord;
+            case NoticeKind.Subagent: return texts.SubagentWord;
             default: return texts.DoneWord;
         }
     }
@@ -274,6 +274,15 @@ public sealed class CardView : Border
         {
             holder.Children.Add(new Ellipse { Fill = fill });
             holder.Children.Add(new TextBlock { Text = "?", FontSize = 24, FontWeight = FontWeights.Black, Foreground = ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 2) });
+        }
+        else if (kind == NoticeKind.Subagent)
+        {
+            holder.Children.Add(new Path { Data = Geometry.Parse("M 20,9 L 20,4"), Stroke = fill, StrokeThickness = 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
+            holder.Children.Add(new Ellipse { Width = 6, Height = 6, Fill = fill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top });
+            holder.Children.Add(new Rectangle { RadiusX = 8, RadiusY = 8, Fill = fill, Margin = new Thickness(3, 9, 3, 3) });
+            holder.Children.Add(new Ellipse { Width = 6, Height = 6, Fill = ink, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, 17, 0, 0) });
+            holder.Children.Add(new Ellipse { Width = 6, Height = 6, Fill = ink, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(24, 17, 0, 0) });
+            holder.Children.Add(new Path { Data = Geometry.Parse("M 14,29.5 L 26,29.5"), Stroke = ink, StrokeThickness = 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
         }
         else
         {

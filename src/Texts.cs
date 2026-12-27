@@ -8,6 +8,7 @@ public sealed class Texts
     public string PermissionWord;
     public string QuestionWord;
     public string DoneWord;
+    public string SubagentWord;
     public string AgeNow;
     public string AgeMinutes;
     public string AgeHours;
@@ -23,6 +24,9 @@ public sealed class Texts
     public string RowPermission;
     public string RowQuestion;
     public string RowDone;
+    public string RowSubagent;
+    public string OneSubagent;
+    public string SeveralSubagents;
     public string ColumnShow;
     public string ColumnSound;
     public string ColumnExpiry;
@@ -167,6 +171,7 @@ public sealed class Texts
         PermissionWord = "PERMISSÃO",
         QuestionWord = "PERGUNTA",
         DoneWord = "CONCLUÍDO",
+        SubagentWord = "SUBAGENTE",
         AgeNow = "agora",
         AgeMinutes = "há {0} min",
         AgeHours = "há {0} h",
@@ -182,6 +187,9 @@ public sealed class Texts
         RowPermission = "Permissão",
         RowQuestion = "Pergunta",
         RowDone = "Concluído",
+        RowSubagent = "Subagente",
+        OneSubagent = "1 subagente",
+        SeveralSubagents = "{0} subagentes",
         ColumnShow = "Mostrar",
         ColumnSound = "Som",
         ColumnExpiry = "Expira em",
@@ -319,6 +327,7 @@ public sealed class Texts
         PermissionWord = "PERMISSION",
         QuestionWord = "QUESTION",
         DoneWord = "DONE",
+        SubagentWord = "SUBAGENT",
         AgeNow = "now",
         AgeMinutes = "{0} min ago",
         AgeHours = "{0} h ago",
@@ -334,6 +343,9 @@ public sealed class Texts
         RowPermission = "Permission",
         RowQuestion = "Question",
         RowDone = "Done",
+        RowSubagent = "Subagent",
+        OneSubagent = "1 subagent",
+        SeveralSubagents = "{0} subagents",
         ColumnShow = "Show",
         ColumnSound = "Sound",
         ColumnExpiry = "Expires after",
@@ -471,6 +483,7 @@ public sealed class Texts
         PermissionWord = "PERMISO",
         QuestionWord = "PREGUNTA",
         DoneWord = "LISTO",
+        SubagentWord = "SUBAGENTE",
         AgeNow = "ahora",
         AgeMinutes = "hace {0} min",
         AgeHours = "hace {0} h",
@@ -486,6 +499,9 @@ public sealed class Texts
         RowPermission = "Permiso",
         RowQuestion = "Pregunta",
         RowDone = "Listo",
+        RowSubagent = "Subagente",
+        OneSubagent = "1 subagente",
+        SeveralSubagents = "{0} subagentes",
         ColumnShow = "Mostrar",
         ColumnSound = "Sonido",
         ColumnExpiry = "Caduca tras",

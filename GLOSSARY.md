@@ -6,8 +6,8 @@ the user or finished what it was doing.
 ## Notices
 
 **Notice** (pt: aviso):
-A moment when a Claude Code session calls the user. It has one of three kinds: permission, question
-or done.
+A moment when a Claude Code session calls the user. It has one of four kinds: permission, question,
+done or subagent.
 _Avoid_: notification, alert, event
 
 **Permission** (pt: permissão):
@@ -21,11 +21,15 @@ A notice that the session asked the user something and waits for the answer.
 A notice that the session finished its turn and handed control back to the user.
 _Avoid_: finished, complete, ready
 
+**Subagent notice** (pt: aviso de subagente):
+A notice that a subagent finished and handed its report to the session. It is off until the user
+turns it on.
+
 **Pending notice**:
 A permission or a question: the session is stopped until the user acts.
 
 **Passing notice**:
-A done notice: the session waits for nothing, the notice only informs.
+A done or a subagent notice: the session waits for nothing, the notice only informs.
 
 ## Sessions
 
@@ -40,6 +44,11 @@ _Avoid_: tab name, subject
 **Agent**:
 Who asks inside a session: the main conversation or one of the subagents it started. Each agent has
 at most one pending notice.
+
+**Subagent** (pt: subagente):
+A helper the session starts for one task, which runs apart from the main conversation and reports back
+to it. It is known by its task or, without one, by its type.
+_Avoid_: task, worker, child
 
 **Headless run**:
 A session nobody watches, such as `claude -p` or an Agent SDK script. It raises no notice.

@@ -27,12 +27,59 @@ static class NoticesTests
 
     static Notice[] Pending(NoticeState state)
     {
-        return state.All.Where(notice => notice.Kind != NoticeKind.Done).OrderBy(notice => notice.Order).ToArray();
+        return state.All.Where(notice => notice.Pending).OrderBy(notice => notice.Order).ToArray();
     }
 
     static Notice[] Done(NoticeState state)
     {
         return state.All.Where(notice => notice.Kind == NoticeKind.Done).OrderBy(notice => notice.Order).ToArray();
+    }
+
+    static HookEvent Finished(string agent, string more = ",\"agent_type\":\"Explore\",\"last_assistant_message\":\"Found **two**.\"")
+    {
+        return HookEvent.Parse("{\"hook_event_name\":\"SubagentStop\",\"session_id\":\"a\",\"agent_id\":\"" + agent + "\"" + more + "}", null);
+    }
+
+    static Notice[] FinishedSubagents(NoticeState state)
+    {
+        return state.All.Where(notice => notice.Kind == NoticeKind.Subagent).ToArray();
+    }
+
+    [Case("a subagent that finishes raises a notice with its report and its name")]
+    static void SubagentFinishes()
+    {
+        var state = New();
+        On(state, 0, Finished("A"));
+        var notice = FinishedSubagents(state).Single();
+        Check.Equal("Found two.", notice.Detail.Text);
+        Check.Equal("Explore", notice.Detail.Gray);
+        Check.True(!notice.Pending, "nothing to answer");
+        On(state, 1, HookEvent.Parse(File.ReadAllText(@"tests\events\SubagentStop.json"), null));
+        Check.Equal("Review the parser", FinishedSubagents(state).Last().Detail.Gray);
+    }
+
+    [Case("a finished subagent's notice outlives the prompt its report causes and the end of the turn")]
+    static void SubagentNoticeStays()
+    {
+        var state = New();
+        On(state, 0, Finished("A"));
+        On(state, 1, Event("UserPromptSubmit", "a"));
+        On(state, 2, Event("Stop", "a"));
+        On(state, 3, Finished("B"));
+        On(state, 4, Finished("A"));
+        Check.Equal(2, FinishedSubagents(state).Length);
+        Check.Equal(1, Done(state).Length);
+        On(state, 5, Event("SessionEnd", "a"));
+        Check.Equal(0, state.All.Count);
+    }
+
+    [Case("Claude Code's own helpers, which stop without a type, raise no notice")]
+    static void InternalAgents()
+    {
+        var state = New();
+        On(state, 0, Finished("A", ",\"agent_type\":\"\""));
+        On(state, 1, Finished("B", ""));
+        Check.Equal(0, state.All.Count);
     }
 
     [Case("permission is cleared only by PostToolUse of the same tool")]

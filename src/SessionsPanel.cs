@@ -72,7 +72,15 @@ public static class SessionsPanel
 
     public static string Shown(IEnumerable<SessionRow> rows, Texts texts, DateTime now)
     {
-        return string.Join("\n", rows.Select(row => row.Session + "|" + row.State + "|" + row.Title + "|" + row.Project + "|" + (row.Asked == null ? "" : row.Asked.Id) + "|" + (row.Answered == null ? "" : row.Answered.Id) + "|" + Age.Since(row.Since, now, texts)));
+        return string.Join("\n", rows.Select(row => row.Session + "|" + row.State + "|" + row.Title + "|" + row.Project + "|" + (row.Asked == null ? "" : row.Asked.Id) + "|" + (row.Answered == null ? "" : row.Answered.Id) + "|" + Subagents(row, texts) + "|" + Age.Since(row.Since, now, texts)));
+    }
+
+    public static string Subagents(SessionRow row, Texts texts)
+    {
+        if (row.Subagents.Count == 0) return null;
+        var count = row.Subagents.Count == 1 ? texts.OneSubagent : string.Format(texts.SeveralSubagents, row.Subagents.Count);
+        var names = row.Subagents.Where(subagent => subagent.Name != null).GroupBy(subagent => subagent.Name).Select(same => same.Count() == 1 ? same.Key : same.Key + " ×" + same.Count()).ToList();
+        return names.Count == 0 ? count : count + ": " + string.Join(", ", names);
     }
 
     public static IEnumerable<FrameworkElement> List(PanelLayout layout, IList<SessionRow> rows, Texts texts, DateTime now, PanelColors colors, Action<SessionRow> clicked, bool pinned, double scale)
@@ -80,7 +88,7 @@ public static class SessionsPanel
         if (layout == PanelLayout.Together)
         {
             var compact = new StackPanel();
-            foreach (var row in rows) compact.Children.Add(Clickable(new Border { Padding = new Thickness(8, 5, 8, 5), Background = Brushes.Transparent, Child = Line(row, colors, null, StateAndAge(row, texts, now), pinned, scale) }, row, clicked));
+            foreach (var row in rows) compact.Children.Add(Clickable(new Border { Padding = new Thickness(8, 5, 8, 5), Background = Brushes.Transparent, Child = Line(row, colors, null, StateAndAge(row, texts, now), texts, pinned, scale) }, row, clicked));
             yield return new Border { CornerRadius = new CornerRadius(10), Background = colors.Surface, Padding = new Thickness(2, 4, 2, 4), Child = compact };
         }
         else if (layout == PanelLayout.ByState)
@@ -89,7 +97,7 @@ public static class SessionsPanel
             {
                 var color = colors.Of(state.Key, null);
                 yield return Heading(texts.StateGroupNames[(int)state.Key].ToUpper() + " · " + state.Count(), new SolidColorBrush(colors.Light && state.Key != SessionState.Idle ? Darker(color) : color), 11.5 * scale);
-                foreach (var row in state) yield return Boxed(Line(row, colors, row.Title == null || row.Title == row.Project ? null : row.Project, Age.Since(row.Since, now, texts), pinned, scale), row, colors, clicked);
+                foreach (var row in state) yield return Boxed(Line(row, colors, row.Title == null || row.Title == row.Project ? null : row.Project, Age.Since(row.Since, now, texts), texts, pinned, scale), row, colors, clicked);
             }
         }
         else if (layout == PanelLayout.ByProject)
@@ -97,12 +105,12 @@ public static class SessionsPanel
             foreach (var project in ByProject(rows))
             {
                 yield return Heading(project.Key + " · " + project.Count(), colors.Quiet, 12.5 * scale);
-                foreach (var row in project) yield return Boxed(Line(row, colors, StateAndAge(row, texts, now), null, pinned, scale), row, colors, clicked);
+                foreach (var row in project) yield return Boxed(Line(row, colors, StateAndAge(row, texts, now), null, texts, pinned, scale), row, colors, clicked);
             }
         }
         else
         {
-            foreach (var row in rows) yield return Boxed(Line(row, colors, (row.Title == null || row.Title == row.Project ? "" : row.Project + " · ") + StateAndAge(row, texts, now), null, pinned, scale), row, colors, clicked);
+            foreach (var row in rows) yield return Boxed(Line(row, colors, (row.Title == null || row.Title == row.Project ? "" : row.Project + " · ") + StateAndAge(row, texts, now), null, texts, pinned, scale), row, colors, clicked);
         }
     }
 
@@ -134,7 +142,7 @@ public static class SessionsPanel
         return element;
     }
 
-    static FrameworkElement Line(SessionRow row, PanelColors colors, string below, string beside, bool pinned, double scale)
+    static FrameworkElement Line(SessionRow row, PanelColors colors, string below, string beside, Texts texts, bool pinned, double scale)
     {
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -144,6 +152,8 @@ public static class SessionsPanel
         var words = new StackPanel();
         words.Children.Add(new TextBlock { Text = row.Title ?? row.Project, FontSize = 13.5 * scale, FontWeight = FontWeights.SemiBold, Foreground = colors.Ink, TextTrimming = TextTrimming.CharacterEllipsis });
         if (below != null) words.Children.Add(new TextBlock { Text = below, FontSize = 12 * scale, Foreground = colors.Quiet, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) });
+        var subagents = Subagents(row, texts);
+        if (subagents != null) words.Children.Add(new TextBlock { Text = subagents, FontSize = 12 * scale, Foreground = colors.Quiet, TextWrapping = pinned ? TextWrapping.Wrap : TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) });
         var shown = row.Asked ?? (pinned ? row.Answered : null);
         var detail = shown == null ? null : shown.Detail;
         if (detail != null)

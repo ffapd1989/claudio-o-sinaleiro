@@ -42,29 +42,18 @@ measured.
 
 ## Subagents
 
-What a session's subagents let the Sinaleiro show: how many run, which ones, on what and for how
-long, in the session's row; and a notice when one finishes, off by default, because a session starts
-them by the dozen.
+The active sessions already say which subagents run, and a card for each one that finishes can be
+turned on (spec, "Subagents in a row"). What is left:
 
-- Measured on Claude Code 2.1.355, in a headless session with one foreground and one background
-  subagent. What already arrives through today's hook entries:
-
-  | Event | What it says about the subagent |
-  | --- | --- |
-  | `PostToolUse` of the `Agent` tool | in `tool_input`, its `description` and `subagent_type`; in `tool_response`, its `agentId` and its `status`: `async_launched` as a background one starts, `completed` once a foreground one ends |
-  | `PostToolUse` of any tool a subagent uses | its `agent_id` and `agent_type`, with the tool and its input |
-  | `SubagentStop` | its `agent_id`, `agent_type` and, in `last_assistant_message`, its report; `background_tasks` still lists it as running |
-  | `Stop` | in `background_tasks`, the `id`, `description` and `agent_type` of each one still running |
-
-- What needs a new hook entry, and so a repair in every installation: `SubagentStart`, with
-  `agent_id` and `agent_type` but no description, which also arrives through an `http` hook. Without
-  it, a foreground subagent shows only after its first tool.
-- Not measured: what arrives when a subagent is interrupted. One that never says it ended would
-  count as running, so the count needs a limit of its own.
-- <https://github.com/Marescaa/wavemascot> takes the notice from `SubagentStop` and the count from the
-  files `<session>/subagents/agent-*.meta.json`, where a subagent runs until `finished`, for at most
-  10 minutes without writing. Claude Code does not document those files.
-- `SubagentStart` and `SubagentStop`: <https://code.claude.com/docs/en/hooks>.
+- **A foreground subagent from its very start**, instead of from its first tool. `SubagentStart` tells
+  it, with `agent_id` and `agent_type` but no task, and arrives through an `http` hook (measured on
+  Claude Code 2.1.355). It is a new hook entry, and so a repair in every installation: worth it only
+  together with another new entry.
+- **What each one is doing now**, and for how long: every `PostToolUse` of a subagent carries its tool
+  and its input.
+- Not measured: what arrives when the user interrupts a session with background subagents.
+- <https://github.com/Marescaa/wavemascot> counts them from the files
+  `<session>/subagents/agent-*.meta.json`, which Claude Code does not document. The events were enough.
 
 ## Noise control
 

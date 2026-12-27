@@ -14,7 +14,7 @@ a destructive command stands out.
 ## Scope
 
 - **Plan card**: the start of the plan as the detail, under a word of its own.
-- **Stopped**, a fourth kind in red: shown on `StopFailure`, saying why in the user's words (usage
+- **Stopped**, a fifth kind in red: shown on `StopFailure`, saying why in the user's words (usage
   limit reached, sign-in failed, billing, server error, answer too long, or a general sentence for a
   reason the program does not know). It has its own row in the settings (show, sound, expiry) and
   its sample in Test cards. An interruption by the user (`Interrupt`) stays silent.
@@ -23,9 +23,9 @@ a destructive command stands out.
 
 ## Constraints
 
-- A new kind reaches every place that tells kinds apart: search for `NoticeKind`. The code treats
-  every kind that is not done as pending (stack order, pulse, the one-per-agent rule, the sound after
-  Windows quiet mode), and the stopped kind is neither.
+- A new kind reaches every place that tells kinds apart: search for `NoticeKind`. `Notice.Pending`
+  says which kinds wait for the user (pulse, stack order, the one-per-agent rule); the others rank by
+  their order in the enum, and the stopped kind comes before done.
 - `StopFailure` is already among the hook entries. If telling the reasons apart needs one entry per
   matcher, that is a hook entry change (roadmap README, "Decisions").
 - A stop by usage limit or billing cannot be provoked on demand. Without a captured event, the
@@ -59,7 +59,7 @@ hooks do not carry (`later.md`).
 
 - A fixture and a test for each new rule in the spec's event table, for the plan's detail and for
   each risky pattern, with commands that must not match.
-- Screenshots of the four kinds in each highlight and both themes, and of a marked permission.
+- Screenshots of the five kinds in each highlight and both themes, and of a marked permission.
 - The spec's event table, kinds table, detail table, stack and quiet mode rules and Texts table, and
   `GLOSSARY.md`, carry the new kind.
 - `walkthrough.ps1` and `docs/screenshot.png` show it.

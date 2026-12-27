@@ -13,7 +13,8 @@ consulta.
 ## O que ele lê
 
 - Os eventos que o Claude Code manda a essa porta: o id da sessão, a pasta, a ferramenta, a entrada
-  dela e o começo da última resposta, para montar o cartão.
+  dela e o começo da última resposta, para montar o cartão, e os nomes e relatórios dos subagentes
+  da sessão.
 - O arquivo de histórico da sessão (`<session_id>.jsonl` na pasta `projects` do Claude Code), só nas
   linhas com o título da sessão.
 - As configurações de usuário do Claude Code (`settings.json`), para mostrar se as entradas de hook

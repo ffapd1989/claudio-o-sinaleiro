@@ -155,7 +155,7 @@ public sealed class PanelWindow : Window
         search.TextChanged += (sender, args) => ShowCards();
         AutomationProperties.SetName(projects, texts.AllProjects);
         projects.SelectionChanged += (sender, args) => { if (!filling) ShowCards(); };
-        kinds = new[] { texts.RowPermission, texts.RowQuestion, texts.RowDone }.Select(name => new CheckBox { Content = name, IsChecked = true, FontSize = 12.5, Margin = new Thickness(0, 0, 14, 0) }).ToArray();
+        kinds = new[] { texts.RowPermission, texts.RowQuestion, texts.RowDone, texts.RowSubagent }.Select(name => new CheckBox { Content = name, IsChecked = true, FontSize = 12.5, Margin = new Thickness(0, 0, 14, 0) }).ToArray();
         foreach (var kind in kinds) kind.Click += (sender, args) => ShowCards();
         var clear = new Button { Content = texts.ClearHistory, FontSize = 12.5 };
         clear.Click += (sender, args) =>
@@ -395,6 +395,7 @@ public sealed class PanelWindow : Window
             projects.ItemsSource = names;
             projects.SelectedIndex = Math.Max(0, chosen == null ? 0 : names.IndexOf(chosen));
             filling = false;
+            kinds[(int)NoticeKind.Subagent].Visibility = history.NewestFirst.Any(notice => notice.Kind == NoticeKind.Subagent) ? Visibility.Visible : Visibility.Collapsed;
             filters.Visibility = history.NewestFirst.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             ShowCards();
         }

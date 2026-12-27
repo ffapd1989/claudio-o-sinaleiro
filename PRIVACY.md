@@ -13,7 +13,7 @@ downloaded only when you click Update now. Copies installed from source never ma
 ## What it reads
 
 - The events Claude Code sends to that port: the session id, folder, tool, its input and the start of
-  the last answer, to draw the card.
+  the last answer, to draw the card, and the names and reports of the session's subagents.
 - The session's history file (`<session_id>.jsonl` inside Claude Code's `projects` folder), only for
   the lines with the session title.
 - Claude Code's user settings (`settings.json`), to show whether its hook entries are there and

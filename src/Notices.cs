@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web.Script.Serialization;
 
-public enum NoticeKind { Permission, Question, Done }
+public enum NoticeKind { Permission, Question, Done, Subagent }
 
 public sealed class Notice
 {
@@ -22,6 +22,8 @@ public sealed class Notice
     public long Order;
     public bool FromVsCode;
     public DateTime? SnoozedUntil;
+
+    public bool Pending { get { return Kind == NoticeKind.Permission || Kind == NoticeKind.Question; } }
 }
 
 public sealed class NoticeState
@@ -66,8 +68,13 @@ public sealed class NoticeState
                 DropPending(session, notice => ownAgent(notice) && (notice.Tool == AskTool ? tool == AskTool : notice.Mark == finished));
                 break;
             case "SubagentStop":
-                if (agent != null) DropPending(session, ownAgent);
-                break;
+                if (agent == null) break;
+                DropPending(session, ownAgent);
+                if (hookEvent.AgentType == null) break;
+                Remove(SubagentKey(session, agent));
+                var report = Build(hookEvent, NoticeKind.Subagent, SubagentKey(session, agent), null, null, now, title, ++lastOrder);
+                notices.Add(report);
+                return report;
             case "UserPromptSubmit":
                 DropPending(session, ownAgent);
                 DropDone(session);
@@ -75,8 +82,7 @@ public sealed class NoticeState
             case "SessionEnd":
             case "Interrupt":
             case "StopFailure":
-                DropPending(session, notice => true);
-                DropDone(session);
+                RemoveWhere(notice => notice.Session == session);
                 break;
             case "Stop":
                 DropPending(session, ownAgent);
@@ -155,7 +161,7 @@ public sealed class NoticeState
 
     void DropPending(string session, Func<Notice, bool> match)
     {
-        notices.RemoveAll(notice => notice.Kind != NoticeKind.Done && notice.Session == session && match(notice));
+        notices.RemoveAll(notice => notice.Pending && notice.Session == session && match(notice));
     }
 
     void DropDone(string session)
@@ -166,6 +172,11 @@ public sealed class NoticeState
     static string PendingKey(string session, string agent)
     {
         return "p|" + session + "|" + (agent ?? "");
+    }
+
+    static string SubagentKey(string session, string agent)
+    {
+        return "s|" + session + "|" + agent;
     }
 
     static string DoneKey(string session)

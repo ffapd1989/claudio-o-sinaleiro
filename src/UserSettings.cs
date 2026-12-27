@@ -55,6 +55,7 @@ public sealed class UserSettings
     public KindSettings Permission;
     public KindSettings Question;
     public KindSettings Done;
+    public KindSettings Subagent;
     public int Volume = 75;
     public Locale? Language;
     public PanelLayout Panel;
@@ -69,6 +70,7 @@ public sealed class UserSettings
         {
             case NoticeKind.Permission: return Permission;
             case NoticeKind.Question: return Question;
+            case NoticeKind.Subagent: return Subagent;
             default: return Done;
         }
     }
@@ -80,6 +82,7 @@ public sealed class UserSettings
             Permission = new KindSettings { Show = true, Sound = Sound.Knock, Expiry = null },
             Question = new KindSettings { Show = true, Sound = Sound.Chime, Expiry = null },
             Done = new KindSettings { Show = true, Sound = Sound.Ping, Expiry = TimeSpan.FromSeconds(15) },
+            Subagent = new KindSettings { Show = false, Sound = Sound.Bubble, Expiry = TimeSpan.FromSeconds(15) },
         };
     }
 
@@ -112,6 +115,7 @@ public sealed class UserSettings
         Read(fields, "permission", settings.Permission);
         Read(fields, "question", settings.Question);
         Read(fields, "done", settings.Done);
+        Read(fields, "subagent", settings.Subagent);
         settings.Volume = Number(fields, "volume", 0, LoudestVolume, settings.Volume);
         ReadLook(fields, settings.Look);
         settings.Panel = Choice(fields, "panel", settings.Panel);
@@ -134,6 +138,7 @@ public sealed class UserSettings
             { "permission", Write(Permission) },
             { "question", Write(Question) },
             { "done", Write(Done) },
+            { "subagent", Write(Subagent) },
             { "volume", Volume },
             { "look", Write(Look) },
             { "language", Language.HasValue ? Language.Value.ToString().ToLowerInvariant() : null },

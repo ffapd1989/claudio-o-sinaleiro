@@ -112,6 +112,26 @@ static class StackRulesTests
         Check.True(!never.Expired(T0.AddDays(3)), "never");
     }
 
+    [Case("a kind turned off has no sample, which would never leave and would keep the cards over window mode")]
+    static void NoSampleOfAHiddenKind()
+    {
+        var settings = UserSettings.Defaults();
+        Func<string> kinds = () => string.Join(",", CardStack.Samples("test|", 1, "ok", Texts.For(Locale.En), settings).Select(sample => sample.Kind));
+        Check.Equal("Permission,Question,Done", kinds());
+        settings.Subagent.Show = true;
+        settings.Question.Show = false;
+        Check.Equal("Permission,Done,Subagent", kinds());
+    }
+
+    [Case("a finished subagent comes after what waits and after what is done")]
+    static void SubagentsLast()
+    {
+        var selection = Select(new[] { Make(NoticeKind.Subagent, 9), D(1), P(2), D(3), Q(4), Make(NoticeKind.Subagent, 8) }, kind => true);
+        Check.Equal("1,2,3,4", string.Join(",", selection.Visible.Select(notice => notice.Order)));
+        Check.Equal(2, selection.Hidden);
+        Check.Equal(NoticeKind.Done, StackRules.MostUrgent(new[] { Make(NoticeKind.Subagent, 1), D(2) }));
+    }
+
     [Case("the time left shrinks with the count and stands still while paused")]
     static void TimeLeft()
     {

@@ -30,6 +30,7 @@ public sealed class Detail
             case "PreToolUse": return new Detail();
             case "Elicitation": return new Detail { Text = hookEvent.Message };
             case "Stop": return new Detail { Text = Plain(hookEvent.LastMessage) };
+            case "SubagentStop": return new Detail { Text = Plain(hookEvent.LastMessage), Gray = hookEvent.AgentName };
             default: return new Detail();
         }
     }

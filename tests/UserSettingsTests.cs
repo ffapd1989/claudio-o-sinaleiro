@@ -20,6 +20,9 @@ static class UserSettingsTests
         Check.Null(settings.Question.Expiry);
         Check.Equal(TimeSpan.FromSeconds(15), settings.Done.Expiry);
         Check.Equal(Sound.Chime, settings.Of(NoticeKind.Question).Sound);
+        Check.True(!settings.Of(NoticeKind.Subagent).Show, "a finished subagent is silent until asked for");
+        Check.Equal(Sound.Bubble, settings.Of(NoticeKind.Subagent).Sound);
+        Check.Equal(TimeSpan.FromSeconds(15), settings.Of(NoticeKind.Subagent).Expiry);
     }
 
     [Case("a missing or invalid file gives the defaults")]

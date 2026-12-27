@@ -100,6 +100,88 @@ static class SessionsTests
         Check.Equal(SessionState.Idle, Only(sessions, 5).State);
     }
 
+    static HookEvent Captured(string file)
+    {
+        return HookEvent.Parse(System.IO.File.ReadAllText(@"tests\events\" + file + ".json"), "claude-vscode");
+    }
+
+    static string Subagents(Sessions sessions, int minute)
+    {
+        return SessionsPanel.Subagents(Only(sessions, minute), Texts.For(Locale.En));
+    }
+
+    [Case("subagents: a background one counts from its launch, by its task, until it stops")]
+    static void BackgroundSubagent()
+    {
+        var sessions = New();
+        On(sessions, 0, Event("UserPromptSubmit", "00000000-0000-0000-0000-000000000001"));
+        Check.Null(Subagents(sessions, 0));
+        On(sessions, 1, Captured("PostToolUse-Agent-background"));
+        Check.Equal("1 subagent: Review the parser", Subagents(sessions, 1));
+        On(sessions, 2, Captured("Stop-background-subagent"));
+        Check.Equal("1 subagent: Review the parser", Subagents(sessions, 2));
+        On(sessions, 3, Captured("SubagentStop"));
+        Check.Null(Subagents(sessions, 3));
+        On(sessions, 3, Captured("PostToolUse-SubagentHandback"));
+        Check.Null(Subagents(sessions, 3));
+    }
+
+    [Case("subagents: a foreground one counts from its first tool, by its type")]
+    static void ForegroundSubagent()
+    {
+        var sessions = New();
+        On(sessions, 0, Captured("PostToolUse-Agent-background"));
+        On(sessions, 1, Captured("PostToolUse-Read-subagent"));
+        On(sessions, 1, Captured("PostToolUse-Read-subagent"));
+        Check.Equal("2 subagents: Review the parser, Explore", Subagents(sessions, 1));
+        On(sessions, 2, Event("PostToolUse", "00000000-0000-0000-0000-000000000001", "Read", "agent-two", more: ",\"agent_type\":\"general-purpose\""));
+        On(sessions, 2, Event("PostToolUse", "00000000-0000-0000-0000-000000000001", "Read", "agent-three", more: ",\"agent_type\":\"Explore\""));
+        Check.Equal("3 subagents: Review the parser, Explore ×2", Subagents(sessions, 2));
+    }
+
+    [Case("subagents: the end of the turn keeps only the ones it lists, so one stopped by force leaves")]
+    static void StoppedByForce()
+    {
+        var sessions = New();
+        On(sessions, 0, Captured("PostToolUse-Read-subagent"));
+        On(sessions, 1, Captured("Stop-background-subagent"));
+        Check.Equal("1 subagent: Review the parser", Subagents(sessions, 1));
+        On(sessions, 2, Captured("Stop"));
+        Check.Null(Subagents(sessions, 2));
+    }
+
+    [Case("subagents: an interruption and a failed stop clear them")]
+    static void InterruptedSubagents()
+    {
+        foreach (var end in new[] { "Interrupt", "StopFailure" })
+        {
+            var sessions = New();
+            On(sessions, 0, Captured("PostToolUse-Agent-background"));
+            On(sessions, 1, Event(end, "00000000-0000-0000-0000-000000000001"));
+            Check.Null(Subagents(sessions, 1));
+        }
+    }
+
+    [Case("subagents: one silent for 15 minutes leaves the count, unless it waits for the user")]
+    static void SilentSubagent()
+    {
+        var sessions = New();
+        On(sessions, 0, Captured("PostToolUse-Read-subagent"));
+        On(sessions, 0, Event("PermissionRequest", "00000000-0000-0000-0000-000000000001", "Bash", "asking"));
+        Check.Equal("2 subagents: Explore", Subagents(sessions, 14));
+        Check.Equal("1 subagent", Subagents(sessions, 15));
+    }
+
+    [Case("subagents: a change in the count redraws the panel")]
+    static void SubagentsRedraw()
+    {
+        var sessions = New();
+        On(sessions, 0, Captured("PostToolUse-Read-subagent"));
+        var before = SessionsPanel.Shown(sessions.Rows(T0, Long), Texts.For(Locale.En), T0);
+        On(sessions, 0, Captured("PostToolUse-Agent-background"));
+        Check.True(before != SessionsPanel.Shown(sessions.Rows(T0, Long), Texts.For(Locale.En), T0), "shown again");
+    }
+
     [Case("sessions: a failed stop means stopped, and the next prompt means working")]
     static void Stopped()
     {
@@ -225,7 +307,7 @@ static class SessionsTests
         Check.Equal(Palette.Accent(NoticeKind.Permission), colors.Of(SessionState.Waiting, null));
         var others = new[] { SessionState.Stopped, SessionState.Working, SessionState.Idle }.Select(state => colors.Of(state, null)).ToList();
         Check.Equal(3, others.Distinct().Count());
-        Check.True(!others.Contains(Palette.Accent(NoticeKind.Permission)) && !others.Contains(Palette.Accent(NoticeKind.Question)) && !others.Contains(Palette.Accent(NoticeKind.Done)), "a state's color is none of the kinds'");
+        Check.True(Enum.GetValues(typeof(NoticeKind)).Cast<NoticeKind>().All(kind => !others.Contains(Palette.Accent(kind))), "a state's color is none of the kinds'");
     }
 
     [Case("sessions: the first line of the icon's menu takes the color of what the icon tells, readable in each theme")]

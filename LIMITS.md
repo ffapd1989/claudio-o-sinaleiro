@@ -20,6 +20,10 @@ What the Sinaleiro does not do, or does only partly, and why.
   window. `.code-workspace` files are not recognized.
 - **The card shows even if the session's tab is already in front.** VS Code does not say from outside
   which tab is open.
+- **A subagent in the foreground shows only after its first tool.** Claude Code announces its start in
+  an event the Sinaleiro does not ask for, because asking for it would make every installation repair
+  its hook entries. One stopped by force says nothing: it leaves the row at the end of the turn, or
+  after 15 minutes without an event.
 - **Do not disturb turned on by hand is not detected.** Windows offers no documented way to read it.
   Full screen, games and presentation mode are detected.
 - **Hook entries need Claude Code 2.1.63 or newer**, the first with `http` hooks, and sessions open

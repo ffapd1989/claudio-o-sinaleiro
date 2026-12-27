@@ -16,10 +16,10 @@ public static class StackRules
     public static Selection Select(IEnumerable<Notice> notices, Func<NoticeKind, bool> show, Func<Notice, double> heightWithSpacing, double room)
     {
         var shown = notices.Where(notice => show(notice.Kind) && notice.SnoozedUntil == null).ToList();
-        var pending = shown.Where(notice => notice.Kind != NoticeKind.Done).OrderByDescending(notice => notice.Order);
-        var done = shown.Where(notice => notice.Kind == NoticeKind.Done).OrderByDescending(notice => notice.Order);
+        var pending = shown.Where(notice => notice.Pending).OrderByDescending(notice => notice.Order);
+        var finished = shown.Where(notice => !notice.Pending).OrderBy(notice => notice.Kind).ThenByDescending(notice => notice.Order);
         var fitting = new List<Notice>();
-        foreach (var notice in pending.Concat(done).Take(Max))
+        foreach (var notice in pending.Concat(finished).Take(Max))
         {
             room -= heightWithSpacing(notice);
             if (room < 0 && fitting.Count > 0) break;

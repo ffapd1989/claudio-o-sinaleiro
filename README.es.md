@@ -52,7 +52,8 @@ momento.
 - **Recordar de nuevo**: pase el ratón por la tarjeta, haga clic en el reloj de la esquina de abajo y elija 3, 5, 10 o 15
   minutos.
 - **Sesiones activas**: todas las sesiones de Claude Code y lo que hace cada una (esperándole,
-  trabajando, detenida o inactiva), agrupadas por proyecto o por estado. El clic lleva a la sesión.
+  trabajando, detenida o inactiva), con los subagentes que ejecuta, agrupadas por proyecto o por
+  estado. El clic lleva a la sesión.
 - **Modo ventana**: el mismo panel en una ventana común que queda abierta, que usted coloca y
   ajusta como cualquier otra, en lugar de las tarjetas. Cerrada o minimizada, las tarjetas vuelven.
 - **Historial**: los últimos 50 avisos, todavía con clic, con búsqueda y filtros, guardados solo en

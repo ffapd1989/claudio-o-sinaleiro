@@ -135,14 +135,15 @@ public sealed class CardStack
     {
         var now = DateTime.Now;
         var order = now.Ticks;
-        var three = Samples("test|", order, texts().SampleAnswer);
+        var each = Samples("test|", order, texts().SampleAnswer, texts(), settings());
+        if (each.Count == 0) return;
         var step = 0;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
         timer.Tick += (sender, args) =>
         {
-            AddSample(samples, three[step]);
+            AddSample(samples, each[step]);
             Sync();
-            if (++step == 3) timer.Stop();
+            if (++step == each.Count) timer.Stop();
         };
         timer.Start();
     }
@@ -150,7 +151,7 @@ public sealed class CardStack
     public void Preview(bool shown)
     {
         samples.RemoveAll(sample => sample.Key.StartsWith(PreviewPrefix, StringComparison.Ordinal));
-        if (shown) samples.AddRange(Samples(PreviewPrefix, OrderBelowEveryNotice, texts().SampleLong));
+        if (shown) samples.AddRange(Samples(PreviewPrefix, OrderBelowEveryNotice, texts().SampleLong, texts(), settings()));
         Sync();
     }
 
@@ -176,11 +177,12 @@ public sealed class CardStack
         samples.Add(sample);
     }
 
-    IList<Notice> Samples(string prefix, long order, string answer)
+    public static IList<Notice> Samples(string prefix, long order, string answer, Texts texts, UserSettings settings)
     {
-        var details = new[] { new Detail { Code = "git status" }, new Detail { Text = texts().SampleQuestion, Gray = "A · B" }, new Detail { Text = answer } };
-        return new[] { NoticeKind.Permission, NoticeKind.Question, NoticeKind.Done }
+        var details = new[] { new Detail { Code = "git status" }, new Detail { Text = texts.SampleQuestion, Gray = "A · B" }, new Detail { Text = answer }, new Detail { Text = answer, Gray = "Explore" } };
+        return new[] { NoticeKind.Permission, NoticeKind.Question, NoticeKind.Done, NoticeKind.Subagent }
             .Select((kind, place) => new Notice { Id = prefix + (order + place), Key = prefix + kind, Session = "test", Kind = kind, Order = order + place, Arrival = DateTime.Now, Title = Texts.Name, Project = "demo", Detail = details[place] })
+            .Where(sample => settings.Of(sample.Kind).Show)
             .ToList();
     }
 

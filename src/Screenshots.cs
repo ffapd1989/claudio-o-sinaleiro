@@ -20,6 +20,7 @@ public static class Screenshots
     public const string WelcomeFile = "welcome-window.png";
     public const string EntriesFile = "connection-entries.png";
     public const string MenuFile = "menu.png";
+    public const string SubagentCardFile = "card-subagent.png";
     public const string IconFile = "icon-waiting.png";
     const int IconPictureSize = 48;
     public const string FilteredHistoryFile = "history-filtered.png";
@@ -58,19 +59,8 @@ public static class Screenshots
         var desktop = new SolidColorBrush(light ? LightDesktop : DarkDesktop);
         var notices = SampleNotices(texts);
 
-        var stack = new StackPanel { Width = look.Width };
-        foreach (var notice in notices)
-        {
-            var card = new CardView(notice, texts, look, light, true) { Margin = new Thickness(0, stack.Children.Count == 0 ? 0 : CardSpacing, 0, 0) };
-            var glow = card.Effect as DropShadowEffect;
-            if (glow != null) glow.BeginAnimation(DropShadowEffect.OpacityProperty, null);
-            var stopped = new Expiry(settings.Of(notice.Kind).Expiry);
-            stopped.Start(notice.Arrival);
-            stopped.Pause(notice.Arrival.AddSeconds(SampleSecondsOnScreen));
-            card.ShowExpiry(stopped, notice.Arrival);
-            stack.Children.Add(card);
-        }
-        Draw(Framed(stack, desktop, Margin), System.IO.Path.Combine(folder, Files[0]));
+        Draw(Framed(Stack(notices, settings, texts), desktop, Margin), System.IO.Path.Combine(folder, Files[0]));
+        Draw(Framed(Stack(new[] { SampleSubagent(texts) }, settings, texts), desktop, Margin), System.IO.Path.Combine(folder, SubagentCardFile));
 
         var newestFirst = notices.AsEnumerable().Reverse().ToList();
         var history = new NoticeHistory();
@@ -172,6 +162,24 @@ public static class Screenshots
         welcome.Close();
     }
 
+    static StackPanel Stack(IEnumerable<Notice> notices, UserSettings settings, Texts texts)
+    {
+        var look = settings.Look;
+        var stack = new StackPanel { Width = look.Width };
+        foreach (var notice in notices)
+        {
+            var card = new CardView(notice, texts, look, look.IsLight(), true) { Margin = new Thickness(0, stack.Children.Count == 0 ? 0 : CardSpacing, 0, 0) };
+            var glow = card.Effect as DropShadowEffect;
+            if (glow != null) glow.BeginAnimation(DropShadowEffect.OpacityProperty, null);
+            var stopped = new Expiry(settings.Of(notice.Kind).Expiry);
+            stopped.Start(notice.Arrival);
+            stopped.Pause(notice.Arrival.AddSeconds(SampleSecondsOnScreen));
+            card.ShowExpiry(stopped, notice.Arrival);
+            stack.Children.Add(card);
+        }
+        return stack;
+    }
+
     static void Ask(Updater updater)
     {
         using (var answered = new ManualResetEventSlim())
@@ -232,7 +240,7 @@ public static class Screenshots
     static SessionRow[] SampleSessions()
     {
         var now = DateTime.Now;
-        return new[]
+        var sessions = new[]
         {
             Session("Fix the flaky checkout test", "demo", SessionState.Waiting, now.AddMinutes(-3)),
             Session("Redesign the landing page", "site", SessionState.Waiting, now),
@@ -242,6 +250,14 @@ public static class Screenshots
             Session("Rename the settings sections", "demo", SessionState.Idle, now.AddMinutes(-8)),
             Session("Try the new parser on the sample files", "parser", SessionState.Idle, now.AddHours(-2)),
         };
+        foreach (var name in new[] { "Explore", "Review the form's validation" }) sessions[3].Subagents.Add(new Subagent { Id = name, Name = name, LastEvent = now });
+        return sessions;
+    }
+
+    static Notice SampleSubagent(Texts texts)
+    {
+        var finished = new HookEvent { Name = "SubagentStop", Session = "screenshot-tools", Agent = "explore", AgentType = "Explore", Cwd = @"C:\work\tools", LastMessage = "The form is validated in two places, and only one of them has a test.", Entrypoint = "claude-vscode" };
+        return new NoticeState(() => texts).Apply(finished, DateTime.Now, "Check the sign-in form", key => false);
     }
 
     static SessionRow Session(string title, string project, SessionState state, DateTime since)

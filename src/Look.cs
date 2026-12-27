@@ -117,6 +117,7 @@ public sealed class Palette
     {
         switch (kind)
         {
+            case NoticeKind.Subagent: return Color.FromRgb(0xA7, 0x8B, 0xFA);
             case NoticeKind.Permission: return Color.FromRgb(0xFA, 0xCC, 0x15);
             case NoticeKind.Question: return Color.FromRgb(0xF9, 0x73, 0x16);
             default: return Color.FromRgb(0x22, 0xC5, 0x5E);
@@ -127,6 +128,7 @@ public sealed class Palette
     {
         switch (kind)
         {
+            case NoticeKind.Subagent: return Color.FromRgb(0x6D, 0x28, 0xD9);
             case NoticeKind.Permission: return Color.FromRgb(0x85, 0x4D, 0x0E);
             case NoticeKind.Question: return Color.FromRgb(0xC2, 0x41, 0x0C);
             default: return Color.FromRgb(0x15, 0x80, 0x3D);
@@ -137,6 +139,7 @@ public sealed class Palette
     {
         switch (kind)
         {
+            case NoticeKind.Subagent: return Color.FromRgb(0x16, 0x0B, 0x2E);
             case NoticeKind.Permission: return Color.FromRgb(0x1F, 0x19, 0x00);
             case NoticeKind.Question: return Color.FromRgb(0x22, 0x0D, 0x02);
             default: return Color.FromRgb(0x06, 0x18, 0x0C);

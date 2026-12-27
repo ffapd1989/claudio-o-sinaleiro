@@ -160,13 +160,14 @@ public sealed class SettingsWindow : Window
         var kinds = new Grid { Margin = new Thickness(16, 12, 16, 14) };
         kinds.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         for (var column = 1; column < 5; column++) kinds.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        for (var row = 0; row < 4; row++) kinds.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        for (var row = 0; row < 5; row++) kinds.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Place(kinds, Header(current.ColumnShow), 0, 1);
         Place(kinds, Header(current.ColumnSound), 0, 2);
         Place(kinds, Header(current.ColumnExpiry), 0, 4);
         AddKind(kinds, 1, NoticeKind.Permission, current.RowPermission, PermissionColor, current);
         AddKind(kinds, 2, NoticeKind.Question, current.RowQuestion, QuestionColor, current);
         AddKind(kinds, 3, NoticeKind.Done, current.RowDone, DoneColor, current);
+        AddKind(kinds, 4, NoticeKind.Subagent, current.RowSubagent, Palette.Accent(NoticeKind.Subagent), current);
         var volume = SliderFor(0, UserSettings.LoudestVolume, UserSettings.VolumeStep, settings.Volume, value => { settings.Volume = value; volumeMoved = true; }, value => value + "%");
         return Card(kinds, Row(current.Volume, volume));
     }

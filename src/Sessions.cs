@@ -16,10 +16,14 @@ public sealed class SessionRow
     public bool FromVsCode;
     public Notice Asked;
     public Notice Answered;
+    public readonly List<Subagent> Subagents = new List<Subagent>();
 }
 
 public sealed class Sessions
 {
+    public static readonly TimeSpan SilentSubagent = TimeSpan.FromMinutes(15);
+    const string ReportTool = "SubagentHandback";
+
     readonly NoticeState asked;
     readonly Dictionary<string, SessionRow> rows = new Dictionary<string, SessionRow>();
     readonly Dictionary<string, SessionState> activity = new Dictionary<string, SessionState>();
@@ -35,6 +39,7 @@ public sealed class Sessions
         if (hookEvent == null || hookEvent.Headless) return;
         var session = hookEvent.Session;
         asked.Apply(hookEvent, now, title, key => false);
+        asked.RemoveWhere(notice => notice.Kind == NoticeKind.Subagent);
         if (hookEvent.Name == "SessionEnd")
         {
             Leave(session, now);
@@ -63,14 +68,16 @@ public sealed class Sessions
             case "SubagentStop": break;
             default: activity[session] = SessionState.Working; break;
         }
+        FollowSubagents(row, hookEvent, now);
         row.Answered = asked.All.LastOrDefault(notice => notice.Session == session && notice.Kind == NoticeKind.Done);
-        row.Asked = asked.All.Where(notice => notice.Session == session && notice.Kind != NoticeKind.Done).OrderBy(notice => notice.Arrival).FirstOrDefault();
+        row.Asked = asked.All.Where(notice => notice.Session == session && notice.Pending).OrderBy(notice => notice.Arrival).FirstOrDefault();
         Move(row, row.Asked != null ? SessionState.Waiting : activity[session], now);
     }
 
     public IList<SessionRow> Rows(DateTime now, TimeSpan silence)
     {
         foreach (var silent in rows.Values.Where(row => now - row.LastEvent >= silence).Select(row => row.Session).ToList()) Leave(silent, now);
+        foreach (var row in rows.Values) row.Subagents.RemoveAll(subagent => now - subagent.LastEvent >= SilentSubagent && !asked.All.Any(notice => notice.Agent == subagent.Id));
         return rows.Values.OrderBy(row => row.State).ThenBy(row => row.State == SessionState.Waiting ? row.Since.Ticks : -row.Since.Ticks).ToList();
     }
 
@@ -82,6 +89,39 @@ public sealed class Sessions
     public TimeSpan Waited(DateTime now)
     {
         return rows.Values.Where(row => row.State == SessionState.Waiting).Aggregate(waited, (total, row) => total + (now - row.Since));
+    }
+
+    static void FollowSubagents(SessionRow row, HookEvent hookEvent, DateTime now)
+    {
+        switch (hookEvent.Name)
+        {
+            case "SubagentStop":
+                row.Subagents.RemoveAll(subagent => subagent.Id == hookEvent.Agent);
+                break;
+            case "Stop":
+            case "Interrupt":
+            case "StopFailure":
+                row.Subagents.Clear();
+                foreach (var listed in hookEvent.Listed) Heard(row, listed.Id, listed.Name, now);
+                break;
+            default:
+                if (hookEvent.Launched != null) Heard(row, hookEvent.Launched.Id, hookEvent.Launched.Name, now);
+                var stillRuns = hookEvent.Agent != null && hookEvent.Tool != ReportTool;
+                if (stillRuns) Heard(row, hookEvent.Agent, hookEvent.AgentType, now);
+                break;
+        }
+    }
+
+    static void Heard(SessionRow row, string id, string name, DateTime now)
+    {
+        var subagent = row.Subagents.FirstOrDefault(known => known.Id == id);
+        if (subagent == null)
+        {
+            subagent = new Subagent { Id = id };
+            row.Subagents.Add(subagent);
+        }
+        subagent.Name = subagent.Name ?? name;
+        subagent.LastEvent = now;
     }
 
     void Move(SessionRow row, SessionState state, DateTime now)

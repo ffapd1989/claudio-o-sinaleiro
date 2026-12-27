@@ -46,7 +46,8 @@ When a new release is out, a notification says so; click it, then **Update now**
   font, text size, lines of text, width and minimum height. Sample cards on screen follow each change.
 - **Remind me again**: hover a card, click the clock in its bottom corner and choose 3, 5, 10 or 15 minutes.
 - **Active sessions**: every Claude Code session and what it is doing (waiting for you, working,
-  stopped or idle), grouped by project or by state. A click leads to the session.
+  stopped or idle), with the subagents it runs, grouped by project or by state. A click leads to the
+  session.
 - **Window mode**: the same panel as a regular window that stays open, which you place and snap
   like any other, in place of the cards. Closed or minimized, the cards come back.
 - **History**: the last 50 notices, still clickable, with search and filters, kept only in memory.

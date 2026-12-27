@@ -30,6 +30,8 @@ $steps = @(
     @('w4 changes to a question in place', (New-Event 'PreToolUse' 'w4' 'site' @{ tool_name = 'AskUserQuestion'; tool_input = @{ questions = @(@{ question = 'Keep the old header?'; options = @(@{ label = 'Yes' }, @{ label = 'No' }) }) } })),
     @('WebFetch ran: its card leaves and w1 enters', (New-Event 'PostToolUse' 'w6' 'blog' @{ tool_name = 'WebFetch'; tool_input = $fetch })),
     @('w2 and w3 answered: the done card enters', $null),
+    @('w5 starts a subagent: its row in the active sessions names it', (New-Event 'PostToolUse' 'w5' 'api' @{ tool_name = 'Agent'; tool_input = @{ description = 'Review the parser' }; tool_response = @{ status = 'async_launched'; agentId = 'walkthrough-agent'; description = 'Review the parser' } })),
+    @('the subagent finishes: a card, if the settings show that kind', (New-Event 'SubagentStop' 'w5' 'api' @{ agent_id = 'walkthrough-agent'; agent_type = 'general-purpose'; last_assistant_message = 'The parser is fine.' })),
     @('permission for an MCP tool', (New-Event 'PermissionRequest' 'w7' 'tools' @{ tool_name = 'mcp__chrome-devtools__click'; tool_input = @{ uid = '1' } }))
 )
 foreach ($step in $steps) {

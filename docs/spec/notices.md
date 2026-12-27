@@ -117,7 +117,7 @@ The rules are the Stream Deck plugin's, measured on Claude Code 2.1.348.
 | `ElicitationResult` | any | removes the agent's pending question |
 | `UserPromptSubmit` | any | removes the main conversation's pending notice and the session's done notice |
 | `Stop` | any | removes the main conversation's pending notice and shows a done notice |
-| `SubagentStop` | any | removes that subagent's pending notice |
+| `SubagentStop` | any | removes that subagent's pending notice and, unless its `agent_type` is empty, as in Claude Code's own helpers, shows a subagent notice |
 | `Interrupt`, `StopFailure` | any | removes everything from the session (Esc; API error) |
 | `SessionEnd` | any | removes everything from the session |
 
@@ -126,7 +126,9 @@ minute later.
 
 Each agent (the main conversation or a subagent, by `agent_id`) has at most one pending notice. A new
 notice from the same agent replaces its card in place, with the kind's sound. Each session has at
-most one done notice: a new one replaces the previous.
+most one done notice: a new one replaces the previous. So does each subagent with its subagent
+notice, which `UserPromptSubmit` and `Stop` leave alone: the subagent's report reaches the main
+conversation as a prompt, right after `SubagentStop`.
 
 ## The card
 
@@ -139,6 +141,7 @@ prototype (`prototype/CardPrototype.cs`) and in `docs/screenshot.png`. The look 
 | Permission | `#facc15` | triangle with `!` |
 | Question | `#f97316` | circle with `?` |
 | Done | `#22c55e` | circle with a check mark |
+| Subagent | `#a78bfa` | a robot's head |
 
 Content, top to bottom:
 
@@ -158,6 +161,7 @@ Content, top to bottom:
 | Question (`AskUserQuestion`) | the first question's text and, on the line below, the options separated by " · ". With more than one question, " · +N questions" at the end |
 | MCP server question (`Elicitation`) | the server's message |
 | Done | the start of the last answer (`last_assistant_message`), without formatting symbols |
+| Subagent | the start of the subagent's report (`last_assistant_message`), without formatting symbols, and, in gray, the subagent's name: its task when the event lists it in `background_tasks`, else its type |
 
 With a single line of detail, the command or the text stays, and the gray part (folder, options) goes
 away. With four or more, the gray part may take two.
@@ -165,12 +169,12 @@ away. With four or more, the gray part may take two.
 Every detail field is cut at 1,500 characters before layout. The card has little empty space above
 and below and grows only as much as the text needs, from the minimum height up.
 
-Permission and question cards pulse the glow while on screen. Done cards do not pulse.
+Permission and question cards pulse the glow while on screen. Done and subagent cards do not pulse.
 
 ### Appearance
 
 The **Appearance** section of the settings changes every card at once. While it is open, one sample
-card of each kind stays in the stack, without sound or expiry, and follows each change. Real notices
+card of each kind that is turned on stays in the stack, without sound or expiry, and follows each change. Real notices
 of the same urgency go before the samples.
 
 | Setting | Values | Default |
@@ -196,7 +200,7 @@ pixels.
 - The newest enters at the bottom, sliding in from the right, and pushes the others up.
 - Up to four cards show, or fewer when tall cards would not fit the screen's height; one always
   shows. With more notices, pending ones go first: the newest pending ones, then the
-  newest done ones, up to that number. The chosen ones stay in arrival order, and a "+N" label above them
+  newest done ones, then the newest subagent ones, up to that number. The chosen ones stay in arrival order, and a "+N" label above them
   counts the hidden ones. When a card leaves, the next in line enters.
 - When a card leaves, the ones above move down to fill its place.
 - A new pending notice from the same agent changes its card's content without moving it, if the
@@ -287,6 +291,8 @@ dark, `#0369a1` on light), not the Windows accent color.
 - The title and the project are the cards' (see "How a notice arrives"), read again at each prompt
   of the session. The rows use the cards' font and grow with the cards' text size (see
   "Appearance"): title, state, request and command together, in the same proportion.
+- While a session has subagents running, its row says how many and which, in gray, in every layout:
+  "2 subagents: Explore, Review the parser". See "Subagents in a row", below.
 - The row of a waiting session carries what it asks, as its card does: the detail of the oldest
   request the session still has open, in up to two lines of text, one of command and one of gray.
 - Clicking the row of a VS Code session leads to it, as "The click" says, and closes the panel. A
@@ -321,6 +327,27 @@ Measured on Claude Code 2.1.355, with headless sessions: a `Stop` that leaves a 
 running lists it in `background_tasks`, and the `Stop` after its report lists none; a subagent
 handing its report back fires `UserPromptSubmit`; and `SessionStart` does not arrive through an
 `http` hook, so the panel needs no hook entry of its own and cannot take the title from that event.
+
+### Subagents in a row
+
+A subagent is named by the task Claude gave it (`description`), when an event has told it, else by its
+type (`agent_type`). Two of the same name count together: "Explore ×2".
+
+| Event | Effect on the session's subagents |
+| --- | --- |
+| `PostToolUse` of `Agent`, with the status `async_launched` | the background subagent it launched enters, with its task |
+| any other event with an `agent_id` | that subagent enters, with its type, if it was not there |
+| `PostToolUse` of `SubagentHandback` | nothing: it arrives after the subagent has stopped |
+| `SubagentStop` | that subagent leaves |
+| `Stop` | only the ones listed as running in `background_tasks` stay |
+| `Interrupt`, `StopFailure` | all leave; one that still runs comes back at its next event |
+
+A subagent with no event for 15 minutes leaves too, unless it waits for the user: by default no command
+runs that long, and one that was stopped says nothing.
+
+Measured on Claude Code 2.1.355, with headless sessions: a subagent stopped by `TaskStop` fires no
+`SubagentStop`, and the next `Stop` no longer lists it. A foreground subagent is announced only by
+`SubagentStart`, which the Sinaleiro does not ask for, so it enters at its first tool.
 
 ## Window mode
 
@@ -384,7 +411,8 @@ first, as the same cards, without glow or pulse.
 - A notice enters the history when it arrives, even if Windows quiet mode holds it. Kinds turned off
   in the settings do not enter.
 - Above the cards: a search box, which looks for its text in the title, the project and the detail
-  of each notice, whatever the case; one check box for each kind; a list of the projects in the
+  of each notice, whatever the case; one check box for each kind, the subagent's only while the
+  history has one; a list of the projects in the
   history; and **Clear history**, which empties it. With notices in the history and none matching,
   the panel says so.
 - Clicking the card of a VS Code session leads to the session, as "The click" says, closes the panel
@@ -417,14 +445,16 @@ Sinaleiro does not.
 | Permission | never |
 | Question | never |
 | Done | 15 s |
+| Subagent | 15 s |
 
 ## Sound
 
-One sound per kind, played when the card enters: Knock (permission), Chime (question) and Ping
-(done), the same tones as the Stream Deck plugin, or Alarm, Bubble or none. The sounds are built
-into the program. A kind turned off in the settings shows no card and plays no sound.
+One sound per kind, played when the card enters: Knock (permission), Chime (question), Ping (done)
+and Bubble (subagent), the same tones as the Stream Deck plugin, or Alarm or none. The sounds are
+built into the program. A kind turned off in the settings shows no card and plays no sound. The
+subagent's starts turned off, because a session may run dozens; the others start on.
 
-One volume holds for the three kinds, from 0% (silent) to 100% (the loudest the program can play), in
+One volume holds for every kind, from 0% (silent) to 100% (the loudest the program can play), in
 steps of 5; it starts at 75%, about as loud as the plugin. The scale follows the ear, close to
 Windows' own: half the slider is 12 dB below the loudest, and 10% is 40 dB below. It applies on top of
 the volume Windows gives the program, which the Sinaleiro never changes.
@@ -438,7 +468,7 @@ rules.
 
 When the quiet ends, the pending notices and the last done notice of each session that still hold
 enter by the stack rules, with one sound only: the most urgent card's (permission, then question,
-then done). Each card's expiry counts from then, and the age shown on it is the notice's arrival.
+then done, then subagent). Each card's expiry counts from then, and the age shown on it is the notice's arrival.
 
 ## Crash
 
@@ -460,7 +490,7 @@ on the icon does. Then:
 - **Window mode** turns window mode on or off, with a check mark while it is on (see "Window
   mode").
 - **Settings…** opens the settings window.
-- **Test cards** shows a sample card of each kind, with its sound.
+- **Test cards** shows a sample card of each kind that is turned on, with its sound.
 - **Quit** closes the program until the next sign-in.
 
 The icon's tooltip says whether the Sinaleiro is listening or the port is taken. While sessions wait
@@ -702,6 +732,7 @@ an installed copy.
 | Permission word | PERMISSÃO | PERMISSION | PERMISO |
 | Question word | PERGUNTA | QUESTION | PREGUNTA |
 | Done word | CONCLUÍDO | DONE | LISTO |
+| Subagent word | SUBAGENTE | SUBAGENT | SUBAGENTE |
 | Age under a minute | agora | now | ahora |
 | Age in minutes | há {n} min | {n} min ago | hace {n} min |
 | Age in hours | há {n} h | {n} h ago | hace {n} h |
@@ -717,13 +748,14 @@ an installed copy.
 | Sessions panel | Sessões ativas | Active sessions | Sesiones activas |
 | Session states | Esperando você · Parada · Trabalhando · Ociosa | Waiting for you · Stopped · Working · Idle | Esperándole · Detenida · Trabajando · Inactiva |
 | Session states, as groups | Esperando você · Paradas · Trabalhando · Ociosas | Waiting for you · Stopped · Working · Idle | Esperándole · Detenidas · Trabajando · Inactivas |
+| Subagents in a row | 1 subagente / {n} subagentes | 1 subagent / {n} subagents | 1 subagente / {n} subagentes |
 | No session | Nenhuma sessão por enquanto. Uma sessão que já estava aberta aparece no próximo evento dela. | No session yet. A session that was already open shows at its next event. | Ninguna sesión por ahora. Una sesión que ya estaba abierta aparece en su próximo evento. |
 | Button to the longest wait | Ir para a que espera há mais tempo | Go to the one waiting the longest | Ir a la que más tiempo lleva esperando |
 | Time waited | Espera por você desde que o Sinaleiro abriu: {tempo} | Time waiting for you since the Sinaleiro started: {time} | Espera por usted desde que se abrió el Sinaleiro: {tiempo} |
 | Tooltip, listening | Sinaleiro: ligado | Sinaleiro: on | Sinaleiro: encendido |
 | Tooltip, port taken | Sinaleiro: porta 47822 ocupada por outro programa | Sinaleiro: port 47822 is in use by another program | Sinaleiro: puerto 47822 en uso por otro programa |
 | Tooltip, sessions waiting | Sinaleiro: {n} esperando você | Sinaleiro: {n} waiting for you | Sinaleiro: {n} esperándole |
-| Settings rows | Permissão · Pergunta · Concluído | Permission · Question · Done | Permiso · Pregunta · Listo |
+| Settings rows | Permissão · Pergunta · Concluído · Subagente | Permission · Question · Done · Subagent | Permiso · Pregunta · Listo · Subagente |
 | Settings columns | Mostrar · Som · Expira em | Show · Sound · Expires after | Mostrar · Sonido · Caduca tras |
 | Play button | Ouvir | Play | Escuchar |
 | Sounds | Batida · Sino · Ping · Alarme · Bolha · Nenhum | Knock · Chime · Ping · Alarm · Bubble · None | Golpe · Campana · Ping · Alarma · Burbuja · Ninguno |

@@ -6,6 +6,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-27
+
 ### Added
 
 - A card that will leave by itself shows how much time it has left: a thin bar under its text
@@ -162,7 +164,8 @@ What changed in each release of the Sinaleiro, newest first. The format follows
 This version has no updater: to leave it, download a newer `Sinaleiro.exe` once and replace the file
 by hand.
 
-[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/ffapd1989/claudio-o-sinaleiro/compare/v1.4.0...v1.5.0

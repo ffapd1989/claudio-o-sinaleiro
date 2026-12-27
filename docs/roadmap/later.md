@@ -40,6 +40,32 @@ measured.
 - Measured contrast of the gray text in both themes and the four highlights.
 - Larger "×" and clock, reachable without hovering.
 
+## Subagents
+
+What a session's subagents let the Sinaleiro show: how many run, which ones, on what and for how
+long, in the session's row; and a notice when one finishes, off by default, because a session starts
+them by the dozen.
+
+- Measured on Claude Code 2.1.355, in a headless session with one foreground and one background
+  subagent. What already arrives through today's hook entries:
+
+  | Event | What it says about the subagent |
+  | --- | --- |
+  | `PostToolUse` of the `Agent` tool | in `tool_input`, its `description` and `subagent_type`; in `tool_response`, its `agentId` and its `status`: `async_launched` as a background one starts, `completed` once a foreground one ends |
+  | `PostToolUse` of any tool a subagent uses | its `agent_id` and `agent_type`, with the tool and its input |
+  | `SubagentStop` | its `agent_id`, `agent_type` and, in `last_assistant_message`, its report; `background_tasks` still lists it as running |
+  | `Stop` | in `background_tasks`, the `id`, `description` and `agent_type` of each one still running |
+
+- What needs a new hook entry, and so a repair in every installation: `SubagentStart`, with
+  `agent_id` and `agent_type` but no description, which also arrives through an `http` hook. Without
+  it, a foreground subagent shows only after its first tool.
+- Not measured: what arrives when a subagent is interrupted. One that never says it ended would
+  count as running, so the count needs a limit of its own.
+- <https://github.com/Marescaa/wavemascot> takes the notice from `SubagentStop` and the count from the
+  files `<session>/subagents/agent-*.meta.json`, where a subagent runs until `finished`, for at most
+  10 minutes without writing. Claude Code does not document those files.
+- `SubagentStart` and `SubagentStop`: <https://code.claude.com/docs/en/hooks>.
+
 ## Noise control
 
 - A pause of the Sinaleiro's own (30 minutes, 1 hour, until tomorrow). The spec has it out of scope.

@@ -44,7 +44,8 @@ doing.
 
 - A WPF context menu on a window with the no-activate style: whether it opens, closes on a click
   elsewhere and leaves the focus where it was. If not, the menu is drawn as the reminder choices are.
-- Whether subagent events carry `agent_type`.
+- Whether a `PermissionRequest` raised by a subagent carries `agent_type`, as its tool events do
+  (`later.md`, "Subagents").
 - What VS Code's title shows for a window opened from a `.code-workspace` file.
 
 ## Done when
